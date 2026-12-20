@@ -5,7 +5,7 @@
     desk:t('Control room','관리실','管理室'),
     field:t('On site','현장 점검','現場点検'),
     owner:t('Building owner','건물 소유주','建物所有者'),
-    staff:t('Resident staff','상주 직원','常駐スタッフ'),
+    staff:t('Tenant employee','입주사 직원','入居企業の社員'),
     guest:t('Visitor','방문객','来訪者')
   }
   const goals = {
