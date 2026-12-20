@@ -37,6 +37,31 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
   html[lang] .lab-intro h1{font-size:clamp(30px,8.6vw,42px)}
   .lab-intro p{font-size:16px;line-height:1.5}
 }
+
+.guide{padding:0 0 42px}
+.guide h2{line-height:1.3;letter-spacing:-.04em}
+.guide .topics{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.topics button{font:inherit;font-size:15px;background:transparent;border:1px solid var(--line);border-radius:24px;padding:10px 16px;color:inherit;cursor:pointer}
+.topics [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.guide details{border-top:1px solid var(--line);scroll-margin:14px}
+.guide summary{display:flex;align-items:center;gap:16px;padding:17px 0;cursor:pointer;font-weight:bold;line-height:1.45;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary small{flex:0 0 195px;letter-spacing:0}
+.guide summary:after{content:'+';margin-left:auto;color:var(--accent);font-size:22px}
+.guide details[open] summary:after{content:'−'}
+.tour{display:grid;grid-template-columns:2fr 3fr;gap:30px;padding:6px 0 28px}
+.tour img{width:100%;border-radius:12px}
+.tour ol{padding-left:22px;margin:6px 0}
+.tour .btn{margin:10px 0 20px}
+.tour p{margin:5px 0 15px;max-width:64ch}
+.tour a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.tour .next{display:block;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:780px){
+.guide summary{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.guide summary:after{grid-column:2;grid-row:1/3}
+.guide .topics{gap:6px}.topics button{padding:9px 12px;font-size:14px}
+.tour{display:block}.tour img{display:none}.guide h2{font-size:23px}
+}
 </style></head>
 <body><main><nav><a class="brand" href="./">Aetherion Labs</a><div class="tools"><a lang="en" href="../?lang=en" >English</a><a lang="ko" href="../ko/?lang=ko" aria-current="page">한국어</a><a lang="ja" href="../ja/?lang=ja" >日本語</a><button id="theme" type="button"></button></div></nav>
 <script>
@@ -45,5 +70,116 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'라이트 ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>에테리온 <span>연구소</span></h1><p>도시 접근성, 영상 분석, 공간 음향, 승강기 배차, 환기, 냉방 에너지를 다루는 오픈소스 실험 6개를 만나 보세요.</p></header>
+<section class="guide"><h2>어떤 문제를 풀고 싶으세요?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">전체 8</button><button type="button" value="0" aria-pressed="false">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
+<summary><small>Building Failure Lab</small><span>환기 팬 두 대가 멈추면 어느 방부터 복구될까요?</span></summary>
+<div class="tour"><img src="../building-failure-lab.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>North와 South를 함께 선택하세요.</li><li>Start fails에서 Start succeeds로 바꾸고 급기가 끊긴 방을 세어 보세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>북쪽은 복구되지만 남쪽 세 방에는 여전히 급기가 없습니다. 실제 복구 순서는 덕트 구조에 따라 달라집니다.</p>
+<h3>작동 원리</h3><p>6실 모의 모델에서 예비 팬 한 대를 북쪽 분기에 먼저 배정합니다.</p>
+<a href="building-failure-lab/">기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-air">연관 질문 · 환기 중단이 길어지면 CO₂는 어떻게 달라질까요? →</a>
+</div></div></details><details id="tour-air" data-topic="0">
+<summary><small>Building Failure Lab</small><span>환기 중단이 길어지면 CO₂는 어떻게 달라질까요?</span></summary>
+<div class="tour"><img src="../building-failure-lab.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>South와 Start fails를 선택하세요.</li><li>Duration을 늘려 두 시점의 최대 CO₂ 농도를 비교하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>급기 중단이 이어질 때 농도가 오르는지 보세요. 추정치로 건강 위험을 판정할 수 없습니다.</p>
+<h3>작동 원리</h3><p>방별 재실 인원과 환기량으로 시간에 따른 CO₂ 농도를 계산합니다.</p>
+<a href="building-failure-lab/">기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
+</div></div></details><details id="tour-cooling" data-topic="0">
+<summary><small>Building Gym</small><span>냉방 전력을 아끼면 쾌적한 시간도 줄어들까요?</span></summary>
+<div class="tour"><img src="../building-gym.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>Summer와 Online을 선택하고 두 정책의 전력량을 비교하세요.</li><li>TEMP SIGNAL을 Offline으로 바꾸고 재실 중 20~24°C를 벗어난 시간을 보세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-gym/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>전력량이 줄어도 불쾌 시간은 늘 수 있습니다. 모의 실험 일주일로 실제 요금을 예측할 수 없습니다.</p>
+<h3>작동 원리</h3><p>같은 합성 날씨와 재실 일정으로 두 정책을 계산합니다.</p>
+<a href="building-gym/">기술 안내</a>　<a href="https://github.com/aetherion-dt/building-gym" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-fans">연관 질문 · 환기 팬 두 대가 멈추면 어느 방부터 복구될까요? →</a>
+</div></div></details><details id="tour-rush" data-topic="1">
+<summary><small>Elevator Lab</small><span>출근 시간에 어떤 배차 방식이 대기를 줄일까요?</span></summary>
+<div class="tour"><img src="../elevator-lab.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>900명 시나리오를 재생하고 10분 시점의 대기 인원을 보세요.</li><li>전원이 탈 때까지 연장한 뒤 P95를 다시 비교하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>순위가 뒤집힙니다. 중간 집계에는 아직 기다리는 사람이 빠져 있습니다.</p>
+<h3>작동 원리</h3><p>같은 모의 도착 기록을 사용합니다. P95는 탑승객의 95%가 탑승하기까지 기다린 시간의 상한입니다.</p>
+<a href="elevator-lab/">기술 안내</a>　<a href="https://github.com/aetherion-dt/elevator-lab" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-freight">연관 질문 · 로봇과 화물이 승강기를 함께 쓰면 어떻게 될까요? →</a>
+</div></div></details><details id="tour-freight" data-topic="1">
+<summary><small>Elevator Lab</small><span>로봇과 화물이 승강기를 함께 쓰면 어떻게 될까요?</span></summary>
+<div class="tour"><img src="../elevator-lab.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>로봇 08:01 · 화물 08:02:30을 켜세요.</li><li>예약 운행을 끄고 다시 재생해 같은 시각의 대기열을 비교하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>대기열이 길어지면 해당 일정에서 승객 수송 여력이 줄었다는 뜻입니다. 실제 로봇을 제어하지 않습니다.</p>
+<h3>작동 원리</h3><p>예약 시각 이후 지정 승강기가 로비에서 비면 전용 운행을 시작합니다.</p>
+<a href="elevator-lab/">기술 안내</a>　<a href="https://github.com/aetherion-dt/elevator-lab" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
+</div></div></details><details id="tour-parking" data-topic="2">
+<summary><small>Edge Vision</small><span>주차장 영상에서 두 모델의 검출은 어디가 다를까요?</span></summary>
+<div class="tour"><img src="../vision.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>기계식 주차장 장면을 선택하고 일시 정지하세요.</li><li>경계선을 움직여 같은 화면에서 A와 B의 상자를 대조하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://vision.atrn.ai/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>한쪽에만 있는 상자를 찾으세요. 정답 표기 없이 개수만으로 정확도를 판단할 수 없습니다.</p>
+<h3>작동 원리</h3><p>사전 계산한 검출 결과를 영상 시각에 맞춰 정렬합니다.</p>
+<a href="vision/">기술 안내</a>　<a href="https://github.com/aetherion-dt/aetherion-edge-vision" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
+</div></div></details><details id="tour-seat" data-topic="2">
+<summary><small>Acoustic Studio</small><span>어느 자리에서 양쪽 직접음이 함께 닿을까요?</span></summary>
+<div class="tour"><img src="../acoustic.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>기본 좌석에서 도착 시간 차이를 확인하세요.</li><li>같은 거리로 이동한 뒤 차이를 비교하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://acoustic.atrn.ai/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>차이가 1.83ms에서 0.03ms 미만으로 줄어듭니다. 반사음은 다를 수 있습니다.</p>
+<h3>작동 원리</h3><p>모의 공간에서 경로 길이 차이를 음속으로 나눕니다.</p>
+<a href="acoustic/">기술 안내</a>　<a href="https://github.com/aetherion-dt/acoustic-studio" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
+</div></div></details><details id="tour-shade" data-topic="3">
+<summary><small>Open City</small><span>잠실에서 그늘막을 먼저 설치할 곳은 어디일까요?</span></summary>
+<div class="tour"><img src="../city.png" alt=""><div>
+<h3>직접 해보기</h3><ol><li>서울·잠실에서 폭염 속 그늘길 만들기를 여세요.</li><li>그늘막을 설치하고 같은 보행 구간의 전후를 비교하세요.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://city.atrn.ai/">데모 열기 ↗</a>
+<h3>결과 해석과 한계</h3><p>햇빛에 노출됐다가 그늘이 생긴 구간을 찾으세요. 실제 기온 하락 폭을 예측할 수는 없습니다.</p>
+<h3>작동 원리</h3><p>보행 경로를 고정해 모의 그늘 범위의 변화만 비교합니다.</p>
+<a href="city/">기술 안내</a>　<a href="https://github.com/aetherion-dt/open-city-oss" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
+</div></div></details></section>
+<script>
+(()=>{
+ const guide=document.querySelector('.guide');
+ const rows=[...guide.querySelectorAll('details')];
+ const buttons=[...guide.querySelectorAll('button')];
+ function filter(key){
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===key)));
+   rows.forEach(row=>row.hidden=key!=='all' && row.dataset.topic!==key);
+ }
+ function remember(id){
+   const hash=id?'#'+id:'';
+   history.replaceState(null,'',location.pathname+location.search+hash);
+   document.querySelectorAll('.tools a[lang]').forEach(a=>a.hash=hash);
+ }
+ function openTour(){
+   const row=rows.find(x=>x.id===location.hash.slice(1));
+   if(!row)return;
+   if(row.hidden)filter('all');
+   rows.forEach(x=>x.open=x===row);
+   remember(row.id);
+   row.querySelector('summary').focus({preventScroll:true});
+   row.scrollIntoView();
+ }
+ buttons.forEach(b=>b.onclick=()=>{
+   filter(b.value);
+   rows.forEach(x=>x.open=false);
+   remember('');
+ });
+ rows.forEach(row=>row.ontoggle=()=>{
+   if(row.open){
+     rows.forEach(x=>{if(x!==row)x.open=false});
+     remember(row.id);
+   }else if(location.hash==='#'+row.id)remember('');
+ });
+ addEventListener('hashchange',openTour);
+ openTour();
+})();
+</script>
 <div class="row" id="experiments"><h2>실험 목록</h2><small>06 / LABS</small></div><div class="grid"><article class="card"><a href="./city/"><img alt="" width="1200" height="720" style="height:auto" src="../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>정류장에서 상점과 공공시설까지의 거리를 살펴봅니다.</p><div class="links"><a href="https://city.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="./vision/"><img alt="" width="1200" height="720" style="height:auto" src="../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>공사장 영상의 같은 시점에서 사람 검출 상자를 비교합니다.</p><div class="links"><a href="https://vision.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="./acoustic/"><img alt="" width="1200" height="720" style="height:auto" src="../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>가상 공간에서 자리를 옮겨 직접음 도착 시간을 비교합니다.</p><div class="links"><a href="https://acoustic.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="./elevator-lab/"><img alt="" width="1200" height="720" style="height:auto" src="../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>출근 시간에 900명이 몰리면 도착순과 구역 우선 배차의 대기시간이 어떻게 달라지는지 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-failure-lab/"><img alt="" width="1200" height="720" style="height:auto" src="../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6개 방이 예비 팬 한 대를 공유할 때 급기가 끊긴 공간과 복구 순서를 살펴봅니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-gym/"><img alt="" width="1200" height="720" style="height:auto" src="../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>여름 일주일 동안 냉방 정책별 전력량과 쾌적 범위를 벗어난 재실 시간을 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article></div>
 <footer><a href="https://atrn.ai/">Aetherion ↗</a><a href="https://github.com/aetherion-dt">GitHub ↗</a></footer></main></body></html>
