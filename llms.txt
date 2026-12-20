@@ -6,3 +6,4 @@
 - [Elevator Lab](https://labs.atrn.ai/elevator-lab/) — Compare FIFO and floor zoning for 900 arrivals in a simulated morning rush. [Demo](https://labs.atrn.ai/demo/elevator-lab/) · [Code](https://github.com/aetherion-dt/elevator-lab)
 - [Building Failure Lab](https://labs.atrn.ai/building-failure-lab/) — Trace ventilation faults and recovery across six rooms sharing one standby fan. [Demo](https://labs.atrn.ai/demo/building-failure-lab/) · [Code](https://github.com/aetherion-dt/building-failure-lab)
 - [Building Gym](https://labs.atrn.ai/building-gym/) — Compare HVAC electricity use and thermal comfort over a simulated summer week. [Demo](https://labs.atrn.ai/demo/building-gym/) · [Code](https://github.com/aetherion-dt/building-gym)
+- [Wireless lighting](https://labs.atrn.ai/demo/building-gym/lighting/) and [3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) — Simulated occupancy, daylight and energy savings. Korean interface.

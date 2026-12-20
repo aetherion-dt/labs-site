@@ -70,6 +70,7 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'라이트 ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>에테리온 <span>연구소</span></h1><p>도시 접근성, 영상 분석, 공간 음향, 승강기 배차, 환기, 냉방 에너지를 다루는 오픈소스 실험 6개를 만나 보세요.</p></header>
+<aside style="border-block:1px solid #80989566;padding:16px 0;margin:12px 0"><strong>창가 조명을 얼마나 줄일 수 있을까요?</strong>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html">무선 조명 시뮬레이션 · 3D ↗</a>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/">48,000 ↗</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></aside>
 <section class="guide"><h2>어떤 문제를 풀고 싶으세요?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">전체 8</button><button type="button" value="0" aria-pressed="false">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
 <summary><small>Building Failure Lab</small><span>환기 팬 두 대가 멈추면 어느 방부터 복구될까요?</span></summary>
 <div class="tour"><img src="../building-failure-lab.png" alt=""><div>

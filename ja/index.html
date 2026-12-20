@@ -70,6 +70,7 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'ライト ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>エテリオン <span>研究所</span></h1><p>都市の利便性、映像解析、音響、エレベーター、換気、空調を扱う6つのオープンソース実験を試せます。</p></header>
+<aside style="border-block:1px solid #80989566;padding:16px 0;margin:12px 0"><strong>窓際の照明をどこまで絞れる？</strong>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html">照明シミュレーション（韓国語） · 3D ↗</a>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/">48,000 ↗</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></aside>
 <section class="guide"><h2>何を確かめたいですか？</h2><div class="topics"><button type="button" value="all" aria-pressed="true">すべて 8</button><button type="button" value="0" aria-pressed="false">スマートビル運用</button><button type="button" value="1" aria-pressed="false">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false">空間分析と認識</button><button type="button" value="3" aria-pressed="false">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
 <summary><small>Building Failure Lab</small><span>ファンが2台止まると、どの部屋から給気が戻る？</span></summary>
 <div class="tour"><img src="../building-failure-lab.png" alt=""><div>

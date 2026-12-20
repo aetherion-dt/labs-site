@@ -70,6 +70,7 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'Light ☀':'Dar
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>Aetherion <span>Labs</span></h1><p>Try six open-source experiments in urban access, computer vision, acoustics, elevators, ventilation and energy use.</p></header>
+<aside style="border-block:1px solid #80989566;padding:16px 0;margin:12px 0"><strong>How much light does a window save?</strong>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html">Lighting simulation (KO) · 3D ↗</a>　<a href="https://labs.atrn.ai/demo/building-gym/lighting/">48,000 ↗</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting">GitHub ↗</a></aside>
 <section class="guide"><h2>What would you like to test?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">All 8</button><button type="button" value="0" aria-pressed="false">Smart building operations</button><button type="button" value="1" aria-pressed="false">Indoor mobility and robotics</button><button type="button" value="2" aria-pressed="false">Spatial analysis and perception</button><button type="button" value="3" aria-pressed="false">Urban digital twins</button></div><details id="tour-fans" data-topic="0">
 <summary><small>Building Failure Lab</small><span>Which rooms get air back first if two fans stop?</span></summary>
 <div class="tour"><img src="building-failure-lab.png" alt=""><div>
