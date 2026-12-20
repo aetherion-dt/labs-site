@@ -28,6 +28,14 @@ section{padding-bottom:30px}.links{margin-top:18px;font-weight:bold;font-size:15
 .links a{border-color:var(--accent)}.card{display:flex;flex-direction:column}.card p{margin-bottom:18px}.card .links{margin-top:auto}
 h1{line-height:1.12}html:lang(ja){word-break:normal;line-break:strict}html:lang(ja) h1{font-size:clamp(33px,4.1vw,66px);line-height:1.24}
 @media(max-width:570px){nav{display:grid}.tools{gap:5px}.tools a,button{font-size:13px;padding:9px}.brand{font-size:20px}h1{font-size:39px}.card h3{font-size:23px}}
+
+.plate{display:block;position:relative;width:100%;overflow:hidden;border-radius:12px;background:#081b26;aspect-ratio:5/3}
+.plate>canvas,.plate>img{position:absolute;inset:0;width:100%;height:100%!important;display:block;object-fit:cover;margin:0!important}
+.card .plate,.tour .plate{margin-bottom:16px}
+.guide .topics .plate{aspect-ratio:2.6;border-radius:9px}
+#motion{font:600 13px system-ui;color:var(--accent);background:transparent;border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.modes #motion{margin-left:auto;align-self:center;padding:6px 9px;border-radius:9px}
+@media(max-width:550px){.modes{flex-wrap:wrap;gap:4px 12px}.modes #motion{margin:0 0 6px auto}}
 .card img{aspect-ratio:5/3;object-fit:contain;background:#0b1820}figure img{object-fit:contain}
 .lab-intro{grid-template-columns:1fr 1fr;gap:4%;margin:clamp(38px,5vw,72px) 0}
 html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1.12}
@@ -70,7 +78,7 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .guide summary{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
 .guide summary:after{grid-column:2;grid-row:1/3}
 .guide .topics{gap:6px}.topics button{padding:9px 12px;font-size:14px}
-.tour{display:block}.tour img{display:none}.guide h2{font-size:23px}
+.tour{display:block}.tour img{display:block;margin:0 0 12px}.guide h2{font-size:23px}
 }
 .guide .topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative;margin:24px 0}
 .guide .topics button{display:flex;align-items:center;flex-direction:column;gap:10px;border-radius:12px;padding:4px 4px 12px;font-weight:600;line-height:1.4;justify-content:flex-start}
@@ -93,10 +101,10 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'ライト ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>エテリオン <span>研究所</span></h1><p>気になる問いを選び、デモで条件を変えてみましょう。結果の読み方から実装まで確認できます。</p></header>
-<div class="modes"><button type="button" data-mode="guided" aria-pressed="true">問いから探す</button><button type="button" data-mode="projects" aria-pressed="false">オープンソース · 6</button></div>
-<section class="guide"><h2>何を確かめたいですか？</h2><div class="topics"><button type="button" value="all" aria-pressed="true">すべて 10</button><button type="button" value="0" aria-pressed="false"><img src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
+<div class="modes"><button type="button" data-mode="guided" aria-pressed="true">問いから探す</button><button type="button" data-mode="projects" aria-pressed="false">オープンソース · 6</button><button id="motion" type="button"></button></div>
+<section class="guide"><h2>何を確かめたいですか？</h2><div class="topics"><button type="button" value="all" aria-pressed="true">すべて 10</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
 <summary><small>換気復旧</small><span>ファンが2台止まると、どの部屋から給気が戻る？</span></summary>
-<div class="tour"><img src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
+<div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
 <h3>操作手順</h3><ol><li>North と South を両方選びます。</li><li>Start fails から Start succeeds に切り替え、給気が止まった部屋を数えます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>北側は復旧しますが、南側の3室には給気が戻りません。実際の復旧順はダクトの構成で変わります。</p>
@@ -105,7 +113,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-air">関連する質問 · 換気停止が長引くとCO₂濃度はどう変わる？ →</a>
 </div></div></details><details id="tour-air" data-topic="0">
 <summary><small>空気質</small><span>換気停止が長引くとCO₂濃度はどう変わる？</span></summary>
-<div class="tour"><img src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
+<div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
 <h3>操作手順</h3><ol><li>South と Start fails を選びます。</li><li>Duration を延ばし、2時点の最大CO₂濃度を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>給気停止中に濃度が上がるか確認します。推定値だけで健康リスクは判断できません。</p>
@@ -114,7 +122,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-cooling">関連する質問 · 冷房の節電で快適な時間は減る？ →</a>
 </div></div></details><details id="tour-cooling" data-topic="0">
 <summary><small>冷房</small><span>冷房の節電で快適な時間は減る？</span></summary>
-<div class="tour"><img src="../building-gym.png" alt=""><div><small>Building Gym</small>
+<div class="tour"><img data-kind="building-gym" src="../building-gym.png" alt=""><div><small>Building Gym</small>
 <h3>操作手順</h3><ol><li>Summer と Online を選び、両方の消費電力量を比べます。</li><li>TEMP SIGNAL を Offline にして、在室中に20〜24°Cを外れた時間を確認します。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-gym/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>消費電力量が減っても不快な時間が増える場合があります。模擬した1週間から実際の料金は予測できません。</p>
@@ -141,7 +149,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-cooling">関連する質問 · 冷房の節電で快適な時間は減る？ →</a>
 </div></div></details><details id="tour-rush" data-topic="1">
 <summary><small>配車</small><span>朝の待ち時間を短くする配車方式は？</span></summary>
-<div class="tour"><img src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
+<div class="tour"><img data-kind="elevator-lab" src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
 <h3>操作手順</h3><ol><li>900人のシナリオを再生し、10分後の待ち人数を確認します。</li><li>全員が乗るまで延長して、P95を再度比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>順位が逆転します。途中集計にはまだ待っている人が含まれません。</p>
@@ -150,7 +158,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-freight">関連する質問 · ロボットや荷物もエレベーターを使うとどうなる？ →</a>
 </div></div></details><details id="tour-freight" data-topic="1">
 <summary><small>ロボットと荷物</small><span>ロボットや荷物もエレベーターを使うとどうなる？</span></summary>
-<div class="tour"><img src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
+<div class="tour"><img data-kind="elevator-lab" src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
 <h3>操作手順</h3><ol><li>08:01のロボットと08:02:30の貨物の運行を有効にします。</li><li>予約運行をオフにして再生し、同じ時刻の待ち人数を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>列が長くなれば、この予定では乗客を運べる余力が減ったと読めます。実機の制御は行いません。</p>
@@ -159,7 +167,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-rush">関連する質問 · 朝の待ち時間を短くする配車方式は？ →</a>
 </div></div></details><details id="tour-parking" data-topic="2">
 <summary><small>映像解析</small><span>駐車場の映像で2つのモデルの検出はどこが違う？</span></summary>
-<div class="tour"><img src="../vision.png" alt=""><div><small>Edge Vision</small>
+<div class="tour"><img data-kind="vision" src="../vision.png" alt=""><div><small>Edge Vision</small>
 <h3>操作手順</h3><ol><li>機械式駐車場の映像を選び、一時停止します。</li><li>境界線を動かし、同じフレームでAとBの枠を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://vision.atrn.ai/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>片方だけにある枠を探します。正解ラベルがなければ枠の数だけで精度を判断できません。</p>
@@ -168,7 +176,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-rush">関連する質問 · 朝の待ち時間を短くする配車方式は？ →</a>
 </div></div></details><details id="tour-seat" data-topic="2">
 <summary><small>室内音響</small><span>左右の直接音が同時に届く席はどこ？</span></summary>
-<div class="tour"><img src="../acoustic.png" alt=""><div><small>Acoustic Studio</small>
+<div class="tour"><img data-kind="acoustic" src="../acoustic.png" alt=""><div><small>Acoustic Studio</small>
 <h3>操作手順</h3><ol><li>初期位置で到達時間の差を確認します。</li><li>両方のスピーカーから等距離の席に移動し、差を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://acoustic.atrn.ai/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>差は1.83ミリ秒から0.03ミリ秒未満に縮まります。反射音には差が残る場合があります。</p>
@@ -177,7 +185,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a class="next" href="#tour-cooling">関連する質問 · 冷房の節電で快適な時間は減る？ →</a>
 </div></div></details><details id="tour-shade" data-topic="3">
 <summary><small>都市アクセス</small><span>蚕室で日よけを優先する場所はどこ？</span></summary>
-<div class="tour"><img src="../city.png" alt=""><div><small>Open City</small>
+<div class="tour"><img data-kind="city" src="../city.png" alt=""><div><small>Open City</small>
 <h3>操作手順</h3><ol><li>ソウルの蚕室で日陰の道を作るガイドを開きます。</li><li>日よけを設置し、同じ歩行区間で設置前後を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://city.atrn.ai/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>日なたから日陰に変わる区間を探します。実際の気温低下は予測できません。</p>
@@ -239,5 +247,5 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
  else openTour();
 })();
 </script>
-<script defer src="../demo/building-gym/lighting/scene.js"></script><div id="projectsView"><div class="row" id="experiments"><h2>ソースとデモ</h2><small>06 / LABS</small></div><div class="grid"><article class="card"><a href="./city/"><img alt="" width="1200" height="720" style="height:auto" src="../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>バス停から店舗と公共施設までの距離を比べます。</p><div class="links"><a href="https://city.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="./vision/"><img alt="" width="1200" height="720" style="height:auto" src="../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>工事現場の同じフレームで人物の検出結果を比較します。</p><div class="links"><a href="https://vision.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="./acoustic/"><img alt="" width="1200" height="720" style="height:auto" src="../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>仮想の部屋で座席を動かし、左右の直接音の到着時間を比べます。</p><div class="links"><a href="https://acoustic.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="./elevator-lab/"><img alt="" width="1200" height="720" style="height:auto" src="../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>朝の利用者900人を想定し、先着順とゾーン別配車の待ち時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-failure-lab/"><img alt="" width="1200" height="720" style="height:auto" src="../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6室で予備ファン1台を共用し、給気が止まる部屋と復旧の順序を調べます。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-gym/"><img alt="" width="1200" height="720" style="height:auto" src="../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>夏の1週間を想定し、空調の消費電力量と快適範囲を外れた在室時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article></div></div>
-<footer><a href="https://atrn.ai/">Aetherion ↗</a><a href="https://github.com/aetherion-dt">GitHub ↗</a></footer></main></body></html>
+<script defer src="../demo/building-gym/lighting/scene.js"></script><div id="projectsView"><div class="row" id="experiments"><h2>ソースとデモ</h2><small>06 / LABS</small></div><div class="grid"><article class="card"><a href="./city/"><img data-kind="city" alt="Open City" width="1200" height="720" style="height:auto" src="../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>バス停から店舗と公共施設までの距離を比べます。</p><div class="links"><a href="https://city.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="./vision/"><img data-kind="vision" alt="Edge Vision" width="1200" height="720" style="height:auto" src="../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>工事現場の同じフレームで人物の検出結果を比較します。</p><div class="links"><a href="https://vision.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="./acoustic/"><img data-kind="acoustic" alt="Acoustic Studio" width="1200" height="720" style="height:auto" src="../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>仮想の部屋で座席を動かし、左右の直接音の到着時間を比べます。</p><div class="links"><a href="https://acoustic.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="./elevator-lab/"><img data-kind="elevator-lab" alt="Elevator Lab" width="1200" height="720" style="height:auto" src="../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>朝の利用者900人を想定し、先着順とゾーン別配車の待ち時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-failure-lab/"><img data-kind="building-failure-lab" alt="Building Failure Lab" width="1200" height="720" style="height:auto" src="../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6室で予備ファン1台を共用し、給気が止まる部屋と復旧の順序を調べます。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-gym/"><img data-kind="building-gym" alt="Building Gym" width="1200" height="720" style="height:auto" src="../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>夏の1週間を想定し、空調の消費電力量と快適範囲を外れた在室時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article></div></div>
+<footer><a href="https://atrn.ai/">Aetherion ↗</a><a href="https://github.com/aetherion-dt">GitHub ↗</a></footer></main><script defer src="../motion.js"></script></body></html>
