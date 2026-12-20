@@ -93,7 +93,33 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .guide .topics button[value=all]{top:-48px}
 .guide h2{font-size:20px;min-height:35px;display:flex;align-items:center}
 }
-</style></head>
+
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.paths a,.lab-window button{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.paths a{padding:16px 20px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.paths a:hover,.paths a:focus-visible{border-color:var(--accent)}
+.paths strong{display:block;color:var(--accent);font-size:15px}
+.paths span{font-size:19px;font-weight:650}
+.paths a:after{content:"→";float:right;color:var(--accent)}
+.lab-window{padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(1160px,96vw);max-width:100vw;max-height:100dvh}
+.lab-window::backdrop{background:#061f2ac9}
+.lab-window[open]{display:flex;flex-direction:column;height:94dvh}
+.lab-window iframe{border:none;width:100%;flex:1;min-height:0;background:white}
+.lab-window .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.lab-window button,.launch{min-height:46px;padding:10px 16px;font:inherit;cursor:pointer;border-radius:12px}
+.lab-window .back,.launch{background:var(--accent);color:var(--bg);border:0;font-weight:bold}
+.launch{display:block;margin-top:14px}
+.lab-window [role=status]{padding:14px}
+body:has(.lab-window[open]){overflow:hidden}
+@media(max-width:780px){
+.paths{grid-template-columns:1fr;gap:8px;margin-bottom:20px}
+.paths a{padding:10px 14px}.paths span{font-size:16px}
+.lab-window[open]{height:100dvh;width:100vw;border-radius:0}
+.lab-window .bar{font-size:13px;gap:5px;padding:8px 10px}
+.lab-window .bar:last-child{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.launch{width:100%}
+}
+</style><script src="../roles.js"></script></head>
 <body><main><nav><a class="brand" href="./">Aetherion Labs</a><div class="tools"><a lang="en" href="../?lang=en" >English</a><a lang="ko" href="../ko/?lang=ko" >한국어</a><a lang="ja" href="../ja/?lang=ja" aria-current="page">日本語</a><button id="theme" type="button"></button></div></nav>
 <script>
 const toggle=document.getElementById('theme');
@@ -101,11 +127,17 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'ライト ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>エテリオン <span>研究所</span></h1><p>気になる問いを選び、デモで条件を変えてみましょう。結果の読み方から実装まで確認できます。</p></header>
+<style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="建物運用シナリオ"><a href="https://labs.atrn.ai/demo/building-gym/lighting/studio.html">4棟の照明を3Dで比較 ↗</a><a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html">照明2万台の制御比較 ↗</a><details><summary>その他のシナリオ</summary><div><a href="https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html">100フロアの換気障害 ↗</a><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">在室推定と欠測 ↗</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff">会議室600室を検索 ↗</a><a href="https://labs.atrn.ai/demo/elevator-lab/campus/peak.html">高層ビルの朝の混雑 ↗</a><a href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">空間別の騒音比較 ↗</a><a href="https://city.atrn.ai/?role=desk&amp;scale=100">街区の管理と現場点検 ↗</a></div></details></div>
 <div class="modes"><button type="button" data-mode="guided" aria-pressed="true">問いから探す</button><button type="button" data-mode="projects" aria-pressed="false">オープンソース · 8</button><button id="motion" type="button"></button></div>
-<section class="guide"><h2>何を確かめたいですか？</h2><div class="topics"><button type="button" value="all" aria-pressed="true">すべて 14</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
+<section class="guide"><div class="paths">
+<a href="#tour-fans"><strong>建物管理者</strong><span>給気が止まった区画を探す</span></a>
+<a href="#tour-meeting"><strong>施設利用者</strong><span>7人用の会議室を探す</span></a></div><dialog class="lab-window" aria-labelledby="sample-title">
+<div class="bar"><strong id="sample-title"></strong><span>シミュレーション専用・センサー接続、実機操作、実予約なし</span></div>
+<div role="status" data-loading="読み込み中…" data-error="デモを読み込めません。再試行するか、ガイドに戻ってください。"></div>
+<div class="bar actions"><button class="reset">やり直す</button><button class="back" autofocus>質問に戻る</button></div></dialog><h2>何を確かめたいですか？</h2><div class="topics"><button type="button" value="all" aria-pressed="true">すべて 14</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
 <summary><small>換気復旧</small><span>ファンが2台止まると、どの部屋から給気が戻る？</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>操作手順</h3><ol><li>North と South を両方選びます。</li><li>Start fails から Start succeeds に切り替え、給気が止まった部屋を数えます。</li></ol>
+<h3>操作手順</h3><ol><li>North と South を両方選びます。</li><li>Start fails から Start succeeds に切り替え、給気が止まった部屋を数えます。</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="給気図・英語">模擬体験 · 給気図・英語</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>北側は復旧しますが、南側の3室には給気が戻りません。実際の復旧順はダクトの構成で変わります。</p>
 <h3>仕組み</h3><p>6室のモデルで、予備ファン1台を北側の系統に優先して割り当てます。</p>
@@ -141,7 +173,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>会議室予約</small><span>7人でビデオ会議を開ける部屋は？</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
-<h3>操作手順</h3><ol><li>7人と「화상」を選びます。</li><li>開始を10時に変更します。</li></ol>
+<h3>操作手順</h3><ol><li>7人と「화상」を選びます。</li><li>開始を10時に変更します。</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="会議室の時間表・韓国語">模擬体験 · 会議室の時間表・韓国語</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/visitor.html">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>空室と余席を比較します。実予約は行いません。</p>
 <h3>仕組み</h3><p>定員、設備と予約の重複を確認します。</p>
@@ -277,6 +309,42 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
      rows.forEach(x=>{if(x!==row)x.open=false});
      remember(row.id);
    }else if(location.hash==='#'+row.id)remember('');
+ });
+ const modal=guide.querySelector('.lab-window');
+ const status=modal.querySelector('[role=status]');
+ let active;
+ function loadSample(){
+   modal.querySelector('iframe')?.remove();
+   status.hidden=false;
+   status.textContent=status.dataset.loading;
+   const frame=document.createElement('iframe');
+   frame.title=active.textContent;
+   frame.onload=()=>{
+     if(!frame.isConnected)return;
+     let ready=false;
+     try{ready=!!frame.contentDocument?.querySelector(active.dataset.ready)}catch{}
+     status.hidden=ready;
+     frame.hidden=!ready;
+     if(!ready)status.textContent=status.dataset.error;
+   };
+   frame.src=active.dataset.sample;
+   modal.querySelector('.actions').before(frame);
+ }
+ guide.querySelectorAll('.launch').forEach(button=>button.onclick=()=>{
+   active=button;
+   modal.querySelector('strong').textContent=button.dataset.title;
+   modal.showModal();
+   loadSample();
+ });
+ modal.querySelector('.reset').onclick=loadSample;
+ modal.querySelector('.back').onclick=()=>modal.close();
+ modal.onclose=()=>{
+   modal.querySelector('iframe')?.remove();
+   active.focus({preventScroll:true});
+   active.scrollIntoView({block:'center'});
+ };
+ guide.querySelectorAll('.paths a').forEach(a=>a.onclick=()=>{
+   if(location.hash===a.hash)openTour();
  });
  addEventListener('hashchange',openTour);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openTour)

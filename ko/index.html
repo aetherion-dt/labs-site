@@ -93,7 +93,33 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .guide .topics button[value=all]{top:-48px}
 .guide h2{font-size:20px;min-height:35px;display:flex;align-items:center}
 }
-</style></head>
+
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.paths a,.lab-window button{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.paths a{padding:16px 20px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.paths a:hover,.paths a:focus-visible{border-color:var(--accent)}
+.paths strong{display:block;color:var(--accent);font-size:15px}
+.paths span{font-size:19px;font-weight:650}
+.paths a:after{content:"→";float:right;color:var(--accent)}
+.lab-window{padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(1160px,96vw);max-width:100vw;max-height:100dvh}
+.lab-window::backdrop{background:#061f2ac9}
+.lab-window[open]{display:flex;flex-direction:column;height:94dvh}
+.lab-window iframe{border:none;width:100%;flex:1;min-height:0;background:white}
+.lab-window .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.lab-window button,.launch{min-height:46px;padding:10px 16px;font:inherit;cursor:pointer;border-radius:12px}
+.lab-window .back,.launch{background:var(--accent);color:var(--bg);border:0;font-weight:bold}
+.launch{display:block;margin-top:14px}
+.lab-window [role=status]{padding:14px}
+body:has(.lab-window[open]){overflow:hidden}
+@media(max-width:780px){
+.paths{grid-template-columns:1fr;gap:8px;margin-bottom:20px}
+.paths a{padding:10px 14px}.paths span{font-size:16px}
+.lab-window[open]{height:100dvh;width:100vw;border-radius:0}
+.lab-window .bar{font-size:13px;gap:5px;padding:8px 10px}
+.lab-window .bar:last-child{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.launch{width:100%}
+}
+</style><script src="../roles.js"></script></head>
 <body><main><nav><a class="brand" href="./">Aetherion Labs</a><div class="tools"><a lang="en" href="../?lang=en" >English</a><a lang="ko" href="../ko/?lang=ko" aria-current="page">한국어</a><a lang="ja" href="../ja/?lang=ja" >日本語</a><button id="theme" type="button"></button></div></nav>
 <script>
 const toggle=document.getElementById('theme');
@@ -101,11 +127,17 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'라이트 ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>에테리온 <span>연구소</span></h1><p>궁금한 질문을 고르고 직접 조건을 바꿔 보세요. 결과를 해석하는 방법부터 구현 코드까지 살펴볼 수 있습니다.</p></header>
+<style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="건물 운영 시나리오"><a href="https://labs.atrn.ai/demo/building-gym/lighting/studio.html">4개 건물 3D 조명 ↗</a><a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html">2만 등 정책 비교 ↗</a><details><summary>시나리오 더 보기</summary><div><a href="https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html">100층 환기 장애 대응 ↗</a><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">재실 추정과 관측 누락 ↗</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff">회의실 600개 검색 ↗</a><a href="https://labs.atrn.ai/demo/elevator-lab/campus/peak.html">고층 출근 피크 ↗</a><a href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">공간별 소음 비교 ↗</a><a href="https://city.atrn.ai/?role=desk&amp;scale=100">단지 운영과 현장 점검 ↗</a></div></details></div>
 <div class="modes"><button type="button" data-mode="guided" aria-pressed="true">문제별 체험</button><button type="button" data-mode="projects" aria-pressed="false">오픈소스 프로젝트 · 8</button><button id="motion" type="button"></button></div>
-<section class="guide"><h2>어떤 문제를 풀고 싶으세요?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">전체 14</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
+<section class="guide"><div class="paths">
+<a href="#tour-fans"><strong>건물 관리자</strong><span>환기 중단 구역 찾기</span></a>
+<a href="#tour-meeting"><strong>건물 이용자</strong><span>7인 회의실 찾기</span></a></div><dialog class="lab-window" aria-labelledby="sample-title">
+<div class="bar"><strong id="sample-title"></strong><span>모의 데이터 · 센서 연동, 장치 제어 및 실제 예약 없음</span></div>
+<div role="status" data-loading="불러오는 중…" data-error="데모를 열 수 없습니다. 다시 시작하거나 안내로 돌아가세요."></div>
+<div class="bar actions"><button class="reset">다시 시작</button><button class="back" autofocus>질문으로 돌아가기</button></div></dialog><h2>어떤 문제를 풀고 싶으세요?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">전체 14</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
 <summary><small>환기 복구</small><span>환기 팬 두 대가 멈추면 어느 방부터 복구될까요?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>직접 해보기</h3><ol><li>North와 South를 함께 선택하세요.</li><li>Start fails에서 Start succeeds로 바꾸고 급기가 끊긴 방을 세어 보세요.</li></ol>
+<h3>직접 해보기</h3><ol><li>North와 South를 함께 선택하세요.</li><li>Start fails에서 Start succeeds로 바꾸고 급기가 끊긴 방을 세어 보세요.</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="급기 도면 · 영어">모의 체험 · 급기 도면 · 영어</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>북쪽은 복구되지만 남쪽 세 방에는 여전히 급기가 없습니다. 실제 복구 순서는 덕트 구조에 따라 달라집니다.</p>
 <h3>작동 원리</h3><p>6실 모의 모델에서 예비 팬 한 대를 북쪽 분기에 먼저 배정합니다.</p>
@@ -141,7 +173,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>회의실 예약</small><span>7명이 화상 회의를 할 수 있는 방은 어디일까요?</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
-<h3>직접 해보기</h3><ol><li>인원 7명과 화상 설비를 고르세요.</li><li>시작 시간을 10시로 옮겨 보세요.</li></ol>
+<h3>직접 해보기</h3><ol><li>인원 7명과 화상 설비를 고르세요.</li><li>시작 시간을 10시로 옮겨 보세요.</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="회의실 시간표 · 한국어">모의 체험 · 회의실 시간표 · 한국어</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/visitor.html">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>예약 가능한 방과 남는 좌석을 비교하세요. 실제 예약은 발생하지 않습니다.</p>
 <h3>작동 원리</h3><p>정원, 설비, 예약 중복을 확인한 뒤 여유 좌석이 적은 방을 추천합니다.</p>
@@ -277,6 +309,42 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
      rows.forEach(x=>{if(x!==row)x.open=false});
      remember(row.id);
    }else if(location.hash==='#'+row.id)remember('');
+ });
+ const modal=guide.querySelector('.lab-window');
+ const status=modal.querySelector('[role=status]');
+ let active;
+ function loadSample(){
+   modal.querySelector('iframe')?.remove();
+   status.hidden=false;
+   status.textContent=status.dataset.loading;
+   const frame=document.createElement('iframe');
+   frame.title=active.textContent;
+   frame.onload=()=>{
+     if(!frame.isConnected)return;
+     let ready=false;
+     try{ready=!!frame.contentDocument?.querySelector(active.dataset.ready)}catch{}
+     status.hidden=ready;
+     frame.hidden=!ready;
+     if(!ready)status.textContent=status.dataset.error;
+   };
+   frame.src=active.dataset.sample;
+   modal.querySelector('.actions').before(frame);
+ }
+ guide.querySelectorAll('.launch').forEach(button=>button.onclick=()=>{
+   active=button;
+   modal.querySelector('strong').textContent=button.dataset.title;
+   modal.showModal();
+   loadSample();
+ });
+ modal.querySelector('.reset').onclick=loadSample;
+ modal.querySelector('.back').onclick=()=>modal.close();
+ modal.onclose=()=>{
+   modal.querySelector('iframe')?.remove();
+   active.focus({preventScroll:true});
+   active.scrollIntoView({block:'center'});
+ };
+ guide.querySelectorAll('.paths a').forEach(a=>a.onclick=()=>{
+   if(location.hash===a.hash)openTour();
  });
  addEventListener('hashchange',openTour);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openTour)

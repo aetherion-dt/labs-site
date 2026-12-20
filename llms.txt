@@ -10,3 +10,11 @@
 - [Room Intelligence](https://labs.atrn.ai/room-intelligence/) — Compare meeting times, equipment and capacity, then explore no-show policies. [Demo](https://labs.atrn.ai/demo/room-intelligence/) · [Code](https://github.com/aetherion-dt/room-intelligence)
 - [Wireless lighting](https://labs.atrn.ai/demo/building-gym/lighting/) and [3D daylight twin](https://labs.atrn.ai/demo/building-gym/lighting/twin.html) — Simulated occupancy, daylight and energy savings. Korean interface.
 - [Air quality replay](https://labs.atrn.ai/demo/building-failure-lab/air-replay/) · [Meeting room booking simulation](https://labs.atrn.ai/demo/room-intelligence/visitor.html)
+- [3D lighting in four buildings](https://labs.atrn.ai/demo/building-gym/lighting/studio.html) — simulated controls and illustrative data.
+- [Ventilation across 100 floors](https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html) — simulated controls and illustrative data.
+- [Occupancy and missing signals](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk) — simulated controls and illustrative data.
+- [Search 600 meeting rooms](https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff) — simulated controls and illustrative data.
+- [Morning elevator demand](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html) — simulated controls and illustrative data.
+- [Compare room noise](https://acoustic.atrn.ai/rooms/?scale=campus&role=desk) — simulated controls and illustrative data.
+- [District operations and inspections](https://city.atrn.ai/?role=desk&scale=100) — simulated controls and illustrative data.
+- [20,000 simulated lights](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) — simulated controls and illustrative data.
