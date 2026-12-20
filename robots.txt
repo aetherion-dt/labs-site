@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://labs.atrn.ai/sitemap.xml
