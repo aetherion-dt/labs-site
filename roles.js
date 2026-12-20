@@ -175,7 +175,7 @@
 `
   document.head.append(style)
   if (!Object.hasOwn(names,role)) {
-    addEventListener('DOMContentLoaded',()=>{
+    document.addEventListener('DOMContentLoaded',()=>{
       const paths=document.querySelector('.paths')
       const origin=new URLSearchParams(location.search).get('from')
       const slug=({staff:'meeting',desk:'fans'})[origin]
