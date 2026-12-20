@@ -2,18 +2,25 @@
   const lang = document.documentElement.lang
   const t = (en,ko,ja) => ({en,ko,ja})[lang]
   const names = {
-    desk:t('Control room','관리실','管理室'),
-    field:t('On site','현장 점검','現場点検'),
-    owner:t('Building owner','건물 소유주','建物所有者'),
+    desk:t('Building manager','건물 관리자','建物管理者'),
+    field:t('Field inspector','현장 점검자','現場点検員'),
+    owner:t('Building owner','건물주','建物所有者'),
     staff:t('Tenant employee','입주사 직원','入居企業の社員'),
     guest:t('Visitor','방문객','来訪者')
   }
   const goals = {
-    desk:t('Airflow simulator','환기 팬 고장 대응','換気復旧'),
-    field:t('Check one room','한 곳 점검','1室を点検'),
-    owner:t('Compare impact','복구 효과 비교','復旧効果を比較'),
+    desk:t('Explore a fan outage','환기 팬 고장 대응하기','換気扇の故障に対応する'),
+    field:t('Record airflow in one room','방별 급기 상태 기록하기','各室の給気状況を記録する'),
+    owner:t('Compare the impact of a spare fan','예비 팬의 복구 효과 비교','予備ファンの効果を比較する'),
     staff:t('Find a meeting room','회의실 찾기','会議室を探す'),
     guest:t('Follow a route','회의실 찾아가기','会議室への案内')
+  }
+  const guidance={
+    owner:t('Compare the impact on occupants before investing.','설비 투자 전, 건물 이용자에게 미치는 영향을 비교합니다.','設備投資の前に、利用者への影響を比較します。'),
+    desk:t('Check affected areas and recovery times from the control room.','관리실에서 환기가 멈춘 구역과 복구 시간을 확인합니다.','管理室で換気が止まった区画と復旧時間を確認します。'),
+    field:t('Visit the affected rooms and record what you find.','현장에서 각 공간을 확인하고 점검 결과를 남깁니다.','現場で各区画を確認し、点検結果を記録します。'),
+    staff:t('Choose a time and group size to find a room at work.','근무하는 건물에서 시간과 인원에 맞는 회의실을 찾습니다.','勤務先で時間と人数に合う会議室を探します。'),
+    guest:t('Follow directions from the lobby without installing an app.','앱 설치 없이 로비에서 목적지까지 길을 안내받습니다.','アプリを入れずにロビーから目的地までの道順を確認します。')
   }
   const role = new URLSearchParams(location.search).get('role')
   const rootPath = lang==='en' ? './' : '../'
@@ -173,6 +180,14 @@
 .console #plant svg>text{fill:#fff}
 .console .box details summary{cursor:pointer;color:var(--accent)}
 `
+  style.textContent+=`
+   #roles{display:block;margin:0 0 16px}
+   #roles:not(:has(a:not([hidden]))){display:none}
+   #roles a[hidden]{display:none}
+   #roles a:not([hidden]){width:100%;box-sizing:border-box;flex-flow:row wrap;align-items:center;justify-content:space-between;text-align:start;gap:6px 16px;padding:14px 16px;background:color-mix(in srgb,var(--accent) 5%,var(--bg))}
+   #roles a span{color:var(--muted);font:500 15px/1.5 system-ui}
+   #roles a strong{color:var(--accent);font:700 16px/1.5 system-ui}
+  `
   document.head.append(style)
   if (!Object.hasOwn(names,role)) {
     document.addEventListener('DOMContentLoaded',()=>{
@@ -187,7 +202,7 @@
         document.querySelector('#tour-'+slug+' .tour > div:last-child').append(link)
       }
       paths.insertAdjacentHTML('beforebegin','<div class="role-links" id="roles">'+
-        Object.entries(names).map(([key,name])=>`<a data-role="${key}" hidden href="?role=${key}&amp;lang=${lang}"><strong>${goals[key]}</strong><small>${name} →</small></a>`).join('')+'</div>')
+        Object.entries(names).map(([key,name])=>`<a data-role="${key}" hidden href="?role=${key}&amp;lang=${lang}"><span>${guidance[key]}</span><strong>${goals[key]} →</strong></a>`).join('')+'</div>')
     })
     return
   }
@@ -313,7 +328,7 @@
       q('curve').innerHTML=`<svg viewBox="0 0 340 111" aria-label="${q('advice').textContent}"><g fill="currentColor" font-size="12">${[0,32,72].map(n=>'<text x="4" y="'+(90-n)+'">'+n+'</text><path stroke="currentColor" opacity=".15" d="M34 '+(86-n)+'h290"/>').join('')}${[0,10,20,30,45,60].map(n=>'<text text-anchor="middle" x="'+(36+n*4.8)+'" y="105">'+n+'</text>').join('')}</g><g fill="none"><path d="${curve(false)}" stroke="#df7b4a" stroke-width="2.5" stroke-dasharray="4 4"/><path d="${curve(ok)}" stroke="#0e9486" stroke-width="3"/><path stroke="currentColor" d="M${36+minute*4.8} 7v82"/></g><circle r="5" fill="#008478" cx="${36+minute*4.8}" cy="${86-data.people}"/></svg>`
       for(const a of view.querySelectorAll('.head a[lang]')){const u=new URL(a.href);for(const [k,v] of new URLSearchParams(scenario()))u.searchParams.set(k,v);a.href=u.href}
       q('inspect').href='?role=field&lang='+lang+scenario()
-      q('inspect').textContent=labels[active]+' · '+names.field+' →'
+      q('inspect').textContent=labels[active]+' · '+t('Inspect on site','현장 점검하기','現場で点検する')+' →'
     }
     function pick(e){
       const target=e.target.closest('[data-room]');if(!target)return
