@@ -1,5 +1,8 @@
 # Aetherion Labs
 
-- [Open City](https://labs.atrn.ai/city/) — Check access to shops and public facilities around bus stops.
-- [Edge Vision](https://labs.atrn.ai/vision/) — Compare person detections at the same instant on a construction site.
-- [Acoustic Studio](https://labs.atrn.ai/acoustic/) — Move one seat in a simulated room and compare direct sound arrival times.
+- [Open City](https://labs.atrn.ai/city/) — Check access to shops and public facilities around bus stops. [Demo](https://city.atrn.ai/) · [Code](https://github.com/aetherion-dt/open-city-oss)
+- [Edge Vision](https://labs.atrn.ai/vision/) — Compare person detections at the same instant on a construction site. [Demo](https://vision.atrn.ai/) · [Code](https://github.com/aetherion-dt/aetherion-edge-vision)
+- [Acoustic Studio](https://labs.atrn.ai/acoustic/) — Move one seat in a simulated room and compare direct sound arrival times. [Demo](https://acoustic.atrn.ai/) · [Code](https://github.com/aetherion-dt/acoustic-studio)
+- [Elevator Lab](https://labs.atrn.ai/elevator-lab/) — Compare FIFO and floor zoning for 900 arrivals in a simulated morning rush. [Demo](https://labs.atrn.ai/demo/elevator-lab/) · [Code](https://github.com/aetherion-dt/elevator-lab)
+- [Building Failure Lab](https://labs.atrn.ai/building-failure-lab/) — Trace ventilation faults and recovery across six rooms sharing one standby fan. [Demo](https://labs.atrn.ai/demo/building-failure-lab/) · [Code](https://github.com/aetherion-dt/building-failure-lab)
+- [Building Gym](https://labs.atrn.ai/building-gym/) — Compare HVAC electricity use and thermal comfort over a simulated summer week. [Demo](https://labs.atrn.ai/demo/building-gym/) · [Code](https://github.com/aetherion-dt/building-gym)
