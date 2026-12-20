@@ -9,11 +9,11 @@
     guest:t('Visitor','방문객','来訪者')
   }
   const goals = {
-    desk:t('Compare recovery','복구 결과 비교','復旧を比較'),
+    desk:t('Airflow simulator','환기 팬 고장 대응','換気復旧'),
     field:t('Check one room','한 곳 점검','1室を点検'),
-    owner:t('Review open issues','미해결 건 확인','未解決の確認'),
+    owner:t('Compare impact','복구 효과 비교','復旧効果を比較'),
     staff:t('Find a meeting room','회의실 찾기','会議室を探す'),
-    guest:t('Show visit details','방문 장소 확인','訪問先を確認')
+    guest:t('Follow a route','회의실 찾아가기','会議室への案内')
   }
   const role = new URLSearchParams(location.search).get('role')
   const rootPath = lang==='en' ? './' : '../'
@@ -100,6 +100,79 @@
     .finder .filters label{line-height:1.3}
   }
 `
+  style.textContent+=`.guide .audience~.role-links{grid-template-columns:1fr}
+@media(max-width:780px){.guide .topics .plate{width:46px;height:40px;flex-shrink:0}}
+.context.console{width:min(1140px,94%);padding:14px 0 28px;--soft:color-mix(in srgb,var(--accent) 5%,var(--bg));font:15px/1.48 system-ui;letter-spacing:-.015em;word-break:keep-all}
+.console .head,.console .flex{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.console .head{border-bottom:1px solid var(--line);padding-bottom:10px}
+.console .head a{font-size:14px;padding:5px 10px;min-height:40px;border:0}
+.console .head a[lang]{border-radius:8px}
+.console .head a.active{background:var(--soft);font-weight:750;color:var(--accent)}
+.console h1{font:750 clamp(24px,3vw,38px)/1.2 system-ui;letter-spacing:-.045em;margin:20px 0 6px}
+.console h2{font:700 18px/1.4 system-ui;margin:0}
+.console .box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.console .gridops{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;margin:16px 0}
+.console .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.console .kpis div{padding-left:14px;border-left:2px solid var(--line);color:var(--muted);font-size:13px}
+.console .kpis b{display:block;font:720 clamp(22px,2.4vw,32px)/1.3 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+.console .kpis div:first-child{border-color:#e17244}
+.console .kpis div:first-child b{color:#c35726}
+.console button,.console select{font-size:14px;min-height:44px;padding:8px 13px;border-radius:10px;font-weight:600}
+.console button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.console svg{display:block;width:100%;max-height:365px;overflow:visible}
+.console #plant{background:#ecf2f5;border-radius:12px;overflow:hidden;padding:8px}
+.console svg text{font-family:system-ui;letter-spacing:0}
+.console [data-room]{cursor:pointer}
+.console [data-room]:focus{outline:none}
+.console [data-room]:focus-visible rect:first-child{stroke:#005ee6;stroke-width:4}
+.console .air{stroke-dasharray:6 7;animation:feed 1.2s linear infinite}
+@keyframes feed{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.console .air{animation:none}}
+.console .pick{display:flex;gap:6px;margin:10px 0}
+.console .pick button{flex:1}
+.console .note{font-size:14px;margin:6px 0;line-height:1.5}
+.console #reading{padding:12px 0;font-weight:650}
+.console input[type=range]{min-width:0;flex:1;width:100%;height:38px;accent-color:var(--accent);cursor:pointer}
+.console .pill,.console #advice{background:var(--soft);padding:11px 14px;border-radius:10px;font-weight:600}
+.console .plot{margin:12px 0}
+.console .touch button{min-height:50px}
+.console .touch{gap:5px;display:flex;flex-wrap:wrap}
+.console .mini{font-size:13px;color:var(--muted)}
+.console .end{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.console .end a{min-height:44px;font-size:14px;padding:7px 12px;border-radius:9px}
+.console .chip{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.console #checkLog{white-space:pre-line;line-height:1.9}
+.console .way{background:#ecf2f5;border-radius:14px;padding:14px}
+.console #ticket{font-weight:750;font-size:54px;line-height:1.15}
+@media(max-width:810px){
+ .context.console{width:min(610px,94%);padding-top:5px}
+ .console .gridops{grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0}
+ .console .head a{padding:4px 6px;font-size:13px}
+ .console .head{padding-bottom:4px;gap:2px}
+ .console .head .flex{gap:1px}
+ html .context.console h1{margin:10px 0 4px;font-size:23px}
+ .console .box{padding:10px;border-radius:13px}
+ .console .kpis{gap:5px;margin:7px 0 10px}
+ .console .kpis div{font-size:12px;padding-left:7px}
+ .console .kpis b{font-size:21px}
+ .console .note{font-size:13px;margin:4px 0}
+ .console .pick{margin:6px 0}
+ .console button,.console select{font-size:13px;min-height:42px;padding:6px 9px}
+ .console #plant{padding:3px}
+ .console #plant svg{max-height:250px}
+ .console #reading{padding:7px 0;font-size:14px}
+ .console .plot{margin:6px 0}
+ .console .touch{position:static;padding:0}
+}
+
+.console #tick,.console #lagText{color:var(--ink);font:700 14px system-ui;min-width:39px}
+.console input[type=range]{padding:0}
+.console #plant{margin-top:10px}
+.console #plant svg{color:#193344}
+.console #plant svg text{fill:#20384a}
+.console #plant svg>text{fill:#fff}
+.console .box details summary{cursor:pointer;color:var(--accent)}
+`
   document.head.append(style)
   if (!Object.hasOwn(names,role)) {
     addEventListener('DOMContentLoaded',()=>{
@@ -114,7 +187,7 @@
         document.querySelector('#tour-'+slug+' .tour > div:last-child').append(link)
       }
       paths.insertAdjacentHTML('beforebegin','<div class="role-links" id="roles">'+
-        Object.entries(names).map(([key,name])=>`<a href="?role=${key}&amp;lang=${lang}"><strong>${goals[key]}</strong><small>${name}</small></a>`).join('')+'</div>')
+        Object.entries(names).map(([key,name])=>`<a data-role="${key}" hidden href="?role=${key}&amp;lang=${lang}"><strong>${goals[key]}</strong><small>${name} →</small></a>`).join('')+'</div>')
     })
     return
   }
@@ -134,7 +207,7 @@
     document.body.prepend(view)
     document.title=names[role]+' · Aetherion Labs'
     const home='./?lang='+lang
-    const back=role==='guest'?'':`<a href="${home}#roles">← ${t('Guide','가이드','ガイド')}</a>`
+    const back=role==='guest'?'':`<a href="${home}&audience=${role}#roles">← ${t('Guide','가이드','ガイド')}</a>`
     const langs=['en','ko','ja'].map((l,i)=>`<a href="${rootPath}${l==='en'?'':l+'/'}?role=${role}&amp;lang=${l}" lang="${l}">${['English','한국어','日本語'][i]}</a>`).join('')
     view.innerHTML=`<small>AETHERION LABS · ${names[role]}</small><div class="actions">${back}${langs}</div>
       <h1>${goals[role]}</h1><p class="note">${t('Synthetic example · No live connection. Views do not enforce permissions.','합성 예시 · 실제 연동 없음 · 화면 구분은 접근권한을 설정하지 않습니다.','模擬データ・実機接続なし。表示の切り替えは権限管理ではありません。')}</p>
@@ -143,18 +216,142 @@
     const go=(slug,label)=>`<a href="${home}&amp;from=${role}#tour-${slug}">${label} →</a>`
     const minutes=t('min','분','分')
     try {
+        function consoleHeader(title,note){
+    view.classList.add('console')
+    const bar=document.createElement('div')
+    bar.className='head'
+    bar.innerHTML='<div class="flex">'+back+'<span class="chip">LABS / '+names[role]+'</span></div><div class="flex">'+langs+'</div>'
+    bar.querySelector('a[lang='+lang+']').classList.add('active')
+    view.replaceChildren(bar)
+    const h=document.createElement('h1');h.textContent=title
+    const p=document.createElement('p');p.className='note';p.textContent=note
+    view.append(h,p,task)
+  }
+  function operations(){
+    const fld=role==='field',owner=role==='owner'
+    const q=id=>document.getElementById(id)
+    const labels=[t('Studio','스튜디오','スタジオ'),t('Forum','포럼','ホール'),t('Archive','자료실','資料室'),t('Lab','실험실','実験室'),t('Office','사무실','事務室'),t('Gallery','전시실','展示室')]
+    const units=t(' people','명','人'),nmin=t(' min','분','分')
+    const air=t('Air on','급기 중','給気中'),off=t('Air off','급기 중단','停止')
+    const roomParam=Number(new URLSearchParams(location.search).get('zone'))
+    let active=[0,1,2,3,4,5].includes(roomParam)&&new URLSearchParams(location.search).has("zone")?roomParam:3,minute=30,ok=true,delay=0,timer,notes={}
+    const params=new URLSearchParams(location.search)
+    const read=(key,fallback,limit)=>{const v=params.get(key);return v&&/^\d+$/.test(v)&&Number(v)<=limit?Number(v):fallback}
+    minute=read('minute',30,60);delay=read('delay',0,10);ok=params.get('spare')!=='0'
+    const scenario=()=>('&zone='+active+'&minute='+minute+'&delay='+delay+'&spare='+Number(ok))
+    const state=(m,s=ok)=>timeline(['North','South'],m,s,delay)
+    const cache=new Map()
+    function series(s){
+      const key=delay+'-'+s
+      if(!cache.has(key))cache.set(key,Array.from({length:61},(_,i)=>state(i,s).people))
+      return cache.get(key)
+    }
+    const gain=(m,s)=>series(s).slice(0,m).reduce((a,b)=>a+b,0)
+    consoleHeader(fld?t('Inspect the affected rooms','급기 중단 구역 점검','給気停止区画の点検'):owner?t('How much disruption can one spare prevent?','예비 팬 한 대로 줄이는 운영 차질','予備ファンで減らせる影響'):t('Restore airflow after a fan outage','환기 팬 고장 대응','換気ファンの復旧'),
+      fld?t('Simulated inspection. Select a room and record what you observe.','모의 현장 점검입니다. 도면에서 방을 선택하고 관찰 결과를 남기세요.','模擬点検。部屋を選択して観察結果を記録します。'):t('Two fans fail at 10 min. Test the standby fan at 20 min. Simulated building.','10분에 환기 팬 두 대가 멈춥니다. 20분에 예비 팬을 켜고 영향을 비교하세요. 모의 건물입니다.','10分でファン2台が停止。20分に予備機を始動して影響を比較します。模擬建物です。'))
+    task.innerHTML=`<div class="kpis">${[t('Without air','급기 중단 인원','給気停止人数'),t('Rooms offline','중단 공간','停止室数'),t('Peak CO₂ · ppm','최고 CO₂ · ppm','最大CO₂ · ppm')].map((v,i)=>'<div>'+v+'<b id="k'+i+'"></b></div>').join('')}</div>
+    <div class="gridops"><section class="box"><div class="flex"><h2>${t('Supply by room','공간별 급기 상태','室別給気')}</h2><span class="mini">${t('Schematic','개념도','模式図')} · 01F</span></div>
+    <div id="plant"></div><div id="reading"></div>
+    ${fld?'':`<div class="flex"><button id="play"></button><input aria-label="${t('Minutes','경과 시간','経過時間')}" id="clock" type="range" min="0" max="60" value="30"><b id="tick"></b></div>`}
+    </section><section class="box" id="control"></section></div>
+    <div class="end">${fld?'<a href="?role=desk&lang='+lang+'">← '+names.desk+'</a>':go('fans',t('Technical guide','작동 원리','技術解説'))+'<a href="'+rootPath+'demo/building-failure-lab/campus/campus.html">'+t('100-floor model','100개 층 확장 데모','100フロアのデモ')+' ↗</a><a class="primary" id="inspect"></a>'}</div>`
+    if(fld){
+      q('control').innerHTML='<h2>'+t('Observed airflow','현장에서 확인한 급기','現場の給気')+'</h2><p role="status"></p><div class="touch"></div><p class="note">'+t('Notes stay in this page until reload.','점검 기록은 이 화면에만 남고 새로고침하면 지워집니다.','記録は再読み込みで消えます。')+'</p><div id="checkLog"></div>'
+    }else{
+      q('control').innerHTML=`<h2>${t('Standby fan','예비 팬 기동','予備機の始動')}</h2><div class="pick"><button id="fail">${t('Failed','기동 실패','失敗')}</button><button id="run">${t('Started','기동 성공','成功')}</button></div>
+      <label class="flex">${t('Start delay','기동 지연','起動遅延')}<input id="lag" type="range" min="0" max="10" value="0"><b id="lagText"></b></label>
+      <div id="advice" aria-live="polite"></div>
+      <div class="plot"><div class="mini">${t('People without air · 60 min','급기 중단 인원 · 60분 추이','給気停止人数・60分')} </div><div id="curve"></div></div>
+      <div class="mini">${t('Dashed line · failed start','점선은 기동 실패 시나리오','破線は起動失敗')}</div>
+      <p id="cost"></p><details><summary>${t('Calculation','계산 근거','計算根拠')}</summary><p class="note">${t('The spare serves North only. Main fans restart at minute 45 plus delay. Person-minutes sum affected people each minute. CO₂ is modeled, not measured.','예비 팬은 북측만 복구합니다. 주 팬은 45분에 같은 지연을 더해 복구됩니다. 매분 급기 중단 인원을 합산합니다. CO₂는 실측이 아닌 계산값입니다.','予備機は北側のみ。主機は45分に遅延を加えた時点で復旧。毎分の影響人数を合計し、CO₂はモデルで推定します。')}</p></details>`
+    }
+    function fieldControls(pending){
+      const box=task.querySelector('.touch'),status=task.querySelector('[role=status]')
+      const saved=notes[active]
+      status.textContent=pending||saved||t('Unchecked','미점검','未確認')
+      box.replaceChildren()
+      function add(name,fn,primary){
+        const b=document.createElement('button');b.textContent=name
+        if(primary)b.className='primary'
+        b.onclick=()=>{fn();box.firstChild.focus({preventScroll:true})}
+        box.append(b)
+      }
+      if(saved)add(t('Undo','되돌리기','元に戻す'),()=>{delete notes[active];render()})
+      else if(pending){
+        add(t('Confirm','확인','確定'),()=>{notes[active]=pending;render()},true)
+        add(t('Cancel','취소','取消'),()=>fieldControls())
+      }else for(const option of [off,air,t('Unsure','판단 보류','保留')])add(option,()=>fieldControls(option))
+      q('checkLog').textContent=Object.entries(notes).map(([i,n])=>labels[i]+' · '+n+(n!==(state(minute).zones[i].stopped?off:air)?' · '+t('Recheck','재확인','再確認'):'')).join('\n')
+    }
+    const fan=(x,y,color)=>`<g transform="translate(${x} ${y})"><circle r="15" fill="white" stroke="${color}" stroke-width="2"/>${[0,90,180,270].map(a=>'<path transform="rotate('+a+')" d="M0 0Q-10 -8 0 -12Q8 -9 0 0" fill="'+color+'"/>').join('')}<circle r="3" fill="${color}"/></g>`
+    function render(){
+      const data=state(minute)
+      q('k0').textContent=data.people+units;q('k1').textContent=data.count+' / 6';q('k2').textContent=Math.round(data.peak).toLocaleString('en-US')
+      const chosen=data.zones[active]
+      const colors=['#007f71','#bf4c25']
+      const plan=data.zones.map((z,i)=>{
+        const x=10+i%3*158,y=i<3?10:194,col=colors[+z.stopped],cx=x+75,cy=i<3?124:194
+        return `<path d="M${cx} 159 V${cy}" stroke="${col}" stroke-width="4" class="${z.stopped?'':'air'}"/>
+        <g role="button" tabindex="0" aria-pressed="${i===active}" data-room="${i}" aria-label="${labels[i]} ${z.stopped?off:air}" transform="translate(${x} ${y})">
+        <rect width="150" height="114" rx="6" stroke="${i===active?'#132f47':'#9cb1be'}" stroke-width="${i===active?4:1}" fill="${z.stopped?'#ffede1':'#f9fffd'}"/>
+        <text x="11" y="26" font-weight="700" font-size="18" fill="#193344">${labels[i]}</text>
+        <text x="11" y="51" font-weight="700" font-size="17" fill="${col}">${z.stopped?'×':'✓'} ${z.stopped?off:air}</text>
+        <text x="11" y="76" font-size="16" fill="#344c60">${Math.round(z.ppm)} ppm</text>
+        ${Array.from({length:z.people/4},(_,k)=>'<circle cx="'+(16+k*10)+'" cy="95" r="3.6" fill="'+col+'"/>').join('')}
+        <text x="138" text-anchor="end" y="101" font-size="16" fill="#193344">${z.people+units}</text></g>`
+      }).join('')
+      q('plant').innerHTML=`<svg viewBox="0 0 486 318"><path d="M36 159H450" stroke="#a1b6c2" stroke-width="6"/>${plan}${fan(35,159,colors[+data.zones[0].stopped])}${fan(450,159,colors[+data.zones[3].stopped])}<rect x="146" y="140" width="194" height="38" rx="18" fill="#19364b"/><text x="243" y="165" fill="white" text-anchor="middle" font-size="17">${minute+nmin+' · '+(data.count===0?t('Normal','정상 급기','正常'):data.count===6?t('Stopped','전체 중단','全停止'):t('North on','북측 복구','北側復旧'))}</text></svg>`
+      q('reading').textContent=labels[active]+'  ·  '+(chosen.stopped?off:air)+'  ·  '+Math.round(chosen.ppm)+' ppm  ·  '+chosen.people+units
+      if(fld){fieldControls();q('task').querySelector('.end a').href='?role=desk&lang='+lang+scenario();return}
+      q('lag').value=delay;q('clock').value=minute;q('tick').textContent=minute+nmin;q('lagText').textContent=delay+nmin
+      q('run').setAttribute('aria-pressed',ok);q('fail').setAttribute('aria-pressed',!ok)
+      const diff=gain(minute,false)-gain(minute,ok)
+      const total=gain(60,ok)
+      q('advice').textContent=owner?t('60 min impact','60분 누적 영향','60分の累積影響')+' · '+total.toLocaleString('en-US')+t(' person-min','인·분','人分'):minute<10?t('All rooms supplied','모든 방에 공기가 공급됩니다.','全室正常です。'):data.count===0?t('Primary fans restored','주 팬 복구 완료','主機復旧'):minute<20+delay?t('Waiting for standby','예비 팬 기동 대기 중','予備機待機中'):ok?t('40 back on air. Check South.','40명 급기 복구 · 남측 3실 점검 필요','40人復旧・南側3室を確認'):t('All six rooms are offline','6실 모두 급기 중단 · 기동 성공과 비교하세요.','6室停止・成功時と比較')
+      q('cost').textContent=t('Avoided to date vs failure','현재까지 기동 실패 대비 감소','失敗時と比べた累積削減')+' · '+diff.toLocaleString('en-US')+t(' person-min','인·분','人分')
+      const curve=s=>series(s).map((n,m)=>[36+m*4.8,86-n]).map(([x,y],i)=>(i?'H'+x+' V':'M'+x+' ')+y).join(' ')
+      q('curve').innerHTML=`<svg viewBox="0 0 340 111" aria-label="${q('advice').textContent}"><g fill="currentColor" font-size="12">${[0,32,72].map(n=>'<text x="4" y="'+(90-n)+'">'+n+'</text><path stroke="currentColor" opacity=".15" d="M34 '+(86-n)+'h290"/>').join('')}${[0,10,20,30,45,60].map(n=>'<text text-anchor="middle" x="'+(36+n*4.8)+'" y="105">'+n+'</text>').join('')}</g><g fill="none"><path d="${curve(false)}" stroke="#df7b4a" stroke-width="2.5" stroke-dasharray="4 4"/><path d="${curve(ok)}" stroke="#0e9486" stroke-width="3"/><path stroke="currentColor" d="M${36+minute*4.8} 7v82"/></g><circle r="5" fill="#008478" cx="${36+minute*4.8}" cy="${86-data.people}"/></svg>`
+      for(const a of view.querySelectorAll('.head a[lang]')){const u=new URL(a.href);for(const [k,v] of new URLSearchParams(scenario()))u.searchParams.set(k,v);a.href=u.href}
+      q('inspect').href='?role=field&lang='+lang+scenario()
+      q('inspect').textContent=labels[active]+' · '+names.field+' →'
+    }
+    function pick(e){
+      const target=e.target.closest('[data-room]');if(!target)return
+      active=+target.dataset.room;render()
+      if(e.type==='keydown')q('plant').querySelector('[data-room="'+active+'"]').focus()
+    }
+    q('plant').onclick=pick;q('plant').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e)}}
+    if(!fld){
+      function stop(){clearInterval(timer);timer=null;q('play').textContent=t('Play','재생','再生')+' ▷'}
+      stop()
+      q('clock').oninput=e=>{stop();minute=+e.target.value;render()}
+      q('lag').oninput=e=>{delay=+e.target.value;render()}
+      q('run').onclick=()=>{ok=true;render()};q('fail').onclick=()=>{ok=false;render()}
+      q('play').onclick=()=>{if(timer)return stop();minute=0;render();q('play').textContent=t('Pause','정지','停止')+' Ⅱ';timer=setInterval(()=>{minute++;render();if(minute===60)stop()},220)}
+    }
+    render()
+  }
+
       if(role==='guest'){
-        task.innerHTML=`<article class="panel"><h2>${t('Sample visit · Meeting room C','방문 예시 · C 회의실','来訪例・会議室 C')}</h2>
-          <div class="metric">10:00</div><p>10:00 – 10:30</p>
-          <p>${t('Show the room letter at reception. No installation, sign-in or booking required for this preview.','안내 데스크에 회의실 문자를 보여 주세요. 앱 설치나 가입 없이 보는 예시이며 실제 예약은 없습니다.','受付で部屋の記号を提示してください。インストール・登録不要の例で、実際の予約はありません。')}</p>
-          <button class="primary" aria-pressed="false">${t('Show room letter','회의실 크게 보기','部屋を大きく表示')}</button>
-          <div hidden style="font:bold 120px/1.3 system-ui;text-align:center">C</div></article>`
-        const button=task.querySelector('button')
-        button.onclick=()=>{
-          const panel=button.nextElementSibling
-          panel.hidden=!panel.hidden
-          button.setAttribute('aria-pressed',String(!panel.hidden))
+        consoleHeader(t('Find meeting room C','C 회의실 찾아가기','会議室Cへの行き方'),t('Illustrative route · No booking or location tracking','모의 방문 안내 · 예약 및 위치 추적 없음','模擬案内・予約や位置追跡なし'))
+        const steps=[t('Start at reception','안내 데스크에서 출발','受付から出発'),t('Follow the corridor to the corner','복도를 따라 모퉁이까지 이동','廊下の角まで直進'),t('Turn left toward room C','왼쪽 C 회의실로 이동','左折して会議室Cへ'),t('Room C · arrived','C 회의실 도착','会議室Cに到着')]
+        task.innerHTML=`<div class="gridops"><section class="box"><div class="way"><svg viewBox="0 0 360 214">
+        <g fill="#fff" stroke="#afc4cb"><rect x="8" y="6" width="344" height="202" rx="6"/><path fill="#dce8ed" d="M10 8H105V90H10ZM115 8H211V90H115ZM105 144H212V206H105ZM222 144H350V206H222Z"/><rect x="222" y="8" width="128" height="82" fill="#b4e6d6"/></g>
+        <g font-size="23" fill="#304c62" text-anchor="middle"><text x="54" y="52">A</text><text x="162" y="52">B</text><text x="285" y="52">C</text><text x="158" y="181">D</text><text x="285" y="181">E</text></g>
+        <path d="M50 173V117H285V77" stroke="#0b8276" stroke-width="5" stroke-dasharray="6 4" fill="none"/><circle cx="285" cy="77" r="6" fill="#00776a"/><circle id="pos" r="10" fill="#1561ab" stroke="white" stroke-width="3"/></svg></div>
+        <p id="step" role="status"></p><div class="flex"><button id="previous">${t('Back','이전','戻る')}</button><button class="primary" id="next">${t('Next','다음','次へ')}</button></div></section>
+        <section class="box"><span class="chip">${t('Visitor pass · sample','방문 안내 · 예시','訪問案内・見本')}</span><div id="ticket">C</div><p>10:00 – 10:30</p><p>${t('Show the letter at reception.','안내 데스크에 회의실 문자를 보여 주세요.','受付で会議室名をお見せください。')}</p><a href="${home}&audience=guest#roles">${t('More for visitors','다른 방문객 체험','来訪者向け体験')} →</a></section></div>`
+        let step=0
+        function walk(n){
+          step=Math.max(0,Math.min(3,n))
+          const [x,y]=[[50,173],[50,117],[285,117],[285,77]][step]
+          const p=task.querySelector('#pos');p.setAttribute('cx',x);p.setAttribute('cy',y)
+          task.querySelector('#step').textContent=(step+1)+' / 4　'+steps[step]
+          task.querySelector('#previous').disabled=!step;task.querySelector('#next').disabled=step===3
         }
+        task.querySelector('#previous').onclick=()=>walk(step-1)
+        task.querySelector('#next').onclick=()=>walk(step+1)
+        walk(0)
       } else if(role==='staff'){
         await load('room-intelligence/routes.js')
         await load('room-intelligence/visitor-state.js')
@@ -184,6 +381,7 @@
         }
         const options=values=>values.map(x=>`<option value="${x}">${x}</option>`).join('')
         view.classList.add('staff-view')
+        view.querySelector('.note').textContent=t('Choose a time and party size to compare available rooms. Sample bookings.','시간과 인원을 바꾸면 가능한 방과 가까운 시간대가 함께 바뀝니다. 모의 예약입니다.','時間と人数を変えて空室と前後の時間帯を比較します。模擬予約です。')
         task.innerHTML=`<article class="panel finder"><div class="settings"><h2>${t('Video meeting · 30 min','화상 회의 · 30분','ビデオ会議・30分')}</h2>
         <div class="filters"><label>${t('People','인원','人数')}<select id="capacity">${options([7,1,2,3,4,5,6,8,9,10])}</select></label>
         <label>${t('Start','시작','開始')}<select id="hour">${options(slots)}</select></label>
@@ -197,6 +395,7 @@
         <details class="scope"><summary>${t('600 rooms · simulation assumptions','600실 · 모의 조건 보기','600室・シミュレーション条件')}</summary>
         <p class="note">${t('600 simulated rooms · A 20, B 32, C 48 floors · No booking','모의 회의실 600개 · A동 20층, B동 32층, C동 48층 · 예약 기능 없음','模擬会議室600室・A棟20階、B棟32階、C棟48階・予約不可')}</p>
         <p class="note">${t('Six repeated room profiles per floor. Fixed sample schedule, not a forecast.','층마다 같은 6개 회의실 유형을 반복한 고정 모의 일정입니다. 실제 수요 예측이 아닙니다.','各階で同じ6室の構成を使う固定の模擬日程です。実需予測ではありません。')}</p></details>${go('meeting',t('Explore the six-room example','6실 예시 시간표 보기','6室の例を見る'))}`
+        task.insertAdjacentHTML('beforeend','<div class="actions"><a href="'+rootPath+'demo/room-intelligence/campus/campus.html?role=staff">'+t('Separate booking simulation','다른 일정으로 모의 예약하기','別の日程で予約を試す')+' →</a></div>')
         const [people,time]=task.querySelectorAll('select')
         time.value='10:00'
         const place=task.querySelector('#place')
@@ -290,49 +489,7 @@
         update()
       } else {
         await load('building-failure-lab/model.js')
-        const sample=(minute,ok)=>timeline(['North','South'],minute,ok)
-        const now=sample(30,true)
-        const pending=now.zones.filter(z=>z.stopped).map(z=>z.name).join(' · ')
-        if(role==='field'){
-          task.innerHTML=`<article class="panel"><small>01 / 01 · +30 ${minutes}</small>
-          <h2>Lab · ${t('Supply check','급기 점검','給気点検')}</h2>
-          <p>${t('The model shows no supply. Choose a simulated observation.','모델에서 급기가 중단됐습니다. 모의 관찰 결과 하나를 고르세요.','モデル上で給気が停止中です。模擬確認結果を選んでください。')}</p>
-          <p role="status"></p></article><div class="actions touch"></div>`
-          const state=task.querySelector('[role=status]')
-          const actions=task.querySelector('.touch')
-          let interacted=false
-          function show(value='',done=false){
-            state.textContent=value ? (done?t('Local note','화면 내 기록','画面内の記録'):t('Review','확인','確認'))+' · '+value : t('Unchecked','미점검','未確認')
-            actions.replaceChildren()
-            function action(title,fn){
-              const b=document.createElement('button')
-              b.textContent=title;b.onclick=()=>{interacted=true;fn()}
-              if(!actions.childElementCount)b.className='primary'
-              actions.append(b)
-            }
-            if(!value){
-              for(const label of [t('No air','급기 없음','給気なし'),t('Uncertain','판단 보류','保留')])action(label,()=>show(label))
-            }else{
-              if(!done)action(t('Confirm','확인','確定'),()=>show(value,true))
-              action(done?t('Undo','되돌리기','元に戻す'):t('Cancel','취소','取消'),()=>show())
-            }
-            if(interacted)actions.firstChild.focus()
-          }
-          show()
-          task.insertAdjacentHTML('beforeend','<a href="?role=desk&amp;lang='+lang+'">← '+names.desk+'</a>')
-        }else{
-          const chart=(ok,title)=>`<article class="panel"><h2>${title}</h2>
-            <p>${t('People without supply air','급기 중단 영향 인원','給気停止の影響人数')}</p>
-            ${[0,10,20,30].map(m=>{
-              const n=sample(m,ok).people
-              return `<div class="point"><span>${m} ${minutes}</span><span class="track"><i style="width:${100*n/72}%"></i></span><strong>${n}</strong></div>`
-            }).join('')}</article>`
-          task.innerHTML=`<p>${t('Both fans stop at minute 10. Standby starts at minute 20 in the recovery case.','10분에 두 팬이 멈추고 복구 사례에서는 20분에 예비 팬이 가동됩니다.','10分で両ファンが停止し、復旧例では20分で予備ファンが起動します。')}</p>
-          <div class="pair">${role==='desk'?chart(false,t('Start failed','기동 실패','起動失敗')):''}${chart(true,t('Partial recovery','부분 복구','一部復旧'))}</div>
-          <article class="panel"><h2>${t('Unresolved rooms · partial recovery','미해결 공간 · 부분 복구','未復旧の部屋・一部復旧')} · 30 ${minutes}</h2>
-          <div class="metric">${now.count} / ${now.zones.length}</div><p>${pending}</p></article>
-          ${role==='desk'?'<div class="actions">'+go('fans',t('Compare on plan','도면 비교','図面で比較'))+'<a href="?role=field&amp;lang='+lang+'">'+t('Inspect Lab','Lab 점검','Lab 点検')+'</a></div>':''}`
-        }
+        operations()
       }
     }catch{
       task.innerHTML=`<p role="alert">${t('Example unavailable','예시를 불러올 수 없습니다','読み込めません')}</p><button>${t('Retry','재시도','再試行')}</button>`

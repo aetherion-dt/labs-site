@@ -119,6 +119,39 @@ body:has(.lab-window[open]){overflow:hidden}
 .lab-window .bar:last-child{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .launch{width:100%}
 }
+
+.guide .study{font-weight:700;color:var(--accent)}
+.guide .audience{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.guide .audience button{font:600 15px system-ui;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:30px;padding:9px 17px;cursor:pointer;min-height:44px}
+.guide .audience [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.guide .topics button:disabled{opacity:.38;cursor:default}
+.guide .topics img{height:78px;object-fit:cover}
+.guide .topics{margin:10px 0 18px}
+.guide .topics button[value=all]{top:-44px;min-height:40px}
+.guide h2{margin:6px 0;font-size:18px}
+.guide #selectedCount{color:var(--accent);padding-left:8px;font:700 17px system-ui}
+.guide summary span{font-weight:450}
+.guide summary strong{font-weight:800;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 52%,transparent);text-underline-offset:4px;text-decoration-thickness:2px}
+.guide .role-links a[hidden],.guide .paths[hidden]{display:none!important}
+.guide .role-links{margin:0}
+.guide .role-links a{flex-direction:row;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--accent) 7%,var(--bg));margin-bottom:12px}
+.guide .paths{margin:0 0 12px}
+.guide .paths a{padding:9px 14px}
+.guide .paths strong{display:none}
+.guide .paths span{font-size:15px}
+.guide .role-links a small{letter-spacing:0}
+@media(max-width:780px){
+.guide .topics img{height:40px;width:43px;flex-shrink:0}
+.guide .topics button:not([value=all]){flex-direction:row;justify-content:start;padding:4px;text-align:left;gap:6px}
+.guide .paths{grid-template-columns:1fr 1fr}
+.guide .paths a{padding:8px}.guide .paths span{font-size:13px}
+.guide .audience{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
+.guide .audience button{padding:4px 2px;font-size:14px;border-radius:10px}
+.guide .role-links{grid-template-columns:1fr}
+.guide summary{padding:13px 0;gap:6px}
+.guide summary small{font-size:12px}
+.guide summary span{font-size:16px}
+}
 </style><script src="../roles.js"></script></head>
 <body><main><nav><a class="brand" href="./">Aetherion Labs</a><div class="tools"><a lang="en" href="../?lang=en" >English</a><a lang="ko" href="../ko/?lang=ko" aria-current="page">한국어</a><a lang="ja" href="../ja/?lang=ja" >日本語</a><button id="theme" type="button"></button></div></nav>
 <script>
@@ -127,24 +160,24 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'라이트 ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><h1>에테리온 <span>연구소</span></h1><p>궁금한 질문을 고르고 직접 조건을 바꿔 보세요. 결과를 해석하는 방법부터 구현 코드까지 살펴볼 수 있습니다.</p></header>
-<style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="건물 운영 시나리오"><a href="https://labs.atrn.ai/demo/building-gym/lighting/studio.html">세계 10곳 3D 조명 ↗</a><a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html">2만 등 정책 비교 ↗</a><details><summary>시나리오 더 보기</summary><div><a href="https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html">100층 환기 장애 대응 ↗</a><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">재실 추정과 관측 누락 ↗</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff">회의실 600개 검색 ↗</a><a href="https://labs.atrn.ai/demo/elevator-lab/campus/peak.html">고층 출근 피크 ↗</a><a href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">공간별 소음 비교 ↗</a><a href="https://city.atrn.ai/?role=desk&amp;scale=100">단지 운영과 현장 점검 ↗</a></div></details></div>
+
 <div class="modes"><button type="button" data-mode="guided" aria-pressed="true">문제별 체험</button><button type="button" data-mode="projects" aria-pressed="false">오픈소스 프로젝트 · 8</button><button id="motion" type="button"></button></div>
-<section class="guide"><div class="paths">
+<section class="guide"><div role="group" class="audience" aria-label="역할 선택"><button value="all">전체</button><button value="owner">건물주</button><button value="desk">관리자</button><button value="field">현장 점검</button><button value="staff">직원</button><button value="guest">방문객</button></div><div class="paths">
 <a href="#tour-fans"><strong>건물 관리자</strong><span>환기 중단 구역 찾기</span></a>
 <a href="#tour-meeting"><strong>건물 이용자</strong><span>7인 회의실 찾기</span></a></div><dialog class="lab-window" aria-labelledby="sample-title">
 <div class="bar"><strong id="sample-title"></strong><span>모의 데이터 · 센서 연동, 장치 제어 및 실제 예약 없음</span></div>
 <div role="status" data-loading="불러오는 중…" data-error="데모를 열 수 없습니다. 다시 시작하거나 안내로 돌아가세요."></div>
-<div class="bar actions"><button class="reset">다시 시작</button><button class="back" autofocus>질문으로 돌아가기</button></div></dialog><h2>어떤 문제를 풀고 싶으세요?</h2><div class="topics"><button type="button" value="all" aria-pressed="true">전체 14</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
-<summary><small>환기 복구</small><span>환기 팬 두 대가 멈추면 어느 방부터 복구될까요?</span></summary>
+<div class="bar actions"><button class="reset">다시 시작</button><button class="back" autofocus>질문으로 돌아가기</button></div></dialog><h2>체험 시나리오<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">전 분야</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
+<summary><small>환기 복구</small><span><strong>환기 팬 두 대</strong>가 멈추면 어느 방부터 복구될까요?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
 <h3>직접 해보기</h3><ol><li>North와 South를 함께 선택하세요.</li><li>Start fails에서 Start succeeds로 바꾸고 급기가 끊긴 방을 세어 보세요.</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="급기 도면 · 영어">모의 체험 · 급기 도면 · 영어</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>북쪽은 복구되지만 남쪽 세 방에는 여전히 급기가 없습니다. 실제 복구 순서는 덕트 구조에 따라 달라집니다.</p>
 <h3>작동 원리</h3><p>6실 모의 모델에서 예비 팬 한 대를 북쪽 분기에 먼저 배정합니다.</p>
 <a href="building-failure-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-air">연관 질문 · 환기 중단이 길어지면 CO₂는 어떻게 달라질까요? →</a>
+<p><a class="study" href="?role=desk&amp;lang=ko">예비 팬 기동 조건 비교 →</a></p><a class="next" href="#tour-air">연관 질문 · 환기 중단이 길어지면 CO₂는 어떻게 달라질까요? →</a>
 </div></div></details><details id="tour-air" data-topic="0">
-<summary><small>실내 공기질</small><span>환기 중단이 길어지면 CO₂는 어떻게 달라질까요?</span></summary>
+<summary><small>실내 공기질</small><span>환기 중단이 길어지면 <strong>CO₂</strong>는 어떻게 달라질까요?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
 <h3>직접 해보기</h3><ol><li>South와 Start fails를 선택하세요.</li><li>Duration을 늘려 두 시점의 최대 CO₂ 농도를 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
@@ -153,7 +186,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a href="building-failure-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
 <a class="next" href="#tour-hood">연관 질문 · 조리실 후드를 5분 늦게 켜면 어떻게 될까요? →</a>
 </div></div></details><details id="tour-hood" data-topic="0">
-<summary><small>조리실 공기질</small><span>조리실 후드를 5분 늦게 켜면 어떻게 될까요?</span></summary>
+<summary><small>조리실 공기질</small><span><strong>조리실 후드</strong>를 5분 늦게 켜면 어떻게 될까요?</span></summary>
 <div class="tour"><img data-kind="hood" src="../demo/building-failure-lab/air-replay/screen.png" alt=""><div><small>Building Failure Lab</small>
 <h3>직접 해보기</h3><ol><li>자동 시연을 누르고 입자가 발생하는 10분부터 보세요.</li><li>후드 지연을 0분으로 바꾸세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/air-replay/">데모 열기 ↗</a>
@@ -162,34 +195,34 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a href="building-failure-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab/tree/main/air-replay"  target="_blank" rel="noopener">GitHub ↗</a>
 <a class="next" href="#tour-presence">연관 질문 · 0명으로 표시된 층이 정말 비어 있을까요? →</a>
 </div></div></details><details id="tour-presence" data-topic="0">
-<summary><small>재실 추정</small><span>0명으로 표시된 층이 정말 비어 있을까요?</span></summary>
+<summary><small>재실 추정</small><span><strong>0명</strong>으로 표시된 층이 정말 비어 있을까요?</span></summary>
 <div class="tour"><img data-kind="occupancy-engine" src="../occupancy-engine.png" alt=""><div><small>Occupancy Engine</small>
 <h3>직접 해보기</h3><ol><li>미상 찾기로 정보가 부족한 구간을 찾으세요.</li><li>시간표에서 앞뒤 칸을 눌러 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/occupancy-engine/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>사선은 미상이며 0명도 추정값입니다.</p>
 <h3>작동 원리</h3><p>가상 5개 층의 출입 집계와 움직임 신호를 대조합니다.</p>
 <a href="occupancy-engine/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/occupancy-engine"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-meeting">연관 질문 · 7명이 화상 회의를 할 수 있는 방은 어디일까요? →</a>
+<p><a class="study" href="../demo/occupancy-engine/campus/scale.html?role=desk">100개 층의 누락 신호 확인 →</a></p><a class="next" href="#tour-meeting">연관 질문 · 7명이 화상 회의를 할 수 있는 방은 어디일까요? →</a>
 </div></div></details><details id="tour-meeting" data-topic="0">
-<summary><small>회의실 예약</small><span>7명이 화상 회의를 할 수 있는 방은 어디일까요?</span></summary>
+<summary><small>회의실 예약</small><span>7명이 <strong>화상 회의</strong>를 할 수 있는 방은 어디일까요?</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
 <h3>직접 해보기</h3><ol><li>인원 7명과 화상 설비를 고르세요.</li><li>시작 시간을 10시로 옮겨 보세요.</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="회의실 시간표 · 한국어">모의 체험 · 회의실 시간표 · 한국어</button>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/visitor.html">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>예약 가능한 방과 남는 좌석을 비교하세요. 실제 예약은 발생하지 않습니다.</p>
 <h3>작동 원리</h3><p>정원, 설비, 예약 중복을 확인한 뒤 여유 좌석이 적은 방을 추천합니다.</p>
 <a href="room-intelligence/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/room-intelligence"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-release">연관 질문 · 예약자가 늦으면 언제 회의실을 열어야 할까요? →</a>
+<p><a class="study" href="../demo/room-intelligence/campus/campus.html?role=staff">600실 배치도와 예약표 →</a></p><a class="next" href="#tour-release">연관 질문 · 예약자가 늦으면 언제 회의실을 열어야 할까요? →</a>
 </div></div></details><details id="tour-release" data-topic="0">
-<summary><small>노쇼 대응</small><span>예약자가 늦으면 언제 회의실을 열어야 할까요?</span></summary>
+<summary><small>노쇼 대응</small><span><strong>예약자가 늦으면</strong> 언제 회의실을 열어야 할까요?</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
 <h3>직접 해보기</h3><ol><li>해제 유예 시간을 조정하세요.</li><li>시간 기준과 장애 시 보류를 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>확보한 시간과 자리를 옮겨야 하는 인원을 함께 살펴보세요.</p>
 <h3>작동 원리</h3><p>같은 가상 도착 기록에 여러 정책을 적용합니다.</p>
 <a href="room-intelligence/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/room-intelligence"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
+<p><a class="study" href="../demo/room-intelligence/campus/twin/">3D 회의실에서 미입실 감지 →</a></p><a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
 </div></div></details><details id="tour-cooling" data-topic="0">
-<summary><small>냉방 에너지</small><span>냉방 전력을 아끼면 쾌적한 시간도 줄어들까요?</span></summary>
+<summary><small>냉방 에너지</small><span><strong>냉방 전력</strong>을 아끼면 쾌적한 시간도 줄어들까요?</span></summary>
 <div class="tour"><img data-kind="building-gym" src="../building-gym.png" alt=""><div><small>Building Gym</small>
 <h3>직접 해보기</h3><ol><li>Summer와 Online을 선택하고 두 정책의 전력량을 비교하세요.</li><li>TEMP SIGNAL을 Offline으로 바꾸고 재실 중 20~24°C를 벗어난 시간을 보세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-gym/">데모 열기 ↗</a>
@@ -198,34 +231,34 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a href="building-gym/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-gym"  target="_blank" rel="noopener">GitHub ↗</a>
 <a class="next" href="#tour-daylight">연관 질문 · 햇빛이 드는 창가만 조명을 줄일 수 있을까요? →</a>
 </div></div></details><details id="tour-daylight" data-topic="0">
-<summary><small>자연광과 조명</small><span>햇빛이 드는 창가만 조명을 줄일 수 있을까요?</span></summary>
+<summary><small>자연광과 조명</small><span>햇빛이 드는 <strong>창가</strong>만 조명을 줄일 수 있을까요?</span></summary>
 <div class="tour"><div data-daylight></div><div><small>Building Gym</small>
 <h3>직접 해보기</h3><ol><li>동향 사무실 하루 시연을 눌러 시간대별 출력을 살펴보세요.</li><li>안내 따라 체험하기에서 자연광 연동을 껐다 켜 보세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-gym/lighting/twin.html">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>오전 9시 예시에서 창가 조명은 10%, 안쪽은 70%로 켜집니다. 실제 측정값은 아닙니다.</p>
 <h3>작동 원리</h3><p>창 방향과 날씨, 재실 상태에 따라 가상 조명 한 등씩 밝기를 조절합니다.</p>
 <a href="building-gym/#lighting" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-lighting">연관 질문 · 재실 인원과 햇빛에 맞춰 조명 48,000개를 제어하면 얼마나 절약될까요? →</a>
+<p><a class="study" href="../demo/building-gym/lighting/studio.html?site=sg">마리나 베이 일광 비교 →</a></p><a class="next" href="#tour-lighting">연관 질문 · 재실 인원과 햇빛에 맞춰 조명 48,000개를 제어하면 얼마나 절약될까요? →</a>
 </div></div></details><details id="tour-lighting" data-topic="0">
-<summary><small>무선 조명 운영</small><span>재실 인원과 햇빛에 맞춰 조명 48,000개를 제어하면 얼마나 절약될까요?</span></summary>
+<summary><small>무선 조명 운영</small><span>재실 인원과 햇빛에 맞춰 <strong>조명 48,000개</strong>를 제어하면 얼마나 절약될까요?</span></summary>
 <div class="tour"><img src="../demo/building-gym/lighting/fleet.png" alt=""><div><small>Building Gym</small>
 <h3>직접 해보기</h3><ol><li>안내 따라 체험하기를 누르고 규모를 48,000등으로 바꾸세요.</li><li>시간 예약과 재실 + 일광 정책의 하루 사용량을 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-gym/lighting/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>같은 날씨에서 하루 전력량을 비교하세요. 예상 절감량은 실제 운영 조건에 따라 달라집니다.</p>
 <h3>작동 원리</h3><p>가상 50개 층의 구역별 점등 시간과 출력으로 전력량을 계산합니다.</p>
 <a href="building-gym/#lighting" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-gym/tree/main/lighting"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
+<p><a class="study" href="../demo/building-gym/lighting/studio.html#ble">조명 BLE 수신망 체험 →</a></p><a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
 </div></div></details><details id="tour-rush" data-topic="1">
-<summary><small>승강기 배차</small><span>출근 시간에 어떤 배차 방식이 대기를 줄일까요?</span></summary>
+<summary><small>승강기 배차</small><span><strong>출근 시간</strong>에 어떤 배차 방식이 대기를 줄일까요?</span></summary>
 <div class="tour"><img data-kind="elevator-lab" src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
 <h3>직접 해보기</h3><ol><li>900명 시나리오를 재생하고 10분 시점의 대기 인원을 보세요.</li><li>전원이 탈 때까지 연장한 뒤 P95를 다시 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>순위가 뒤집힙니다. 중간 집계에는 아직 기다리는 사람이 빠져 있습니다.</p>
 <h3>작동 원리</h3><p>같은 모의 도착 기록을 사용합니다. P95는 탑승객의 95%가 탑승하기까지 기다린 시간의 상한입니다.</p>
 <a href="elevator-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/elevator-lab"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-freight">연관 질문 · 로봇과 화물이 승강기를 함께 쓰면 어떻게 될까요? →</a>
+<p><a class="study" href="../demo/elevator-lab/campus/peak.html">최장 대기층 분석 →</a></p><a class="next" href="#tour-freight">연관 질문 · 로봇과 화물이 승강기를 함께 쓰면 어떻게 될까요? →</a>
 </div></div></details><details id="tour-freight" data-topic="1">
-<summary><small>로봇과 화물</small><span>로봇과 화물이 승강기를 함께 쓰면 어떻게 될까요?</span></summary>
+<summary><small>로봇과 화물</small><span><strong>로봇과 화물</strong>이 승강기를 함께 쓰면 어떻게 될까요?</span></summary>
 <div class="tour"><img data-kind="elevator-lab" src="../elevator-lab.png" alt=""><div><small>Elevator Lab</small>
 <h3>직접 해보기</h3><ol><li>로봇 08:01 · 화물 08:02:30을 켜세요.</li><li>예약 운행을 끄고 다시 재생해 같은 시각의 대기열을 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/elevator-lab/">데모 열기 ↗</a>
@@ -234,7 +267,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a href="elevator-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/elevator-lab"  target="_blank" rel="noopener">GitHub ↗</a>
 <a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
 </div></div></details><details id="tour-parking" data-topic="2">
-<summary><small>영상 분석</small><span>주차장 영상에서 두 모델의 검출은 어디가 다를까요?</span></summary>
+<summary><small>영상 분석</small><span>주차장 영상에서 <strong>두 모델의 검출</strong>은 어디가 다를까요?</span></summary>
 <div class="tour"><img data-kind="vision" src="../vision.png" alt=""><div><small>Edge Vision</small>
 <h3>직접 해보기</h3><ol><li>기계식 주차장 장면을 선택하고 일시 정지하세요.</li><li>경계선을 움직여 같은 화면에서 A와 B의 상자를 대조하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://vision.atrn.ai/">데모 열기 ↗</a>
@@ -243,33 +276,55 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
 <a href="vision/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/aetherion-edge-vision"  target="_blank" rel="noopener">GitHub ↗</a>
 <a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
 </div></div></details><details id="tour-seat" data-topic="2">
-<summary><small>공간 음향</small><span>어느 자리에서 양쪽 직접음이 함께 닿을까요?</span></summary>
+<summary><small>공간 음향</small><span>어느 자리에서 <strong>양쪽 직접음</strong>이 함께 닿을까요?</span></summary>
 <div class="tour"><img data-kind="acoustic" src="../acoustic.png" alt=""><div><small>Acoustic Studio</small>
 <h3>직접 해보기</h3><ol><li>기본 좌석에서 도착 시간 차이를 확인하세요.</li><li>같은 거리로 이동한 뒤 차이를 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://acoustic.atrn.ai/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>차이가 1.83ms에서 0.03ms 미만으로 줄어듭니다. 반사음은 다를 수 있습니다.</p>
 <h3>작동 원리</h3><p>모의 공간에서 경로 길이 차이를 음속으로 나눕니다.</p>
 <a href="acoustic/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/acoustic-studio"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
+<p><a class="study" href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">층별 소음 비교 →</a></p><a class="next" href="#tour-cooling">연관 질문 · 냉방 전력을 아끼면 쾌적한 시간도 줄어들까요? →</a>
 </div></div></details><details id="tour-shade" data-topic="3">
-<summary><small>도시 접근성</small><span>잠실에서 그늘막을 먼저 설치할 곳은 어디일까요?</span></summary>
+<summary><small>도시 접근성</small><span>잠실에서 <strong>그늘막</strong>을 먼저 설치할 곳은 어디일까요?</span></summary>
 <div class="tour"><img data-kind="city" src="../city.png" alt=""><div><small>Open City</small>
 <h3>직접 해보기</h3><ol><li>서울·잠실에서 폭염 속 그늘길 만들기를 여세요.</li><li>그늘막을 설치하고 같은 보행 구간의 전후를 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://city.atrn.ai/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>햇빛에 노출됐다가 그늘이 생긴 구간을 찾으세요. 실제 기온 하락 폭을 예측할 수는 없습니다.</p>
 <h3>작동 원리</h3><p>보행 경로를 고정해 모의 그늘 범위의 변화만 비교합니다.</p>
 <a href="city/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/open-city-oss"  target="_blank" rel="noopener">GitHub ↗</a>
-<a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
+<p><a class="study" href="https://city.atrn.ai/visit.html">방문객 길찾기 →</a></p><a class="next" href="#tour-rush">연관 질문 · 출근 시간에 어떤 배차 방식이 대기를 줄일까요? →</a>
 </div></div></details></section>
 <script>
 (()=>{
  const guide=document.querySelector('.guide');
  const rows=[...guide.querySelectorAll('details')];
  const buttons=[...guide.querySelectorAll('.topics button')];
+ const groups=['owner desk field','owner desk field staff','owner desk field','owner desk field staff','desk staff guest','owner desk staff','owner desk field','owner desk field staff','owner desk field staff','owner desk staff guest','owner desk field','owner desk field','owner desk field staff guest','owner desk staff guest']
+ const control=guide.querySelector('.audience')
+ const opts=[...control.querySelectorAll('button')]
+ let who='all',topic='all'
+ const allowed=(r,i)=>who==='all'||groups[i].split(' ').includes(who)
  function filter(key){
-   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===key)));
-   rows.forEach(row=>row.hidden=key!=='all' && row.dataset.topic!==key);
+  topic=key
+  const viable=k=>rows.some((r,i)=>allowed(r,i)&&(k==='all'||r.dataset.topic===k))
+  if(!viable(topic))topic='all'
+  buttons.forEach(b=>{b.disabled=!viable(b.value);b.setAttribute('aria-pressed',String(b.value===topic))})
+  opts.forEach(b=>b.setAttribute('aria-pressed',String(b.value===who)))
+  rows.forEach((r,i)=>r.hidden=!allowed(r,i)||(topic!=='all'&&r.dataset.topic!==topic))
+  guide.querySelector('#selectedCount').textContent=rows.filter(r=>!r.hidden).length
+  const roleBar=document.getElementById('roles')
+  if(roleBar)roleBar.querySelectorAll('a').forEach(a=>a.hidden=a.dataset.role!==who)
+  guide.querySelector('.paths').hidden=who!=='all'
+  const u=new URL(location.href)
+  function write(url){
+   for(const [key,value] of [['audience',who],['topic',topic]])if(value==='all')url.searchParams.delete(key);else url.searchParams.set(key,value)
+  }
+  write(u);history.replaceState(null,'',u)
+  document.querySelectorAll('.tools a[lang]').forEach(a=>{const dest=new URL(a.href);write(dest);a.href=dest.href})
  }
+ opts.forEach(b=>b.onclick=()=>{who=b.value;filter(topic);rows.forEach(x=>x.open=false);remember('')})
+ const init=()=>{const params=new URLSearchParams(location.search);who=opts.find(b=>b.value===params.get('audience'))?.value||'all';filter(params.get('topic')||'all')}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
  function remember(id){
    const hash=id?'#'+id:'';
    history.replaceState(null,'',location.pathname+location.search+hash);
@@ -293,7 +348,7 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
    if(projects){remember('experiments');return}
    const row=rows.find(x=>x.id===location.hash.slice(1));
    if(!row)return;
-   if(row.hidden)filter('all');
+   if(row.hidden){who='all';filter('all')}
    rows.forEach(x=>x.open=x===row);
    remember(row.id);
    row.querySelector('summary').focus({preventScroll:true});
@@ -351,5 +406,5 @@ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark
  else openTour();
 })();
 </script>
-<script defer src="../demo/building-gym/lighting/scene.js"></script><div id="projectsView"><div class="row" id="experiments"><h2>소스와 데모</h2><small>08 / LABS</small></div><div class="grid"><article class="card"><a href="./city/"><img data-kind="city" alt="Open City" width="1200" height="720" style="height:auto" src="../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>정류장에서 상점과 공공시설까지의 거리를 살펴봅니다.</p><div class="links"><a href="https://city.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="./vision/"><img data-kind="vision" alt="Edge Vision" width="1200" height="720" style="height:auto" src="../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>공사장 영상의 같은 시점에서 사람 검출 상자를 비교합니다.</p><div class="links"><a href="https://vision.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="./acoustic/"><img data-kind="acoustic" alt="Acoustic Studio" width="1200" height="720" style="height:auto" src="../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>가상 공간에서 자리를 옮겨 직접음 도착 시간을 비교합니다.</p><div class="links"><a href="https://acoustic.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="./elevator-lab/"><img data-kind="elevator-lab" alt="Elevator Lab" width="1200" height="720" style="height:auto" src="../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>출근 시간에 900명이 몰리면 도착순과 구역 우선 배차의 대기시간이 어떻게 달라지는지 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-failure-lab/"><img data-kind="building-failure-lab" alt="Building Failure Lab" width="1200" height="720" style="height:auto" src="../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6개 방이 예비 팬 한 대를 공유할 때 급기가 끊긴 공간과 복구 순서를 살펴봅니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-gym/"><img data-kind="building-gym" alt="Building Gym" width="1200" height="720" style="height:auto" src="../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>여름 일주일 동안 냉방 정책별 전력량과 쾌적 범위를 벗어난 재실 시간을 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article><article class="card"><a href="./occupancy-engine/"><img data-kind="occupancy-engine" alt="Occupancy Engine" width="1200" height="720" style="height:auto" src="../occupancy-engine.png"><small>07 / MIT</small><h3>Occupancy Engine →</h3></a><p>5개 층의 인원 추정을 15분 간격으로 비교하고 신호 충돌을 찾습니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/occupancy-engine/">데모 ↗</a><a href="https://github.com/aetherion-dt/occupancy-engine">GitHub ↗</a></div></article><article class="card"><a href="./room-intelligence/"><img data-kind="room-intelligence" alt="Room Intelligence" width="1200" height="720" style="height:auto" src="../room-intelligence.png"><small>08 / MIT</small><h3>Room Intelligence →</h3></a><p>시간과 인원, 설비에 맞는 방을 찾고 노쇼 처리 방식을 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/room-intelligence/">데모 ↗</a><a href="https://github.com/aetherion-dt/room-intelligence">GitHub ↗</a></div></article></div></div>
+<script defer src="../demo/building-gym/lighting/scene.js"></script><style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="건물 운영 시나리오"><a href="https://labs.atrn.ai/demo/building-gym/lighting/studio.html">세계 10곳 3D 조명 ↗</a><a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html">2만 등 정책 비교 ↗</a><details><summary>시나리오 더 보기</summary><div><a href="https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html">100층 환기 장애 대응 ↗</a><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">재실 추정과 관측 누락 ↗</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff">회의실 600개 검색 ↗</a><a href="https://labs.atrn.ai/demo/elevator-lab/campus/peak.html">고층 출근 피크 ↗</a><a href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">공간별 소음 비교 ↗</a><a href="https://city.atrn.ai/?role=desk&amp;scale=100">단지 운영과 현장 점검 ↗</a></div></details></div><style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="건물 운영 시나리오"><a href="https://labs.atrn.ai/demo/building-gym/lighting/studio.html">세계 10곳 3D 조명 ↗</a><a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html">2만 등 정책 비교 ↗</a><details><summary>시나리오 더 보기</summary><div><a href="https://labs.atrn.ai/demo/building-failure-lab/campus/campus.html">100층 환기 장애 대응 ↗</a><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">재실 추정과 관측 누락 ↗</a><a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=staff">회의실 600개 검색 ↗</a><a href="https://labs.atrn.ai/demo/elevator-lab/campus/peak.html">고층 출근 피크 ↗</a><a href="https://acoustic.atrn.ai/rooms/?scale=campus&amp;role=desk">공간별 소음 비교 ↗</a><a href="https://city.atrn.ai/?role=desk&amp;scale=100">단지 운영과 현장 점검 ↗</a></div></details></div><div id="projectsView"><div class="row" id="experiments"><h2>소스와 데모</h2><small>08 / LABS</small></div><div class="grid"><article class="card"><a href="./city/"><img data-kind="city" alt="Open City" width="1200" height="720" style="height:auto" src="../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>정류장에서 상점과 공공시설까지의 거리를 살펴봅니다.</p><div class="links"><a href="https://city.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="./vision/"><img data-kind="vision" alt="Edge Vision" width="1200" height="720" style="height:auto" src="../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>공사장 영상의 같은 시점에서 사람 검출 상자를 비교합니다.</p><div class="links"><a href="https://vision.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="./acoustic/"><img data-kind="acoustic" alt="Acoustic Studio" width="1200" height="720" style="height:auto" src="../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>가상 공간에서 자리를 옮겨 직접음 도착 시간을 비교합니다.</p><div class="links"><a href="https://acoustic.atrn.ai/">데모 ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="./elevator-lab/"><img data-kind="elevator-lab" alt="Elevator Lab" width="1200" height="720" style="height:auto" src="../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>출근 시간에 900명이 몰리면 도착순과 구역 우선 배차의 대기시간이 어떻게 달라지는지 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-failure-lab/"><img data-kind="building-failure-lab" alt="Building Failure Lab" width="1200" height="720" style="height:auto" src="../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6개 방이 예비 팬 한 대를 공유할 때 급기가 끊긴 공간과 복구 순서를 살펴봅니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="./building-gym/"><img data-kind="building-gym" alt="Building Gym" width="1200" height="720" style="height:auto" src="../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>여름 일주일 동안 냉방 정책별 전력량과 쾌적 범위를 벗어난 재실 시간을 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">데모 ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article><article class="card"><a href="./occupancy-engine/"><img data-kind="occupancy-engine" alt="Occupancy Engine" width="1200" height="720" style="height:auto" src="../occupancy-engine.png"><small>07 / MIT</small><h3>Occupancy Engine →</h3></a><p>5개 층의 인원 추정을 15분 간격으로 비교하고 신호 충돌을 찾습니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/occupancy-engine/">데모 ↗</a><a href="https://github.com/aetherion-dt/occupancy-engine">GitHub ↗</a></div></article><article class="card"><a href="./room-intelligence/"><img data-kind="room-intelligence" alt="Room Intelligence" width="1200" height="720" style="height:auto" src="../room-intelligence.png"><small>08 / MIT</small><h3>Room Intelligence →</h3></a><p>시간과 인원, 설비에 맞는 방을 찾고 노쇼 처리 방식을 비교합니다.</p><div class="links"><a href="https://labs.atrn.ai/demo/room-intelligence/">데모 ↗</a><a href="https://github.com/aetherion-dt/room-intelligence">GitHub ↗</a></div></article></div></div>
 <footer><a href="https://atrn.ai/">Aetherion ↗</a><a href="https://github.com/aetherion-dt">GitHub ↗</a></footer></main><script defer src="../motion.js"></script></body></html>
