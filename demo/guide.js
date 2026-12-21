@@ -13,7 +13,7 @@
  "/demo/building-failure-lab/air-replay/index.html": [
   "급식실 관리자",
   "조리 시작과 동시에 후드를 켜야 하는 이유",
-  "3D 공간에서 후드를 5분 늦춘 뒤 즉시 가동과 비교하세요.",
+  "BIM 3D에서 후드를 5분 늦춘 뒤 즉시 가동과 비교하세요.",
   "같은 15분 시점의 PM₂.₅ 차이를 보세요. 2D에서는 시간별 곡선을 비교할 수 있습니다.",
   "spaceView",
   "/demo/building-failure-lab/",
@@ -193,9 +193,9 @@
  "/demo/occupancy-engine/campus/index.html": [
   "시설 관리자",
   "재실 정보가 관리자와 방문객에게 어떻게 보일까요?",
-  "관리자에서 방문객으로 바꿔 보세요.",
+  "층별 점을 눌러 재실 추정과 센서 누락을 비교하세요.",
   "층별 현황과 각 역할에 필요한 안내를 비교하세요.",
-  "visitor",
+  "levels",
   "/demo/occupancy-engine/",
   "/ko/occupancy-engine/"
  ],
@@ -274,15 +274,37 @@
 }
  const key=location.pathname.replace(/\/$/,'/index.html'),record=pages[key]
  if(!record)return
+ if(key.endsWith('/occupancy-engine/campus/index.html')){
+  const r=new URLSearchParams(location.search).get('role')
+  if(['staff','guest'].includes(r))record.splice(0,5,r==='staff'?'입주사 직원':'방문객','어느 층에 여유가 있을까요?','후보 층을 선택해 라운지까지 경로를 확인하세요.','미상인 층은 제외됩니다. 현장에서 좌석을 확인하세요.','options')
+  else if(r==='owner')record.splice(0,2,'건물주','어느 층의 운영 상태를 확인해야 할까요?')
+ }
  const [role,topic,action,result,id,parent,project]=record
+ const compact=document.createElement('style')
+ compact.textContent=`
+ @media(min-width:900px){
+ body:not(:has(iframe)){font-size:15px}
+ body h1:not([class]){font-size:clamp(23px,2.15vw,32px);line-height:1.2;margin-block:12px 8px;letter-spacing:-.6px}
+ body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}
+ body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}
+ body :is(th,td){font-size:13px;padding-block:6px}
+ body main>section:not([class]){padding-block:14px}
+ }
+ @media(max-width:600px){
+ body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
+ body h2:not([class]){font-size:17px}
+ }
+ `
+ document.head.append(compact)
+
  const host=document.createElement('div')
  host.id='labsPath'
  host.style.cssText='display:block;position:relative;grid-column:1/-1;width:100%;box-sizing:border-box;flex:none;z-index:10'
  document.body.prepend(host)
  const shadow=host.attachShadow({mode:'open'})
  shadow.innerHTML=`<style>
- *{box-sizing:border-box}section{font:14px/1.5 system-ui;color:#193548;text-align:left;letter-spacing:0;word-break:keep-all;margin:0 auto 10px;max-width:1200px;border-bottom:1px solid #d6e3e6;background:white;padding:0 12px 9px}
- nav{display:flex;align-items:center;gap:12px;min-height:42px}a,button{font:600 13px/1.3 system-ui;text-decoration:none;color:#135971;cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
+ *{box-sizing:border-box}section{font:14px/1.5 system-ui;color:#193548;text-align:left;letter-spacing:0;word-break:keep-all;margin:0 auto 10px;max-width:1200px;border-bottom:1px solid #d6e3e6;background:white;padding:0 12px 5px}
+ nav{display:flex;align-items:center;gap:12px;min-height:36px}a,button{font:600 13px/1.3 system-ui;text-decoration:none;color:#135971;cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
  button{border:none;background:#e5f4f1;padding:6px 12px;border-radius:9px;color:#075e56}a:hover{text-decoration:underline}
  #toggle{margin-left:auto}b{color:#066a63;font-size:13px;margin-right:10px}strong{font-size:16px}p{margin:4px 0;color:#45596a}#more{margin-top:7px;max-width:780px}#float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 2px 10px #192f462b;background:#124456;color:white;border:1px solid #fff9}
  [hidden]{display:none!important}#go{background:#086860;color:white}button:focus-visible,a:focus-visible{outline:3px solid #df9e2c}
@@ -298,6 +320,7 @@
  new IntersectionObserver(([e])=>get('float').hidden=e.isIntersecting).observe(bar)
  get('go').onclick=()=>{
   let node=document.getElementById(id)
+  if(id==='levels'||id==='options')node=node?.querySelector('button')
   if(!node?.offsetWidth||node.disabled)node=[...document.querySelectorAll('button,select,input')].find(e=>e.offsetWidth&&!e.disabled)
   if(!node)return
   expand(false);node.scrollIntoView({block:'center'});node.focus({preventScroll:true})
