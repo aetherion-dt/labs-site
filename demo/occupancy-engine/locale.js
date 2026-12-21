@@ -30,9 +30,9 @@ const entries={
   "0人と表示されたら照明を消してもいいですか？"
  ],
  "센서가 사람을 놓친 순간을 찾아보고, 빈 층으로 잘못 판단하는 일을 줄여 보세요.": [
-  "센서가 사람을 놓친 순간을 찾아보고, 빈 층으로 잘못 판단하는 일을 줄여 보세요.",
-  "Find out when sensors miss people and reduce false vacancy decisions.",
-  "センサーが人を見逃す場面を探し、無人と誤判定するケースを減らしましょう。"
+  "사람이 있는데도 빈 층으로 표시되는 순간을 찾고 감지 설정을 바꿔 보세요.",
+  "Find out when an occupied floor appears empty, then adjust the sensor settings.",
+  "人がいるのに無人と判定された場面を探し、センサーの設定を変えてみましょう。"
  ],
  "다음 실험 · 100층에서 센서 누락 찾기": [
   "다음 실험 · 100층에서 센서 누락 찾기",
@@ -70,14 +70,14 @@ const entries={
   "全カウンター停止"
  ],
  "3층 동시 오계수": [
-  "3층 동시 오계수",
-  "Both counters wrong on 3F",
-  "3階で両方のカウンターが誤計数"
+  "3층 계수기 두 대가 모두 오작동",
+  "Both counters miscount on floor 3",
+  "3階のカウンターが2台とも誤計測"
  ],
  "감지 유효시간": [
-  "감지 유효시간",
-  "Motion validity period",
-  "動きの検知の有効期間"
+  "움직임 감지 후 재실로 보는 시간",
+  "How long motion counts as evidence",
+  "動きの検知を有効とする時間"
  ],
  "현재만": [
   "현재만",
@@ -990,9 +990,9 @@ const entries={
   "戻る"
  ],
  "0명 오판 확인": [
-  "0명 오판 확인",
-  "Review a false zero",
-  "0人の誤判定を見る"
+  "사람이 있는데 0명으로 표시된 순간",
+  "See when sensors missed someone",
+  "人がいるのに0人と表示された場面を見る"
  ],
  "자동 시연": [
   "자동 시연",
@@ -5155,14 +5155,14 @@ const entries={
   "ブラインド"
  ],
  "실제 윤곽 · 가상 창": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "Real outline · Simulated windows": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "후드 켜기": [
   "후드 켜기",

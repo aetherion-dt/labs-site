@@ -35,9 +35,9 @@ const entries={
   "建物故障シミュレーター"
  ],
  "Toggle multiple faults. One shared standby fan covers one branch, with North first.": [
-  "여러 고장을 함께 설정하세요. 공용 예비 팬 한 대가 북측을 우선으로 한 지선에만 급기합니다.",
-  "Toggle multiple faults. One shared standby fan covers one branch, with North first.",
-  "複数の故障を設定できます。共用予備ファンは北側を優先し、1系統だけに給気します。"
+  "고장을 여러 곳에 설정해 보세요. 예비 팬 한 대가 한쪽에만 공기를 공급하며, 양쪽이 고장 나면 북측을 우선합니다.",
+  "Select one or more faults. The backup fan can supply only one branch. If both fail, the north branch takes priority.",
+  "複数の故障を選べます。予備ファンが給気できるのは1系統だけです。両方が故障すると北側を優先します。"
  ],
  "INJECT FAULTS · SELECT ALL THAT APPLY": [
   "고장 주입 · 복수 선택 가능",
@@ -80,9 +80,9 @@ const entries={
   "ファン起動"
  ],
  "Duct transit": [
-  "덕트 통과 시간",
-  "Duct transit",
-  "ダクト通過時間"
+  "공기가 덕트를 지나는 시간",
+  "Air travel time through ducts",
+  "空気がダクトを通る時間"
  ],
  "Elapsed minutes": [
   "경과 시간(분)",
@@ -5045,14 +5045,14 @@ const entries={
   "ブラインド"
  ],
  "실제 윤곽 · 가상 창": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "Real outline · Simulated windows": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "Start hood": [
   "후드 켜기",

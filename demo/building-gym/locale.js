@@ -975,9 +975,9 @@ const entries={
   "元の位置"
  ],
  "창가 조명 비교": [
-  "창가 조명 비교",
-  "Compare window lighting",
-  "窓際照明の比較"
+  "창가 조명 밝기 비교",
+  "Compare lighting near windows",
+  "窓際の照明の明るさを比較"
  ],
  "평균 출력": [
   "평균 출력",
@@ -1080,9 +1080,9 @@ const entries={
   "空室"
  ],
  "주황 화살표는 햇빛 방향, 창 색은 모의 조명 출력입니다. 드래그 회전 · 휠/두 손가락 확대 · Shift+드래그 이동": [
-  "주황 화살표는 햇빛 방향, 창 색은 모의 조명 출력입니다. 드래그 회전 · 휠/두 손가락 확대 · Shift+드래그 이동",
-  "Orange arrow: sunlight direction. Window color: simulated light output. Drag to rotate, wheel or pinch to zoom, Shift+drag to pan.",
-  "橙の矢印は日射方向、窓の色は模擬照明出力です。ドラッグで回転、ホイールまたはピンチで拡大、Shift＋ドラッグで移動。"
+  "주황색 화살표는 햇빛 방향, 창문 색은 모의 조명 출력입니다. 나침반을 누르면 북쪽이 위로 옵니다. 드래그로 회전하고 휠이나 두 손가락으로 확대하세요. Shift를 누르고 드래그하면 이동합니다.",
+  "The arrow shows incoming sunlight. Window colors show simulated light output. Tap the compass to put north at the top. Drag to rotate, pinch or scroll to zoom, and Shift-drag to pan.",
+  "矢印は日光の向き、窓の色は照明出力のシミュレーション結果です。コンパスを押すと北が上になります。ドラッグで回転、ピンチやホイールで拡大・縮小、Shift＋ドラッグで移動できます。"
  ],
  "출처와 계산 한계": [
   "출처와 계산 한계",
@@ -6135,14 +6135,14 @@ const entries={
   "ブラインド"
  ],
  "실제 윤곽 · 가상 창": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "Real outline · Simulated windows": [
-  "실제 윤곽 · 가상 창",
-  "Real outline · Simulated windows",
-  "実際の輪郭・仮想窓"
+  "실제 건물 외곽선 · 가상 창문",
+  "Mapped footprint · Simulated windows",
+  "実際の建物外形・仮想の窓"
  ],
  "후드 켜기": [
   "후드 켜기",
