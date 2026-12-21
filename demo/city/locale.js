@@ -2118,6 +2118,21 @@ const entries={
   "직전과 동일",
   "No change",
   "前回と同じ"
+ ],
+ "30분 합계 보류 · 1/6 수신": [
+  "30분 합계 보류 · 1/6 수신",
+  "30 min total pending · 1/6 readings received",
+  "30分の合計は保留 · 1/6件受信"
+ ],
+ "기록 보충 중 · 연속 1/6회 · 앞으로 5회 연속 수신 시 25분 뒤 비교 가능": [
+  "기록 보충 중 · 연속 1/6회 · 앞으로 5회 연속 수신 시 25분 뒤 비교 가능",
+  "Collecting readings · 1/6 consecutive · Compare after 5 more uninterrupted readings in 25 min",
+  "記録を補完中 · 連続1/6回 · あと5回連続で受信すると25分後に比較できます"
+ ],
+ "수신 재개 · 연속 1/6회 · 앞으로 5회 연속 수신 시 25분 뒤 비교 가능": [
+  "수신 재개 · 연속 1/6회 · 앞으로 5회 연속 수신 시 25분 뒤 비교 가능",
+  "Reception resumed · 1/6 consecutive · Compare after 5 more uninterrupted readings in 25 min",
+  "受信再開 · 連続1/6回 · あと5回連続で受信すると25分後に比較できます"
  ]
 }
 const original=new WeakMap(),known=new Map(),memo=new Map()

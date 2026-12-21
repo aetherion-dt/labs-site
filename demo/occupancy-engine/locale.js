@@ -5443,6 +5443,21 @@ const entries={
   "직전과 동일",
   "No change",
   "前回と同じ"
+ ],
+ "공통 평가 83949초 · 제외 2411초 · 50 W 가정. 증감은 대안에서 기준을 뺀 값입니다. 증가한 시간대도 포함합니다.": [
+  "공통 평가 83949초 · 제외 2411초 · 50 W 가정. 증감은 대안에서 기준을 뺀 값입니다. 증가한 시간대도 포함합니다.",
+  "Compared over 83949 s · Excluded 2411 s · Assumes 50 W. Change is the alternative minus the baseline, including hours when consumption rose.",
+  "共通評価83949秒 · 除外2411秒 · 50 Wと仮定。増減は代替案から基準を引いた値で、消費量が増えた時間帯も含みます。"
+ ],
+ "3순위 · 20시대 · 2.92 Wh 감소": [
+  "3순위 · 20시대 · 2.92 Wh 감소",
+  "Rank 3 · Hour 20 · Saved 2.92 Wh",
+  "第3位 · 20時台 · 2.92 Wh削減"
+ ],
+ "하루 2779건 중 2회 연속 확인의 합계는 오탐 2건 × 10점 + 미탐 1건 × 1점 = 21점입니다.": [
+  "하루 2779건 중 2회 연속 확인의 합계는 오탐 2건 × 10점 + 미탐 1건 × 1점 = 21점입니다.",
+  "Daily samples 2779 · Require 2 consecutive checks · False positives 2 × 10 + false negatives 1 × 1 = 21 points.",
+  "1日2779件、2回連続確認の場合、誤検知2件 × 10点 + 見逃し1件 × 1点 = 21点です。"
  ]
 }
 const original=new WeakMap(),known=new Map(),memo=new Map()

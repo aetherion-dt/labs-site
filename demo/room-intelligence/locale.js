@@ -3871,7 +3871,7 @@ const entries={
  ],
  "유예 10분 · 모의 점수 · 예약 유지 기준 0점": [
   "유예 10분 · 모의 점수 · 예약 유지 기준 0점",
-  "10 min grace · Simulated points · Keeping bookings scores zero",
+  "Grace period 10 min · Simulated score · Keeping the booking scores 0 points",
   "猶予10分 · 模擬スコア · 予約維持は0点"
  ],
  "오해제된 방은 B입니다. 6명이 이동 대상입니다.": [
@@ -5612,6 +5612,7 @@ function localize(raw){
    return (lang==='en'&&/[가-힣0-9]/.test(prev)&&/^[A-Za-z]/.test(out)?' ':'')+out+(lang==='en'&&/[가-힣0-9]/.test(next)&&/[A-Za-z]$/.test(out)?' ':'')
   })
  }
+ if(lang==='en'&&value)value=value.replace(/\b1 rooms to review\b/,'1 room to review')
  const text=value?raw.slice(0,raw.length-raw.trimStart().length)+value+raw.slice(raw.trimEnd().length):raw
  if(memo.size>5000)memo.clear()
  memo.set(raw,text)

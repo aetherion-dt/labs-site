@@ -3413,6 +3413,11 @@ const entries={
   "직전과 동일",
   "No change",
   "前回と同じ"
+ ],
+ "적용 시작 1건 · 종료 0건 · 대상 보기": [
+  "적용 시작 1건 · 종료 0건 · 대상 보기",
+  "Starting 1 · Ending 0 · View affected items",
+  "適用開始1件 · 終了0件 · 対象を見る"
  ]
 }
 const original=new WeakMap(),known=new Map(),memo=new Map()

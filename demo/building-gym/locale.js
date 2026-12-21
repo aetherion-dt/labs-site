@@ -6418,6 +6418,31 @@ const entries={
   "직전과 동일",
   "No change",
   "前回と同じ"
+ ],
+ "10분 전력량": [
+  "10분 전력량",
+  "Energy over 10 min",
+  "10分間の消費電力量"
+ ],
+ "2분 후": [
+  "2분 후",
+  "After 2 min",
+  "2分後"
+ ],
+ "선택 10분 · 즉시 10분 · 추가 0분 — 즉시 복구해도 10분 내내 초과합니다.": [
+  "선택 10분 · 즉시 10분 · 추가 0분 — 즉시 복구해도 10분 내내 초과합니다.",
+  "Selected 10 min · Immediate 10 min · Extra 0 min — Even immediate recovery exceeds the limit for all 10 minutes.",
+  "選択時10分 · 即時10分 · 差は0分 — 即時復帰でも10分間ずっと上限を超えます。"
+ ],
+ "조건을 충족하는 가장 완만한 방식 · 분당 1%p 감소 · 10분 초과 (현재 선택)": [
+  "조건을 충족하는 가장 완만한 방식 · 분당 1%p 감소 · 10분 초과 (현재 선택)",
+  "Slowest qualifying rate · Dimming rate (percentage points per minute) 1 · Above limit for 10 min (selected)",
+  "条件を満たす最も緩やかな方式 · 毎分1ポイント低下 · 上限超過10分（選択中）"
+ ],
+ "조건을 충족하는 가장 완만한 방식 · 분당 1%p 감소 · 10분 초과": [
+  "조건을 충족하는 가장 완만한 방식 · 분당 1%p 감소 · 10분 초과",
+  "Slowest qualifying rate · Dimming rate (percentage points per minute) 1 · Above limit for 10 min",
+  "条件を満たす最も緩やかな方式 · 毎分1ポイント低下 · 上限超過10分"
  ]
 }
 const original=new WeakMap(),known=new Map(),memo=new Map()
