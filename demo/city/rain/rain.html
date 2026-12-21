@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="referrer" content="no-referrer" />
+  <title>Open City · 싱가포르 강수 관측</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 4vw;
+      max-width: 1170px;
+      font: 16px/1.55 system-ui;
+      color: #153744;
+      background: #edf4f4;
+      word-break: keep-all;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    b {
+      color: #00685d;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 36px);
+      margin: 6px 0;
+    }
+    button,
+    select {
+      border: 1px solid #aacacb;
+      background: white;
+      color: #123949;
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 8px 12px;
+      font: inherit;
+      font-weight: 650;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    #live,
+    #play {
+      background: #00665e;
+      color: white;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    section {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      min-width: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      background: #103449;
+      margin: 10px 0;
+    }
+    strong {
+      display: block;
+      font-size: 30px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: #436471;
+    }
+    input {
+      width: 100%;
+      height: 36px;
+      accent-color: #00776b;
+      margin: 0;
+    }
+    a {
+      color: #00665e;
+    }
+    #error {
+      color: #9b3508;
+    }
+    #status {
+      background: #d2ece5;
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+    #local {
+      width: 110px;
+      height: 110px;
+    }
+    #readout {
+      flex: 1;
+    }
+    footer {
+      margin-top: 16px;
+    }
+    #jumps {
+      display: flex;
+      gap: 6px;
+      margin: 5px 0;
+    }
+    #jumps:has(button:not([hidden])) {
+      flex-wrap: wrap;
+    }
+    #jumps button {
+      flex: 1;
+      min-height: 46px;
+      font-size: 14px;
+      padding: 7px;
+      background: white;
+    }
+    #jumps button[aria-pressed='true'] {
+      background: #00665e;
+      color: white;
+    }
+    #comparison {
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #eaf5f4;
+      border-left: 4px solid #08796d;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #network {
+      display: block;
+      color: #70420a;
+    }
+    #notice {
+      margin: 6px 0;
+    }
+    #chart {
+      height: 54px;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #e89319;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      section {
+        padding: 12px;
+      }
+      body {
+        font-size: 14px;
+      }
+      #local {
+        width: 80px;
+        height: 80px;
+      }
+      strong {
+        font-size: 23px;
+      }
+      canvas {
+        margin: 5px 0;
+      }
+      #chart {
+        height: 34px;
+      }
+      #station {
+        min-height: 44px;
+      }
+      header b {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>AETHERION　 /　 OPEN CITY</b>
+      <h1>싱가포르 강수 관측</h1>
+    </div>
+    <nav>
+      <button id="live">최신 관측 조회</button><button id="back">저장본</button>
+    </nav>
+  </header>
+  <div class="row">
+    <b id="status" role="status"></b><time id="stamp"></time>
+  </div>
+  <div role="alert" id="error"></div>
+  <main>
+    <section>
+      <div class="row">
+        <b>관측소 위치도 · 북쪽 ↑</b><span id="count"></span>
+      </div>
+      <canvas
+        id="map"
+        width="960"
+        height="510"
+        aria-label="싱가포르 관측소 위경도 분포"
+      ></canvas>
+      <small
+        >민트색 원은 강수 · 회색은 0 mm · × 미수신 · 주황 테두리는 선택
+        지점</small
+      >
+      <div class="row">
+        <b id="quality" role="status"></b><small id="missing"></small>
+      </div>
+      <div
+        id="bars"
+        style="display: flex; gap: 2px; height: 32px; margin: 5px 0"
+        aria-hidden="true"
+      ></div>
+      <small class="row"
+        ><span id="startTime"></span><span>시각별 유효율 · 0–100%</span
+        ><span id="endTime"></span
+      ></small>
+      <small id="fresh"></small>
+      <div id="comparison" role="status">
+        <b id="common"></b>
+        <div id="peaks"></div>
+        <div id="jumps">
+          <button id="rise" hidden></button><button id="fall" hidden></button>
+        </div>
+        <div id="change"></div>
+        <small id="network"></small>
+      </div>
+    </section>
+    <section>
+      <select id="station" aria-label="관측소 선택"></select>
+      <div class="row">
+        <div id="readout">
+          <strong id="amount"></strong><span id="distance"></span>
+        </div>
+        <canvas
+          id="local"
+          width="220"
+          height="220"
+          aria-label="마리나베이 건물 배치 및 관측소 방향"
+        ></canvas>
+      </div>
+      <small>마리나베이 1.1 km 지도 · 주황 화살표는 관측소 방향</small>
+      <small id="caption">시간별 강수 관측소 수 · 주황색은 선택 시각</small
+      ><canvas
+        id="chart"
+        width="600"
+        height="90"
+        aria-label="시각별 강수 관측소 수"
+      ></canvas>
+      <div id="controls">
+        <input id="slider" type="range" min="0" aria-label="기록 시각" />
+        <nav>
+          <button id="prev">이전</button><button id="play">기록 재생</button
+          ><button id="next">다음</button>
+        </nav>
+      </div>
+      <div id="notice"></div>
+    </section>
+  </main>
+  <small
+    >관측소의 5분 누적 강수량입니다. 지도 중심의 강수량이나 침수 예측을 의미하지
+    않습니다. 최신 조회는 직접 누를 때만 실행합니다.</small
+  >
+  <footer>
+    NEA ·
+    <a
+      href="https://data.gov.sg/datasets/d_6580738cdd7db79374ed3152159fbd69/view"
+      >Rainfall across Singapore</a
+    >
+    · <span id="access"></span> ·
+    <a href="https://developers.data.gov.sg/open-data-licence"
+      >Singapore Open Data Licence 1.0</a
+    >
+    ·
+    <a href="https://www.openstreetmap.org/copyright"
+      >© OpenStreetMap contributors · ODbL</a
+    >
+  </footer>
+  <script>
+    const archive={"accessed":"2026-12-21","data":{"stations":[{"id":"S218","name":"Bukit Batok Street 34","location":{"latitude":1.36491,"longitude":103.75065}},{"id":"S219","name":"Yio Chu Kang Road","location":{"latitude":1.37998,"longitude":103.87639}},{"id":"S216","name":"Ang Mo Kio Avenue 10","location":{"latitude":1.36019,"longitude":103.85335}},{"id":"S217","name":"Bishan Street 13","location":{"latitude":1.35028,"longitude":103.855}},{"id":"S214","name":"Tanjong Rhu","location":{"latitude":1.29911,"longitude":103.88289}},{"id":"S215","name":"Geylang East Central","location":{"latitude":1.31944,"longitude":103.88194}},{"id":"S213","name":"Coronation Walk","location":{"latitude":1.32427,"longitude":103.8097}},{"id":"S80","name":"Sembawang Meteorological Station","location":{"latitude":1.4247,"longitude":103.8201}},{"id":"S81","name":"Punggol Central","location":{"latitude":1.4028,"longitude":103.9095}},{"id":"S40","name":"Mandai Lake Road","location":{"latitude":1.4067,"longitude":103.7832}},{"id":"S84","name":"Tampines Avenue 5","location":{"latitude":1.3443,"longitude":103.9441}},{"id":"S180","name":"Taman Jurong Greens","location":{"latitude":1.33701,"longitude":103.71828}},{"id":"S44","name":"Nanyang Avenue","location":{"latitude":1.3458,"longitude":103.6817}},{"id":"S88","name":"Toa Payoh North","location":{"latitude":1.3417,"longitude":103.8515}},{"id":"S43","name":"Kim Chuan Road","location":{"latitude":1.3406,"longitude":103.8882}},{"id":"S06","name":"Paya Lebar Meteorological Station","location":{"latitude":1.357,"longitude":103.904}},{"id":"S100","name":"Sungei Kadut Street 3","location":{"latitude":1.4172,"longitude":103.74855}},{"id":"S221","name":"Hougang Avenue 1","location":{"latitude":1.35691,"longitude":103.89088}},{"id":"S222","name":"Henderson Road","location":{"latitude":1.28987,"longitude":103.82364}},{"id":"S08","name":"Lower Peirce Reservoir","location":{"latitude":1.37,"longitude":103.8271}},{"id":"S07","name":"Macritchie Reservoir","location":{"latitude":1.3418,"longitude":103.8339}},{"id":"S187","name":"Coronation Road","location":{"latitude":1.32251,"longitude":103.80139}},{"id":"S220","name":"Compassvale Lane","location":{"latitude":1.38666,"longitude":103.89797}},{"id":"S184","name":"Sengkang East Avenue","location":{"latitude":1.38256,"longitude":103.89852}},{"id":"S208","name":"Changi East Close","location":{"latitude":1.31363,"longitude":104.00317}},{"id":"S129","name":"Bedok Stadium","location":{"latitude":1.32575,"longitude":103.93969}},{"id":"S203","name":"Pasir Panjang Road","location":{"latitude":1.29164,"longitude":103.7702}},{"id":"S127","name":"Kallang Practice Track","location":{"latitude":1.30574,"longitude":103.87817}},{"id":"S201","name":"Sunset Way","location":{"latitude":1.32319,"longitude":103.76714}},{"id":"S90","name":"Bukit Timah Road","location":{"latitude":1.3191,"longitude":103.8193}},{"id":"S92","name":"South Buona Vista Road","location":{"latitude":1.2841,"longitude":103.7888}},{"id":"S209","name":"Yishun Ring Road","location":{"latitude":1.42111,"longitude":103.84472}},{"id":"S50","name":"Clementi Road","location":{"latitude":1.3318,"longitude":103.7762}},{"id":"S94","name":"Pasir Ris Street 51","location":{"latitude":1.3679,"longitude":103.9489}},{"id":"S11","name":"Choa Chu Kang Road","location":{"latitude":1.36795,"longitude":103.69576}},{"id":"S211","name":"Kranji Road","location":{"latitude":1.42918,"longitude":103.75711}},{"id":"S132","name":"Jurong West Stadium","location":{"latitude":1.33786,"longitude":103.69538}},{"id":"S119","name":"Nicoll Highway","location":{"latitude":1.295,"longitude":103.8622}},{"id":"S117","name":"Banyan Road (Jurong Island)","location":{"latitude":1.2542,"longitude":103.6741}},{"id":"S910","name":"S910","location":{"latitude":1.31183,"longitude":103.95438}},{"id":"S115","name":"Tuas South Avenue 3","location":{"latitude":1.2938,"longitude":103.6184}},{"id":"S116","name":"Pasir Panjang Terminal","location":{"latitude":1.2824,"longitude":103.7545}},{"id":"S113","name":"Marine Parade Road","location":{"latitude":1.305,"longitude":103.9112}},{"id":"S234","name":"S234","location":{"latitude":1.29426,"longitude":103.84856}},{"id":"S114","name":"Choa Chu Kang Avenue 4","location":{"latitude":1.3821,"longitude":103.7381}},{"id":"S60","name":"Artillery Avenue (Sentosa)","location":{"latitude":1.2504,"longitude":103.8275}},{"id":"S64","name":"Bukit Panjang Road","location":{"latitude":1.3823,"longitude":103.7607}},{"id":"S66","name":"Kranji Reservoir","location":{"latitude":1.4387,"longitude":103.736}},{"id":"S24","name":"Changi Meteorological Station","location":{"latitude":1.3678,"longitude":103.9823}},{"id":"S23","name":"Tengah Meteorological Station","location":{"latitude":1.3858,"longitude":103.7119}},{"id":"S69","name":"Upper Peirce Reservoir Park","location":{"latitude":1.3704,"longitude":103.8046}},{"id":"S123","name":"Towner Road","location":{"latitude":1.3214,"longitude":103.8577}},{"id":"S120","name":"Botanic Garden","location":{"latitude":1.3087,"longitude":103.818}},{"id":"S121","name":"Old Choa Chu Kang Road","location":{"latitude":1.3738,"longitude":103.7217}},{"id":"S108","name":"Marina Barrage","location":{"latitude":1.2799,"longitude":103.8703}},{"id":"S229","name":"Jurong West Street 42","location":{"latitude":1.35167,"longitude":103.72195}},{"id":"S306","name":"Murnane Service Reservoir","location":{"latitude":1.35085,"longitude":103.78596}},{"id":"S900","name":"Seletar Meteorological Station","location":{"latitude":1.4114,"longitude":103.8627}},{"id":"S109","name":"Ang Mo Kio Avenue 5","location":{"latitude":1.3793,"longitude":103.85}},{"id":"S307","name":"Pulau Tekong Reservoir","location":{"latitude":1.41076,"longitude":104.04156}},{"id":"S106","name":"Jalan Noordin (Pulau Ubin)","location":{"latitude":1.4168,"longitude":103.9673}},{"id":"S227","name":"Woodlands Drive 62","location":{"latitude":1.43944,"longitude":103.80389}},{"id":"S228","name":"Jurong West Street 73","location":{"latitude":1.34703,"longitude":103.70073}},{"id":"S305","name":"Sarimbum Reservoir","location":{"latitude":1.4216,"longitude":103.68127}},{"id":"S104","name":"Woodlands Avenue 9","location":{"latitude":1.4439,"longitude":103.7854}},{"id":"S148","name":"Pasir Ris Walk","location":{"latitude":1.3715,"longitude":103.9642}},{"id":"S302","name":"Tengeh Reservoir","location":{"latitude":1.33813,"longitude":103.66303}},{"id":"S303","name":"Ponyan Reservoir","location":{"latitude":1.38375,"longitude":103.65817}},{"id":"S102","name":"Semakau Island","location":{"latitude":1.1902,"longitude":103.7657}},{"id":"S223","name":"Margaret Drive","location":{"latitude":1.29984,"longitude":103.80264}},{"id":"S300","name":"Bedok Reservoir","location":{"latitude":1.34301,"longitude":103.91971}},{"id":"S224","name":"Airport Boulevard","location":{"latitude":1.34394,"longitude":103.98386}},{"id":"S301","name":"Neo Tiew Lane 2","location":{"latitude":1.41532,"longitude":103.72871}},{"id":"S908","name":"Fernvale Lane","location":{"latitude":1.39027,"longitude":103.87412}},{"id":"S909","name":"Seraya Road","location":{"latitude":1.30568,"longitude":103.90093}},{"id":"S907","name":"Rivervale Drive","location":{"latitude":1.39316,"longitude":103.87412}},{"id":"S71","name":"Kent Ridge Road","location":{"latitude":1.2923,"longitude":103.7815}},{"id":"S904","name":"Holland Grove Road","location":{"latitude":1.31622,"longitude":103.7837}},{"id":"S905","name":"Hillcrest Road","location":{"latitude":1.3308,"longitude":103.8045}},{"id":"S308","name":"Seletar Reservoir","location":{"latitude":1.40158,"longitude":103.80814}},{"id":"S902","name":"Yishun Walk","location":{"latitude":1.41457,"longitude":103.83106}},{"id":"S903","name":"Lorong Kismis","location":{"latitude":1.33742,"longitude":103.76699}},{"id":"S33","name":"Jurong Pier Road","location":{"latitude":1.3082,"longitude":103.71}},{"id":"S77","name":"Alexandra Road","location":{"latitude":1.2937,"longitude":103.8127}},{"id":"S35","name":"Old Toh Tuck Road","location":{"latitude":1.3325,"longitude":103.755}},{"id":"S79","name":"Somerset Road","location":{"latitude":1.3003,"longitude":103.8372}},{"id":"S78","name":"Poole Road","location":{"latitude":1.307,"longitude":103.8907}},{"id":"S111","name":"Scotts Road","location":{"latitude":1.3106,"longitude":103.8365}},{"id":"S232","name":"S232","location":{"latitude":1.33496,"longitude":103.87407}},{"id":"S112","name":"Lim Chu Kang Road","location":{"latitude":1.4388,"longitude":103.7017}},{"id":"S230","name":"West Coast Road","location":{"latitude":1.30167,"longitude":103.76444}},{"id":"S231","name":"S231","location":{"latitude":1.45384,"longitude":103.81706}}],"readings":[{"timestamp":"2026-12-20T23:55:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:50:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:45:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:40:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:35:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:30:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:25:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:20:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:15:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:10:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:05:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0.2},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0.2},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T23:00:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0.2},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:55:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0.2},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:50:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0.2},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:45:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:40:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:35:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0.2},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:30:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0.2},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:25:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:20:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:15:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:10:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:05:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T22:00:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]},{"timestamp":"2026-12-20T21:55:00+08:00","data":[{"stationId":"S218","value":0},{"stationId":"S219","value":0},{"stationId":"S216","value":0},{"stationId":"S217","value":0},{"stationId":"S214","value":0},{"stationId":"S215","value":0},{"stationId":"S213","value":0},{"stationId":"S80","value":0},{"stationId":"S81","value":0},{"stationId":"S40","value":0},{"stationId":"S84","value":0},{"stationId":"S180","value":0},{"stationId":"S44","value":0},{"stationId":"S88","value":0},{"stationId":"S43","value":0},{"stationId":"S06","value":0},{"stationId":"S100","value":0},{"stationId":"S221","value":0},{"stationId":"S222","value":0},{"stationId":"S08","value":0},{"stationId":"S07","value":0},{"stationId":"S187","value":0},{"stationId":"S220","value":0},{"stationId":"S184","value":0},{"stationId":"S208","value":0},{"stationId":"S129","value":0},{"stationId":"S203","value":0},{"stationId":"S127","value":0},{"stationId":"S201","value":0},{"stationId":"S90","value":0},{"stationId":"S92","value":0},{"stationId":"S209","value":0},{"stationId":"S50","value":0},{"stationId":"S94","value":0},{"stationId":"S11","value":0},{"stationId":"S211","value":0},{"stationId":"S132","value":0},{"stationId":"S119","value":0},{"stationId":"S117","value":0},{"stationId":"S910","value":0},{"stationId":"S115","value":0},{"stationId":"S116","value":0},{"stationId":"S113","value":0},{"stationId":"S234","value":0},{"stationId":"S114","value":0},{"stationId":"S60","value":0},{"stationId":"S64","value":0},{"stationId":"S66","value":0},{"stationId":"S24","value":0},{"stationId":"S23","value":0},{"stationId":"S69","value":0},{"stationId":"S123","value":0},{"stationId":"S120","value":0},{"stationId":"S121","value":0},{"stationId":"S108","value":0},{"stationId":"S229","value":0},{"stationId":"S306","value":0},{"stationId":"S900","value":0},{"stationId":"S109","value":0},{"stationId":"S307","value":0},{"stationId":"S106","value":0},{"stationId":"S227","value":0},{"stationId":"S228","value":0},{"stationId":"S305","value":0},{"stationId":"S104","value":0},{"stationId":"S148","value":0},{"stationId":"S302","value":0},{"stationId":"S303","value":0},{"stationId":"S102","value":0},{"stationId":"S223","value":0},{"stationId":"S300","value":0},{"stationId":"S224","value":0},{"stationId":"S301","value":0},{"stationId":"S908","value":0},{"stationId":"S909","value":0},{"stationId":"S907","value":0},{"stationId":"S71","value":0},{"stationId":"S904","value":0},{"stationId":"S905","value":0},{"stationId":"S308","value":0},{"stationId":"S902","value":0},{"stationId":"S903","value":0},{"stationId":"S33","value":0},{"stationId":"S77","value":0},{"stationId":"S35","value":0},{"stationId":"S79","value":0},{"stationId":"S78","value":0},{"stationId":"S111","value":0},{"stationId":"S232","value":0},{"stationId":"S112","value":0},{"stationId":"S230","value":0},{"stationId":"S231","value":0}]}],"readingType":"TB1 Rainfall 5 Minute Total F","readingUnit":"mm"}}
+;const bay={"lat":1.283,"lon":103.858,"width":1100,"footprints":[[-437.5,284.6,-454.7,332.4,-419.4,344.6,-403,338.5,-388.2,297.4,-428.5,282.9,-429.9,287],[-423,417.4,-428.2,456.6,-420.6,457.6,-422.3,470.3,-405.3,472.6,-406.1,478.4,-367.6,483.5,-364.6,461.8,-362.2,443.5,-359.9,425.8,-382.6,422.7],[-433.3,379.5,-451.6,408.7,-457.9,404.7,-495,381.4,-476.7,352.2],[-285.2,360.5,-301.3,380.8,-318.9,390.4,-328.8,395.8,-341.6,373.4,-319.4,362.4,-304.1,347.9],[-383,388.7,-374,394.6,-325.4,346.3,-333.7,340.3],[-420.6,457.6,-403.6,459.8,-387.9,461.9,-385,440.5,-382.6,422.7,-423,417.4,-428.2,456.6],[-403.6,459.8,-405.3,472.6,-406.1,478.4,-367.6,483.5,-364.6,461.8,-362.2,443.5,-385,440.5,-387.9,461.9],[-385,440.5,-362.2,443.5,-359.9,425.8,-382.6,422.7],[-405.3,472.6,-403.6,459.8,-420.6,457.6,-422.3,470.3],[331.9,-211.4,335.8,-226.6,338.8,-232.8,342.9,-237.7,346.1,-239.8,349,-240.2,352,-239.4,355.5,-236.7,358,-233,359.7,-227.6,360.9,-218.8,362.5,-206.4,359.5,-185.4,355.8,-162,350.1,-140.4,343.5,-117.3,333.9,-89.1,319.9,-57.2,304.6,-25.8,282.7,10.1,267.7,35.1,232.8,79.2,218,74.8,208.6,66.4,203,55,219.2,34.7,242.8,1.7,247.7,-4.8,259.4,-24,277.9,-58.5,291.9,-89.7,298.8,-106.8,305.6,-125.2,316.7,-160.5,324.4,-189.5],[281.2,27.4,276,23.8,238.3,-2.4,213.7,33.1,204.9,45.8,247.7,75.5],[353.4,-188.2,350.1,-189.1,337.7,-192.7,335.4,-184.6,327.2,-186.9,321.2,-188.6,308.5,-143.9,338.4,-135.4],[289.6,-103.8,263.7,-48.6,309.6,-27.3,335.5,-82.5,321.9,-88.9],[78.1,129.2,79.5,129.9,71.6,138.7,70.2,137.9,52.8,128.1,34.4,114.6,20.4,102.2,28.4,93.3,28.9,92.5,46.9,108.6,67.3,123.2],[82.8,364.8,111.9,383.2,105.3,391.7,111.2,395.5,84.6,434.8,80.9,438.7,76.1,441.5,71.2,442.7,66.6,442.2,62.7,440.4,40.7,425.6],[-428.5,282.9,-429.9,287,-437.5,284.6,-512.5,411.5,-446.2,446.9,-428.2,456.6,-420.6,457.6,-422.3,470.3,-405.3,472.6,-406.1,478.4,-367.6,483.5,-362.2,443.5,-359.9,425.8,-341.6,408.1,-328.8,395.8,-318.9,390.4,-301.3,380.8,-285.2,360.5,-304.1,347.9,-388.2,297.4],[20.4,102.2,12.4,111.3,26.4,123.2,46.9,137.7,62.2,145.4,63.5,146,70.2,137.9,52.8,128.1,34.4,114.6],[36.3,82.3,35.8,83,27.2,92.2,28.4,93.3,28.9,92.5,46.9,108.6,67.3,123.2,78.1,129.2,85.5,121.7,83.7,120.7,72.5,113.9,54.6,100.1],[160.9,-100.8,160.1,-100,153.6,-94.3,155.9,-91.8,166.2,-79.6,182.9,-63.6,193.5,-54.6,195.1,-53.4,202.8,-60.3,201,-62.3,189.9,-71.4,173.2,-87.3],[12.4,111.3,11.6,110.6,5,118.8,4,120.1,19.2,132.1,40.4,146.4,55.2,152.6,56.2,153.1,62.2,145.4,46.9,137.7,26.4,123.2],[43.6,72,42.7,72.7,34.1,81.4,35.8,83,36.3,82.3,54.6,100.1,72.5,113.9,83.7,120.7,91.3,112.9,89.6,111.4,78.9,104.6,60.3,89.1],[155.9,-91.8,149.6,-86.9,151.5,-84.8,160.4,-75.1,177.4,-57.6,184.7,-50.5,186.8,-48.4,193.5,-54.6,182.9,-63.6,166.2,-79.6],[164.3,-110.4,163.8,-109.9,156.8,-103.7,160.1,-100,160.9,-100.8,173.2,-87.3,189.9,-71.4,201,-62.3,209.1,-69.4,206.8,-71.1,196.9,-79.6,176.6,-97.7],[264.6,-215.3,261.8,-216.3,246.3,-220.8,221.6,-230.3,207.9,-237.1,207.4,-236.3,204,-229.2,204.9,-228.7,218.9,-221.7,243,-210.6,257.7,-205.9,259.3,-205.4],[5,118.8,3.4,117.5,-3.8,127.3,-4.7,128.6,13.2,142,32.7,154,47.5,160.4,49,161.1,55.2,152.6,40.4,146.4,19.2,132.1,4,120.1],[50,61.1,49.5,61.8,40.3,70.2,42.7,72.7,43.6,72,60.3,89.1,78.9,104.6,89.6,111.4,97.1,104,95.2,102.5,82.7,93.8,76.4,87.7,65.5,77.2],[151.5,-84.8,145,-79.7,146.3,-78.1,155.1,-67.3,168,-53.9,176.5,-45.8,177.5,-44.9,184.7,-50.5,177.4,-57.6,160.4,-75.1],[257.7,-205.9,252.9,-197.6,251.3,-198.3,237.9,-203.3,213.7,-215.6,202.2,-222.7,201.2,-223.3,204.9,-228.7,218.9,-221.7,243,-210.6],[266.5,-225.6,264.2,-226.2,248.2,-230.1,223.8,-238.7,209.9,-244.8,209.4,-243.7,206.2,-237,207.4,-236.3,207.9,-237.1,221.6,-230.3,246.3,-220.8,261.8,-216.3],[-3.8,127.3,-6.3,125.3,-13.5,134.8,-14.6,136.1,2.9,149.2,25.8,162.8,39.8,168.2,41.2,168.7,47.5,160.4,32.7,154,13.2,142,-4.7,128.6],[55.8,49.4,55.1,50.2,46.4,58.2,49.5,61.8,50,61.1,65.5,77.2,76.4,87.7,82.7,93.8,95.2,102.5,102.9,95,101.2,93.7,90.7,85.6,72.9,68.4],[146.3,-78.1,140.2,-73.2,141.2,-72.1,148,-63.5,161.8,-48.4,166.9,-42.8,168.8,-40.7,176.5,-45.8,168,-53.9,155.1,-67.3],[166.9,-120.6,160.2,-114,163.8,-109.9,164.3,-110.4,176.6,-97.7,196.9,-79.6,206.8,-71.1,214.6,-78.7,212.8,-80.1,198.6,-91.7,181.6,-107.1,167.5,-120.9],[251.3,-198.3,246.4,-190.7,245,-191.4,231.8,-197.5,210.3,-209.4,198.9,-216.4,198.2,-216.8,202.2,-222.7,213.7,-215.6,237.9,-203.3],[268.2,-236,266.1,-236.5,248.6,-239.9,225.3,-247.3,211.3,-252.9,210.8,-251.7,207.8,-244.5,209.4,-243.7,209.9,-244.8,223.8,-238.7,248.2,-230.1,264.2,-226.2],[-13.5,134.8,-16.8,132.3,-23.7,142.4,-24.6,143.6,-5.7,156.2,18.2,170.5,33.5,176.3,34.3,176.6,39.8,168.2,25.8,162.8,2.9,149.2,-14.6,136.1],[61.6,37.4,60.9,37.9,51.7,45.7,55.1,50.2,55.8,49.4,72.9,68.4,90.7,85.6,101.2,93.7,108.7,86.4,106.8,85,92.1,71.6,75.4,54.1],[141.2,-72.1,135.1,-67.3,135.7,-66.5,141.3,-58.4,153.6,-45,158.8,-39.1,159.9,-37.8,166.9,-42.8,161.8,-48.4,148,-63.5],[169.4,-132.5,168.8,-131.9,162.4,-125.5,166.9,-120.6,167.5,-120.9,181.6,-107.1,198.6,-91.7,212.8,-80.1,220.6,-87.9,218.6,-89.5,201.3,-103.5,179.4,-122.9],[245,-191.4,239.7,-183.7,238.1,-184.6,224.8,-192.1,205.2,-204.2,195.1,-211.4,198.9,-216.4,210.3,-209.4,231.8,-197.5],[269.9,-246.4,267.3,-246.6,251,-249.2,227.9,-255.9,212.2,-261.3,211.7,-260.2,208.8,-252.7,210.8,-251.7,211.3,-252.9,225.3,-247.3,248.6,-239.9,266.1,-236.5],[-23.7,142.4,-27.9,138.9,-35.4,150.3,-18.8,162.5,6.1,176.6,26.7,185.9,33.5,176.3,18.2,170.5,-5.7,156.2,-24.6,143.6],[66.8,23.8,65.9,24.8,56.5,32.5,60.9,37.9,61.6,37.4,75.4,54.1,92.1,71.6,106.8,85,114.4,77.7,112.2,76,102.7,66.8,82.5,44.3],[135.7,-66.5,128.7,-61.4,134.7,-53.6,146.1,-39.2,151.1,-33.4,158.8,-39.1,153.6,-45,141.3,-58.4],[169.9,-143.7,163.6,-137.1,168.8,-131.9,169.4,-132.5,179.4,-122.9,201.3,-103.5,218.6,-89.5,226,-97.3,224.3,-98.7,205.7,-112.9,183.9,-131.8,170.7,-144.3],[238.1,-184.6,232.7,-177.4,218.3,-185.9,201.5,-197.6,190.9,-205.8,195.1,-211.4,205.2,-204.2,224.8,-192.1],[270.6,-256.4,269.1,-256.6,251,-259.2,228.2,-264.9,212.6,-269.5,212.1,-268.4,210,-261.1,211.7,-260.2,212.2,-261.3,227.9,-255.9,251,-249.2,267.3,-246.6],[71.5,9.8,70.4,10.5,60.9,18.1,65.9,24.8,66.8,23.8,82.5,44.3,102.7,66.8,112.2,76,120.3,69.2,118.3,66.7,104.3,52.4,85.5,29.7],[169.8,-156.2,164,-150,169.9,-143.7,170.7,-144.3,183.9,-131.8,205.7,-112.9,224.3,-98.7,231.3,-106.1,229.2,-107.6,211.5,-120.8,187.1,-141.9,170.7,-156.9],[269.1,-256.6,271.7,-266.8,269.6,-267.2,252,-269.2,229.8,-273.5,212.5,-278.3,212.2,-276.9,210.1,-269.3,212.1,-268.4,212.6,-269.5,228.2,-264.9,251,-259.2],[75.7,-5.3,74.4,-4.6,65.1,2.5,70.4,10.5,71.5,9.8,85.5,29.7,104.3,52.4,118.3,66.7,126.4,60.6,124.1,57.7,107.6,39.5,88.6,14.4],[169.3,-170.3,168.3,-169.5,162.9,-163.4,169.8,-156.2,170.7,-156.9,187.1,-141.9,211.5,-120.8,229.2,-107.6,236.6,-115.3,233.9,-117.1,217.4,-129.3,191.5,-150.5],[272.6,-277.3,270.4,-277.6,254.1,-278.9,231,-282.4,211.8,-286.6,211.4,-285.3,209.7,-277.5,212.2,-276.9,212.5,-278.3,229.8,-273.5,252,-269.2,269.6,-267.2],[78.5,-22.2,77.7,-21.3,68,-14.4,74.4,-4.6,75.7,-5.3,88.6,14.4,107.6,39.5,124.1,57.7,131.9,51.9,129.6,49.4,118.1,35.3,95,3.8],[166.5,-184.7,165.8,-184.1,160.2,-177.6,168.3,-169.5,169.3,-170.3,191.5,-150.5,217.4,-129.3,233.9,-117.1,241.5,-125.4,239.1,-126.4,223.1,-137.5,197.1,-158.3],[210.2,-293.5,209,-285.9,211.4,-285.3,211.8,-286.6,231,-282.4,254.1,-278.9,270.4,-277.6,272.2,-287.7,270,-287.8,254.8,-288.5,233.5,-290.6,210.4,-294.4],[81.3,-41.2,70.3,-33.7,77.7,-21.3,78.5,-22.2,95,3.8,118.1,35.3,129.6,49.4,137.9,43.3,124.5,25.4,105,-3],[161.4,-200.9,159.1,-198.1,160.3,-196.4,156.9,-193,165.8,-184.1,166.5,-184.7,197.1,-158.3,223.1,-137.5,239.1,-126.4,245.9,-134.7,224.1,-149.1,198.4,-168.8],[210.4,-294.4,233.5,-290.6,254.8,-288.5,270,-287.8,271.7,-298.9,254.9,-298.6,225,-300.6,208.7,-302.7,207.5,-293.9,210.2,-293.5],[135.3,-373.9,139.4,-373.3,144.6,-371.7,147.9,-370.3,148.7,-372.4,145.6,-373.9,140.2,-375.4,136.6,-376.2],[28.6,190.7,79.5,132.4,87.6,124.1,122.3,74.9,142.7,48.4,146.5,41.3,133.6,19.9,85.7,-52.9,51.8,-2.4,13.2,47.6,-25.8,91.5,-65.7,131,-59.2,136.7,-36.6,153.7,-16.8,168.5,1.1,179.4],[180.6,-13.8,195.3,-34,219.8,-68.3,237.9,-99.6,247.9,-120.2,252.3,-128.9,156.3,-206.8,143.7,-176.9,104.4,-97.6,159.8,-7.5,165.7,1],[290.1,-288,271.9,-288.6,272.5,-293,278.5,-292,283.8,-299.7,276.3,-304.8,267.9,-308.4,258.7,-311.2,247.8,-312.9,238.6,-313.1,225.9,-311.7,214.2,-306.9,204.6,-300.6,196.8,-295.9,190.3,-289,180.2,-274.3,166.4,-244.9,162.1,-226.6,259,-146.2,281.5,-201.6,283.7,-218.3,289.9,-264.7],[-515.2,-0.4,-463.5,2.3,-461.2,-41,-504,-43.2,-523.8,-44.2,-526,-0.9],[161.9,-367,164.5,-364,167.6,-359.7,169.3,-356.4,171.1,-358.7,168.2,-363.9,165.5,-366.9,164.2,-368.3],[343.5,-318.1,364.1,-319.1,364.9,-292.9,364.1,-268.4,360.2,-233.3,355.5,-210.1,350.1,-189.1,337.7,-192.7,335.4,-184.6,327.2,-186.9,333.5,-210.9,340.3,-240.8,343.1,-271.4,343.9,-279.7],[180.3,-344.2,177.2,-344.6,177.2,-340.6,177.3,-336.5,176.9,-331.9,179.9,-331.9,180.4,-336.8,180.3,-340.6],[446.2,-259,445.7,-257,442.9,-245.6,451.6,-242,458.1,-236,467.6,-227.4,483.4,-219.3,493,-217,492.6,-211.7,493.3,-208.6,492.6,-203.5,493.3,-197.4,495.6,-193,497.6,-190.7,502,-187.6,507.3,-185.6,507.3,-191,506.4,-195.1,504.3,-199,504.2,-203.7,503,-210.5,500,-216.4,510.1,-216.3,509.6,-229.6,500.3,-229.5,493.3,-230.1,475.7,-236.4,465.7,-246.7,458.1,-253.7],[39.1,321.7,72.2,343.8,133.7,380.1,266.2,158.5,258.6,149,163.2,90.9,118.8,161.5,125.2,165.2,83.2,232.5,73.3,228,20.3,309.4],[423.4,-77.5,401,4.9,461.3,20.8,467.4,0.1,455,-3.9,455.8,-8.1,457.9,-16.5,450.3,-18.7,451.3,-22.6,463.8,-18.9,467.3,-31.6,450.5,-36.2,458.5,-68.1],[276.3,-304.8,267.9,-308.4,258.7,-311.2,247.8,-312.9,238.6,-313.1,225.9,-311.7,214.2,-306.9,204.6,-300.6,196.8,-295.9,190.3,-289,180.2,-274.3,166.4,-244.9,162.1,-226.6,259,-146.2,281.5,-201.6,283.7,-218.3,289.9,-264.7,290.1,-288,271.9,-288.6,272.5,-293,278.5,-292,283.8,-299.7],[85.7,-52.9,51.8,-2.4,13.2,47.6,-25.8,91.5,-65.7,131,-59.2,136.7,-36.6,153.7,-16.8,168.5,1.1,179.4,28.6,190.7,79.5,132.4,87.6,124.1,122.3,74.9,142.7,48.4,146.5,41.3,133.6,19.9],[159.8,-7.5,104.4,-97.6,143.7,-176.9,156.3,-206.8,252.3,-128.9,247.9,-120.2,237.9,-99.6,219.8,-68.3,195.3,-34,180.6,-13.8,165.7,1],[-515.2,-0.4,-463.5,2.3,-461.2,-41,-504,-43.2,-502,-80.8,-506.5,-81,-509.6,-81.2,-509.2,-90.2,-521.8,-90.8,-522.6,-75.2,-518.4,-74.9,-519.6,-51.6,-519.9,-46.5,-523.6,-46.7,-523.8,-44.2,-526,-0.9],[128.6,-314.8,127.5,-313.4,126.7,-312.2,115.3,-315.5,115.2,-317.3,115.2,-319,115.1,-321.5,113,-320.6,111.2,-319.8,109.4,-319,101.8,-330.2,103,-331.8,104.3,-333.6,105.5,-335.3,103.4,-335.6,101.8,-335.8,100.2,-336.3,100.2,-348.9,101.6,-349.9,103.1,-350.8,104.8,-351.6,103.5,-353.3,102.1,-354.8,100.6,-356.4,108.4,-366.9,110.1,-366.4,111.7,-365.9,113.5,-365.7,113.6,-369,113.6,-371.2,113.5,-373.3,126,-376.9,125.6,-374.7,125.4,-372.1,124.8,-368.9,124.3,-366.1,123.4,-362,124.3,-363.9,126.8,-369.6,127.6,-371.2,128.6,-373.1,129.2,-374.2,130.8,-376.2,132.1,-376.4,133.4,-376.2,135.3,-373.9,136.6,-376.2,136.1,-380.4,133,-385.1,142.6,-383.2,152.9,-378.4,148.7,-372.4,147.9,-370.3,149.1,-371.1,149.9,-371.2,150.7,-370.7,151.3,-369.6,155,-370.2,158.1,-369.7,161.9,-367,164.2,-368.3,165.5,-366.9,168.2,-363.9,171.1,-358.7,169.3,-356.4,167.5,-355.3,165.2,-353.8,162.9,-352.5,167.6,-351.1,171.8,-349,177.2,-344.6,180.3,-344.2,180.3,-340.6,180.4,-336.8,179.9,-331.9,176.9,-331.9,171.5,-332,162.5,-332.1,166.1,-327.7,169.3,-323.3,173,-317.2,174.8,-314.7,171.5,-309.6,168.1,-305.1,165.7,-306.2,159.3,-310.2,154.5,-313.2,149.4,-316.3,149.7,-311.5,150.2,-301.3,150.2,-298.8,138.8,-294.6,137.3,-297.4,132.8,-306.4,130.4,-311.1],[307.7,209.2,311.5,210.7,316.5,212.8,324.2,218.1,327.7,222.8,328.5,228.8,327.8,236.3,335,229.2,342.9,223.5,348.2,222.2,353.1,222.3,362.5,222.5,359.5,219.3,358.8,217.3,358.7,215.2,360.2,212.7,362.5,210.3,364.9,208.3,368.2,206.9,365.8,203.7,362.6,200.1,360.6,197.1,359.3,192.2,358.9,187.5,358.3,182.6,357.1,185,356.2,186.5,349.1,193.5,344.7,195.4,339.3,195.8,336,194.8,334.1,194,331.6,192.2,330.4,191.4,328.6,189.8,326.6,188,324.4,183.9,324.3,189.9,323.4,195.7,321.3,200.4,317.8,204],[-539.8,-116.7,-540.8,-95.9,-535.5,-95.6,-534.5,-95.6,-533.5,-95.5,-533.7,-91.4,-521.8,-90.8,-509.2,-90.2,-506.1,-86.4,-453.8,-87.3,-452.4,-114.8,-457.2,-111.1,-459,-115.2,-458.9,-117.3,-509,-119.8,-512.9,-120,-512.4,-130.2,-521.4,-130.7,-521.9,-119.6,-532.5,-120.1,-532.6,-116.4,-533.9,-116.4,-534.6,-116.5],[173,-317.2,165.7,-306.2,168.1,-305.1,171.5,-309.6,174.8,-314.7],[-475.1,56,-476.3,55.1,-477.8,54.8,-479.3,55.1,-480.6,55.9,-481.5,57.2,-481.9,58.7,-481.6,60.2,-480.7,61.5,-479.5,62.4,-478,62.7,-476.5,62.4,-475.2,61.6,-474.3,60.3,-473.9,58.8,-474.2,57.3],[-422.3,470.3,-512.5,411.5,-495,381.4,-451.6,408.7,-433.3,379.5,-476.7,352.2,-466.8,335.2,-465.2,332.4,-437.5,284.6,-454.7,332.4,-419.4,344.6,-403,338.5,-388.2,297.4,-304.1,347.9,-319.4,362.4,-341.6,373.4,-328.8,395.8,-318.9,390.4,-301.3,380.8,-355.3,462.6,-364.6,461.8,-362.2,443.5,-359.9,425.8,-382.6,422.7,-423,417.4,-428.2,456.6,-420.6,457.6],[263.7,-48.6,260.6,-41.9,253.7,-23.2,238.3,-2.4,276,23.8,309.6,-27.3],[167.5,-355.3,164.6,-360,161.3,-365.2,158.1,-369.7,161.9,-367,164.5,-364,167.6,-359.7,169.3,-356.4],[171.8,-349,172.2,-344,172.2,-337.2,171.5,-332,176.9,-331.9,177.3,-336.5,177.2,-340.6,177.2,-344.6],[173,-317.2,169.3,-323.3,159.3,-310.2,165.7,-306.2],[150.2,-301.3,137.3,-297.4,138.8,-294.6,150.2,-298.8],[150.5,-367.3,128.6,-373.1,129.2,-374.2,130.8,-376.2,132.1,-376.4,133.4,-376.2,135.3,-373.9,139.4,-373.3,144.6,-371.7,147.9,-370.3,149.1,-371.1,149.9,-371.2,150.7,-370.7,151.3,-369.6],[128.6,-373.1,127.6,-371.2,149.7,-364.9,150.5,-367.3],[165.2,-353.8,162.4,-358.9,159.1,-364.2,155,-370.2,158.1,-369.7,161.3,-365.2,164.6,-360,167.5,-355.3],[166.9,-332.1,168,-337.7,167.9,-345.1,167.6,-351.1,171.8,-349,172.2,-344,172.2,-337.2,171.5,-332],[154.5,-313.2,166.1,-327.7,169.3,-323.3,159.3,-310.2],[137.3,-297.4,150.2,-301.3,149.7,-311.5,132.8,-306.4],[339.7,117.7,346.7,123.4,348.8,129,348.6,134.6,346.2,140.7,341.3,145.5,334.3,150.8,329.4,157.8,326.4,165.6,326.5,174.1,329.1,181.4,329.6,186.4,328.6,189.8,330.4,191.4,331.6,192.2,333.3,188.2,333,181.1,332.3,175.1,332.1,169.6,333.5,165,338.6,159.7,340,161.1,336.5,164.6,334.2,170.3,334,174.9,335.2,181.1,335.4,187.6,334.1,194,336,194.8,339.3,195.8,344.7,195.4,349.1,193.5,356.2,186.5,355.4,182.9,353,179.9,351.8,176.7,352.7,171.4,355.2,168.3,359.2,166.8,363.3,167.4,361.1,168.8,365.1,173.7,366.2,176.9,365.6,181.4,365.7,184.7,367.6,187.2,371,188,373.8,187.9,375.9,185.8,377.2,184.7,377.9,185.5,377,187.6,377,191,378.1,193.8,381.2,195.8,388.9,196.7,396.6,194.9,402.5,192,407.5,186.1,410.9,178.1,411.1,170.5,409.1,162.7,405.5,159.1,400.1,157.8,392.3,156.4,387.6,153.4,384.2,147.9,378.8,130.7,370.7,127.5,368,129.3,364.5,129.6,362.2,128.7,359.9,126.3,357.3,122.1,357.9,120.7,359.2,117.4,346.2,112.2,342.5,110.7,341.1,114.1],[126,-376.9,113.5,-373.3,113.6,-371.2,125.6,-374.7],[127.6,-371.2,149.7,-364.9,149.1,-363.3,126.8,-369.6],[148.5,-361.4,146.7,-356,140.2,-337.1,155.2,-347.6,153.1,-354,151,-358.2],[162.9,-352.5,159.9,-358.2,156.9,-363.2,151.3,-369.6,155,-370.2,159.1,-364.2,162.4,-358.9,165.2,-353.8],[162.5,-332.1,166.9,-332.1,168,-337.7,167.9,-345.1,167.6,-351.1,162.9,-352.5,163.9,-344.8,163.7,-338.2],[149.4,-316.3,162.5,-332.1,166.1,-327.7,154.5,-313.2],[130.4,-311.1,132.8,-306.4,149.7,-311.5,149.4,-316.3],[115.3,-315.5,126.7,-312.2,127.5,-313.4,115.2,-317.3],[101.8,-330.2,103,-331.8,111.2,-319.8,109.4,-319],[102.1,-354.8,110.1,-366.4,108.4,-366.9,100.6,-356.4],[126.8,-369.6,124.3,-363.9,132.4,-364.1,138.6,-362.8,143.1,-359.7,146.7,-356,148.5,-361.4,149.1,-363.3],[101.8,-335.8,101.6,-349.9,100.2,-348.9,100.2,-336.3],[140.2,-337.1,138.5,-333,153.6,-332.4,155.1,-336.3,155.9,-341.5,155.2,-347.6],[55.4,-266.9,43.3,-239.4,50.5,-223,56.5,-223,57.7,-223,57.5,-216.6,57.8,-211.7,57.9,-209.3,65.1,-209.6,66.2,-211.5,67.2,-213.4,85,-246,80.9,-255.2,61.8,-255.3,61.8,-266.9],[124.3,-366.1,117.6,-364.5,120,-363.3,123.4,-362],[117.6,-364.5,124.3,-366.1,124.8,-368.9,113.5,-365.7],[113.6,-369,113.5,-365.7,124.8,-368.9,125.4,-372.1],[113.6,-371.2,113.6,-369,125.4,-372.1,125.6,-374.7],[155.2,-347.6,153.1,-354,151,-358.2,148.5,-361.4,149.1,-363.3,149.7,-364.9,150.5,-367.3,151.3,-369.6,156.9,-363.2,159.9,-358.2,162.9,-352.5],[162.5,-332.1,163.7,-338.2,163.9,-344.8,162.9,-352.5,155.2,-347.6,155.9,-341.5,155.1,-336.3,153.6,-332.4],[135.2,-325.7,138.5,-333,153.6,-332.4,142.4,-321],[142.4,-321,153.6,-332.4,162.5,-332.1,149.4,-316.3],[130,-316.9,128.6,-314.8,130.4,-311.1,149.4,-316.3,142.4,-321],[130,-316.9,142.4,-321,135.2,-325.7,133.2,-321.8],[115.3,-331.4,115.1,-321.5,130,-316.9,133.2,-321.8,135.2,-325.7,128.8,-325.1,122.7,-326.5,118.5,-328.9],[115.1,-321.5,130,-316.9,128.6,-314.8,115.2,-319],[115.2,-317.3,115.2,-319,128.6,-314.8,127.5,-313.4],[110,-342.2,115.3,-331.4,117.5,-343.1,120.2,-351.3,115.8,-348.1],[110,-342.2,105.5,-335.3,115.1,-321.5,115.3,-331.4],[105.5,-335.3,104.3,-333.6,113,-320.6,115.1,-321.5],[103,-331.8,104.3,-333.6,113,-320.6,111.2,-319.8],[103.1,-350.8,101.6,-349.9,101.8,-335.8,103.4,-335.6],[103.4,-335.6,105.5,-335.3,104.8,-351.6,103.1,-350.8],[103.5,-353.3,111.7,-365.9,110.1,-366.4,102.1,-354.8],[117.6,-364.5,110.4,-353.6,116.2,-354.9,121.5,-356.1,123.4,-362,120,-363.3],[113.5,-365.7,104.8,-351.6,110.4,-353.6,117.6,-364.5],[111.7,-365.9,103.5,-353.3,104.8,-351.6,113.5,-365.7],[110.4,-353.6,110,-342.2,115.8,-348.1,120.2,-351.3,121.5,-356.1,116.2,-354.9],[124.3,-363.9,123.4,-362,121.5,-356.1,120.2,-351.3,117.5,-343.1,115.3,-331.4,118.5,-328.9,122.7,-326.5,128.8,-325.1,135.2,-325.7,138.5,-333,140.2,-337.1,146.7,-356,143.1,-359.7,138.6,-362.8,132.4,-364.1],[308.5,-143.9,289.6,-103.8,321.9,-88.9,338.4,-135.4],[127.1,-334.2,124.2,-335.8,121.9,-338.1,120.4,-341.1,119.9,-344.3,120.5,-347.6,122,-350.5,124.3,-352.8,127.3,-354.3,130.5,-354.8,133.8,-354.2,136.7,-352.7,139,-350.4,140.5,-347.4,141,-344.2,140.5,-340.9,138.9,-338,136.6,-335.7,133.6,-334.2,130.4,-333.7],[-456.5,-324.9,-438.3,-316,-441.7,-309.6,-445.8,-304.9,-450.2,-301.6,-449.4,-303.7,-455.1,-306.1,-456.5,-303.3,-458.3,-309.9,-457.9,-320],[-432,-333.7,-450.2,-341.9,-448.1,-347.2,-443.7,-357.1,-440.1,-361.6,-437.7,-363.3,-438.4,-361,-431.4,-358.4,-430.6,-360.5,-429.6,-352.3,-430.1,-343.8],[-457.8,-325.4,-470.4,-289.5,-467.1,-285,-460.1,-279.8,-453.6,-279.3,-448,-280.4,-444.2,-283.7,-440.2,-289.8,-440.1,-290.1,-432.3,-311.6,-438.3,-316,-456.5,-324.9],[-478.6,-266.2,-472.3,-256.6,-468.3,-254.9,-460.8,-254.6,-450.8,-260.6,-461.7,-230.7,-468.1,-228.2,-474.7,-227.8,-481.2,-230.6,-486.1,-235.5,-486.6,-243.6],[-470.4,-289.5,-478.6,-266.2,-472.3,-256.6,-468.3,-254.9,-460.8,-254.6,-450.8,-260.6,-440.2,-289.8,-444.2,-283.7,-448,-280.4,-453.6,-279.3,-460.1,-279.8,-467.1,-285],[-456.5,-324.9,-455.2,-329.6,-452.6,-336.5,-450.2,-341.9,-432,-333.7,-433.1,-328,-436.5,-319.5,-438.3,-316],[-425.4,-330.7,-432,-333.7,-450.2,-341.9,-451.7,-342.6,-436.8,-385,-429.9,-392.7,-419.8,-392.7,-410.5,-385.1,-409.4,-374.6],[-436.8,-385,-429.9,-392.7,-419.8,-392.7,-410.5,-385.1,-409.4,-374.6,-425.4,-330.7,-432.3,-311.6,-440.1,-290.1,-440.2,-289.8,-450.8,-260.6,-461.7,-230.7,-468.1,-228.2,-474.7,-227.8,-481.2,-230.6,-486.1,-235.5,-486.6,-243.6,-478.6,-266.2,-470.4,-289.5,-457.8,-325.4,-453.6,-337.2,-451.7,-342.6],[104.8,-351.6,105.5,-335.3,110,-342.2,110.4,-353.6],[-496.3,-441.5,-502.3,-441.6,-503.1,-446.2,-505.3,-452.3,-508.2,-456.1,-511.6,-459.5,-504.6,-468.1,-496.7,-468.5,-496.6,-464.6,-494,-464.5,-494,-467.5,-489.4,-465.2,-485.8,-461.6,-483.3,-457.6,-482.6,-453.5,-482.4,-447.4,-483.9,-443.2,-486.7,-443.2,-488.6,-440.7,-491.2,-438,-493,-437.3,-496,-436.9],[-554.7,381.4,-547.3,369.8,-528.1,382.2,-533.5,390.4,-532.1,391.3,-534.2,394.6],[442.9,-286.3,435.8,-284.5,431.1,-280.3,429.1,-274.9,429.3,-269.5,431.2,-263.2,434.8,-259,439.2,-262.7,442,-265.6,439.8,-268.3,438.8,-270.7,438.6,-273.9,439.8,-276.4,443.1,-277.7],[-132.9,79.9,-134.5,82.5,-129.9,85.4,-130.9,86.9,-130.9,88,-130.5,89,-129.5,89.9,-128.3,90.4,-127,90.4,-125.9,89.9,-125.1,88.6,-120.4,91.6,-118.7,89],[416.9,512.3,420.3,511.6,423.1,524.4,419.8,525.1,419.4,523.4,418.7,520.4],[423.1,524.4,431.2,522.6,432,526.1,418.9,529,418.1,525.5,419.8,525.1],[414.7,524.4,406.4,526.3,405.7,523.3,418.7,520.4,419.4,523.4,417.7,523.7],[414.7,524.4,415.2,527,417.9,539.1,421,538.4,418.9,529,418.1,525.5,417.7,523.7],[-392.5,-385.3,-388.6,-397.1,-385.1,-395.9,-389,-384.1],[-322.1,287.4,-302.5,300,-305.5,304.7,-313,299.8,-316.2,304.7,-330.8,295.3,-329.3,292.9,-326.7,294.5],[150.6,-7.9,149.9,-9.1,149.7,-10.6,150.1,-12,151,-13.1,152.2,-13.9,153.6,-14.1,155,-13.8,156.2,-13,157,-11.8,157.4,-10.4,157.1,-8.8,156.2,-7.5,154.9,-6.7,153.3,-6.5,151.8,-6.9],[-478,62.7,-479.5,62.4,-480.7,61.5,-481.6,60.2,-481.9,58.7,-481.5,57.2,-480.6,55.9,-479.3,55.1,-477.8,54.8,-476.3,55.1,-475.1,56,-474.2,57.3,-473.9,58.8,-474.3,60.3,-475.2,61.6,-476.5,62.4],[186.8,-326.7,183.6,-333.3,195.3,-339.1,197.5,-332.8],[102.2,-162.1,96.9,-164.7,103.5,-178,108.9,-176.2],[117.4,-194.8,112.4,-196.9,117.2,-207.5,122.2,-205.1],[111.4,169,112.7,169.7,119.4,174.1,86.2,225.9,78.2,220.8,108.3,179.9],[-534.7,60.5,-476.7,63.5,-475.7,44,-485.1,43.5,-534.2,40.9,-537,40.8,-537.8,57.4,-534.6,57.6],[-184.8,293,-206.1,325.6,-201.9,348.4,-203.5,350.9,-202.4,358.8,-180.9,323.6,-182.8,316.3,-179.9,311.7],[-531.6,-115.6,-465,-112.4,-466,-91.8,-532.5,-95.1],[405.7,523.3,418.7,520.4,416.9,512.3,420.3,511.6,423.1,524.4,431.2,522.6,432,526.1,418.9,529,421,538.4,417.9,539.1,415.2,527,414.7,524.4,406.4,526.3],[166,-387.4,170.6,-382,174.1,-376.6,168.7,-371.4,165.5,-366.9,147.3,-351.1,142.8,-354.3,132.1,-359,135.3,-373.9,136.6,-376.2,136.1,-380.4,133,-385.1,142.6,-383.2,152.9,-378.4,156.4,-380.4,160.8,-382.8],[-451.5,-197.5,-447.1,-198.9,-442.5,-198.7,-438.3,-196.7,-435,-193.4,-433.2,-189.1,-433,-184.5,-434.6,-180.1,-437.6,-176.6,-441.7,-174.4,-446.3,-173.8,-450.8,-174.9,-454.6,-177.6,-457.2,-181.5,-458.2,-186,-457.5,-190.6,-455.2,-194.6],[-32.4,-42.7,-35.1,-47.3,-39.1,-50.7,-44,-52.8,-48.8,-53.1,-53.6,-52.1,-57.8,-49.7,-61.2,-46.2,-63.3,-41.8,-64.1,-37,-63.4,-32.2,-61.4,-27.8,-57.8,-23.9,-53.1,-21.3,-47.9,-20.4,-42.7,-21.2,-38,-23.6,-34.3,-27.4,-32,-32.2,-31.3,-37.5],[311.5,210.7,304.8,214.3,300.6,218.6,297.6,225.7,294.9,235.1,290,232.9,279,254.9,285,257.9,284.5,258.5,283.8,258.5,282.8,258.8,282.3,259.4,282.3,260.6,282.8,261.6,284.2,262.5,284.7,263.3,284.7,264.6,284,265.6,283.1,266,281.9,266,280.7,265.6,279.9,264,279.1,263.3,277.4,263.1,276.5,263.7,273.9,268.5,273.8,270.2,274.8,271.6,287.9,274.4,290.6,275,292,274.9,293.4,273.4,307.3,262.1,308.8,259.5,309.6,256.3,311.4,253.7,315.2,252.2,318.7,251.7,323.7,248.2,326.4,243.8,327.6,240.3,327.3,235.2,325.8,230,322.6,226.6,319.4,224.3,314.3,222.9,311.2,222.5,310.2,221.4,310.1,219.3,310.8,217.7,316.5,212.8],[-502,-80.8,-506.5,-81,-509.6,-81.2,-509.2,-90.2,-521.8,-90.8,-522.6,-75.2,-518.4,-74.9,-519.6,-51.6,-519.9,-46.5,-523.6,-46.7,-523.8,-44.2,-504,-43.2],[-517.1,35.4,-528.1,34.8,-526.6,7.6,-515.6,8.2],[200.5,-405.8,226.1,-398.8,223.4,-388.6,197.7,-395.7],[188,-408.8,184.6,-398.7,175.8,-401.6,167.7,-403.5,158.8,-404.4,159.2,-414.7,168.7,-414.4,179.1,-411.7],[-509.2,-226.4,-505.7,-225.2,-503.2,-224.3,-507.8,-211.3,-511.2,-211.9,-513.9,-213.4],[119.6,-394.7,127.6,-399.2,135.5,-402.2,144.9,-404.2,143.3,-414.1,133.3,-411.3,124.1,-408.1,114.2,-403.1],[335.6,107.9,342.5,110.7,341.1,114.1,339.7,117.7,333.8,132.1,326.8,129.3,334.3,111.2],[-532.5,-120.1,-532.6,-116.4,-533.9,-116.4,-534.6,-116.5,-539.8,-116.7,-540.8,-95.9,-535.5,-95.6,-534.5,-95.6,-533.5,-95.5,-533.7,-91.4,-521.8,-90.8,-509.2,-90.2,-506.1,-86.4,-453.8,-87.3,-452.4,-114.8,-457.2,-111.1,-459,-115.2,-458.9,-117.3,-509,-119.8,-512.9,-120,-512.4,-130.2,-521.4,-130.7,-521.9,-119.6]]};
+    const $ = (id) => document.getElementById(id)
+    const endpoint = 'https://api-open.data.gov.sg/v2/real-time/api/rainfall'
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const fmt = (d) =>
+      new Date(+new Date(d) + 28800000)
+        .toISOString()
+        .slice(0, 16)
+        .replace('T', ' ')
+    let failed = false,
+      rows,
+      stations,
+      index,
+      timer,
+      online = false,
+      received
+    let previousLive
+    function compareRain(current, previous) {
+      $('network').textContent = ''
+      $('peaks').textContent = ''
+      $('change').textContent = ''
+      const selected = $('station').value
+      function jump(key, id, label) {
+        const button = $(key)
+        button.hidden = !id
+        if (!id) {
+          button.onclick = null
+          return
+        }
+        button.textContent = label + ' · ' + id
+        button.setAttribute('aria-pressed', String(selected === id))
+        button.onclick = () => {
+          stop()
+          $('station').value = id
+          draw()
+        }
+      }
+      if (!previous || current.time - previous.time !== 300000) {
+        jump('rise')
+        jump('fall')
+        $('common').textContent = '5분 전 기록 없음 · 변화 비교 보류'
+        return
+      }
+      const a = previous.values,
+        b = current.values
+      let n = 0,
+        wetBefore = 0,
+        wetNow = 0,
+        rise = 0,
+        fall = 0,
+        high,
+        low
+      for (const [id, value] of b) {
+        if (!a.has(id)) continue
+        n++
+        wetBefore += Number(a.get(id) > 0)
+        wetNow += Number(value > 0)
+        const delta = value - a.get(id)
+        if (delta > rise) {
+          rise = delta
+          high = id
+        }
+        if (delta < fall) {
+          fall = delta
+          low = id
+        }
+      }
+      const sign = (x) => (x > 0 ? '+' + x : String(x))
+      const effect = current.wet - wetNow - (previous.wet - wetBefore)
+      $('network').textContent =
+        '유효 진입 ' +
+        (b.size - n) +
+        ' · 이탈 ' +
+        (a.size - n) +
+        ' · 구성 변화로 강수 지점 ' +
+        sign(effect) +
+        '곳'
+      $('common').textContent = n
+        ? '5분 전 대비 · 공통 ' +
+          n +
+          '곳 중 강수 ' +
+          wetBefore +
+          ' → ' +
+          wetNow +
+          '곳'
+        : '공통 관측소 없음 · 강수 변화 비교 보류'
+      jump('rise', high, '최대 증가')
+      jump('fall', low, '최대 감소')
+      if (high || low) {
+        $('change').textContent =
+          selected +
+          ' · ' +
+          (a.has(selected) && b.has(selected)
+            ? a.get(selected).toFixed(1) +
+              ' → ' +
+              b.get(selected).toFixed(1) +
+              ' mm / 5분'
+            : '두 시점 비교 불가')
+      }
+      const peaks = []
+      if (high) peaks.push(high + ' +' + rise.toFixed(1) + ' mm')
+      if (low) peaks.push(low + ' ' + fall.toFixed(1) + ' mm')
+      $('peaks').textContent = !n
+        ? ''
+        : peaks.length
+          ? '최대 증감 · ' + peaks.join(' / ')
+          : '공통 지점 강수량 변화 없음'
+    }
+    function load(data, live) {
+      if (
+        data?.readingUnit !== 'mm' ||
+        !data.stations?.length ||
+        !data.readings?.length
+      )
+        throw Error()
+      const ss = data.stations.map((s) => ({
+        id: s.id,
+        name: s.name,
+        x: s.location.longitude,
+        y: s.location.latitude,
+      }))
+      if (
+        ss.some((s) => !Number.isFinite(s.x) || !Number.isFinite(s.y) || !s.id)
+      )
+        throw Error()
+      const ids = new Set(ss.map((s) => s.id))
+      if (ids.size !== ss.length) throw Error()
+      const list = data.readings
+        .map((r) => {
+          const values = new Map(
+            r.data
+              .filter(
+                (p) =>
+                  ids.has(p.stationId) &&
+                  Number.isFinite(p.value) &&
+                  p.value >= 0,
+              )
+              .map((p) => [p.stationId, p.value]),
+          )
+          const time = Date.parse(r.timestamp)
+          if (!Number.isFinite(time)) throw Error()
+          return {
+            time,
+            values,
+            wet: ss.filter((s) => values.get(s.id) > 0).length,
+          }
+        })
+        .sort((a, b) => a.time - b.time)
+      const last = $('station').value || 'S108'
+      if (!live || !online) previousLive = undefined
+      else if (rows.at(-1).time !== list.at(-1).time) previousLive = rows.at(-1)
+      failed = false
+      stations = ss
+      rows = list
+      online = live
+      received = Date.now()
+      $('station').replaceChildren(
+        ...ss.map((s) => new Option(s.id + ' · ' + s.name, s.id)),
+      )
+      $('station').value = ss.some((s) => s.id === last) ? last : ss[0].id
+      $('slider').max = rows.length - 1
+      index = live
+        ? rows.length - 1
+        : Math.max(0, rows.findIndex((r) => r.wet) - 1)
+      $('controls').hidden = live
+      $('caption').hidden = $('chart').hidden = live
+      $('bars').replaceChildren(
+        ...rows.map((r) => {
+          const bar = document.createElement('span')
+          const pct = (100 * r.values.size) / stations.length
+          bar.style.cssText =
+            'flex:1;background:linear-gradient(to top,#08796d ' +
+            pct +
+            '%,#e1e9ed ' +
+            pct +
+            '%)'
+          bar.title = fmt(r.time) + ' · ' + pct.toFixed(1) + '%'
+          return bar
+        }),
+      )
+      $('startTime').textContent = fmt(rows[0].time).slice(-5)
+      $('endTime').textContent =
+        rows.length > 1 ? fmt(rows.at(-1).time).slice(-5) : '단일 시각'
+      draw()
+    }
+    function draw() {
+      const { time, values, wet } = rows[index],
+        s = stations[$('station').selectedIndex]
+      compareRain(
+        rows[index],
+        rows[index - 1] ?? (online ? previousLive : undefined),
+      )
+      const age = received - time
+      $('status').textContent = online
+        ? failed
+          ? '이전 API 응답'
+          : age < 0
+            ? 'API · 미래 시각 확인 필요'
+            : age > 900000
+              ? 'API · 지연'
+              : '실시간 API · 조회 시점'
+        : '저장된 실측 기록'
+      $('fresh').textContent = online
+        ? age < 0
+          ? '기기 시계와 관측 시각을 확인하세요'
+          : '조회 당시 ' +
+            Math.floor(age / 60000) +
+            '분 경과 · 15분 초과 시 지연'
+        : '저장 기록 · 수신 지연 판정 제외'
+      $('quality').textContent =
+        '유효 ' +
+        values.size +
+        '/' +
+        stations.length +
+        ' · ' +
+        ((100 * values.size) / stations.length).toFixed(1) +
+        '%'
+      $('missing').textContent =
+        '미수신 ' + (stations.length - values.size) + '곳'
+      Array.from($('bars').children).forEach(
+        (bar, i) =>
+          (bar.style.boxShadow =
+            i === index ? 'inset 0 0 0 3px #ffad42' : 'none'),
+      )
+      $('stamp').textContent = fmt(time) + ' SGT'
+      $('access').textContent =
+        '조회 ' + (online ? fmt(received) + ' SGT' : archive.accessed)
+      $('count').textContent = '강수 ' + wet + ' / 유효 ' + values.size + '곳'
+      $('amount').textContent = values.has(s.id)
+        ? values.get(s.id).toFixed(1) + ' mm / 5분'
+        : '미수신'
+      const dx = (s.x - bay.lon) * 111.29,
+        dy = (bay.lat - s.y) * 111.32
+      $('distance').textContent =
+        '중심에서 약 ' + Math.hypot(dx, dy).toFixed(1) + ' km'
+      $('slider').value = index
+      $('slider').setAttribute('aria-valuetext', fmt(time) + ' SGT')
+      $('prev').disabled = !index
+      $('next').disabled = index === rows.length - 1
+      const wetNames = stations
+        .filter((p) => values.get(p.id) > 0)
+        .map((p) => p.name)
+      $('notice').textContent = wetNames.length
+        ? '강수 지점 · ' +
+          wetNames.slice(0, 2).join(', ') +
+          (wetNames.length > 2 ? ' 외 ' + (wetNames.length - 2) + '곳' : '')
+        : values.size
+          ? '유효 관측소 모두 0 mm'
+          : '전체 미수신 · 강수 여부 판단 불가'
+      const c = $('map').getContext('2d')
+      c.clearRect(0, 0, 960, 510)
+      c.fillStyle = '#24495c'
+      for (let x = 0; x < 960; x += 80) c.fillRect(x, 0, 1, 510)
+      for (let y = 0; y < 510; y += 80) c.fillRect(0, y, 960, 1)
+      const X = (x) => (x - 103.58) * 1980,
+        Y = (y) => (1.49 - y) * 1980
+      c.font = '22px system-ui'
+      c.fillStyle = '#fff'
+      c.fillText('Marina Bay', X(bay.lon) - 96, Y(bay.lat) + 53)
+      for (const p of [...stations].sort(
+        (a, b) => (values.get(a.id) || 0) - (values.get(b.id) || 0),
+      )) {
+        const x = X(p.x),
+          y = Y(p.y),
+          v = values.get(p.id)
+        c.fillStyle = v > 0 ? '#54f2cd' : '#9cb5c0'
+        if (v === undefined) c.fillText('×', x - 5, y + 5)
+        else {
+          c.beginPath()
+          c.arc(x, y, v ? 12 + Math.min(v, 10) : 6, 0, 7)
+          c.fill()
+        }
+      }
+      c.strokeStyle = '#ffb457'
+      c.lineWidth = 4
+      c.beginPath()
+      c.arc(X(s.x), Y(s.y), 21, 0, 7)
+      c.stroke()
+      const l = $('local').getContext('2d')
+      l.clearRect(0, 0, 220, 220)
+      l.fillStyle = '#86acbc'
+      for (const f of bay.footprints) {
+        l.beginPath()
+        for (let i = 0; i < f.length; i += 2)
+          l.lineTo(110 + f[i] * 0.2, 110 + f[i + 1] * 0.2)
+        l.fill()
+      }
+      l.save()
+      l.translate(110, 110)
+      l.rotate(Math.atan2(dy, dx))
+      l.fillStyle = '#ffb457'
+      l.fillRect(0, -4, 76, 8)
+      l.beginPath()
+      l.lineTo(97, 0)
+      l.lineTo(70, 15)
+      l.lineTo(70, -15)
+      l.fill()
+      l.restore()
+      const g = $('chart').getContext('2d'),
+        w = 600 / rows.length,
+        max = Math.max(1, ...rows.map((r) => r.wet))
+      g.clearRect(0, 0, 600, 90)
+      rows.forEach((r, i) => {
+        g.fillStyle = i === index ? '#ffb457' : '#5adac5'
+        g.fillRect(i * w, 90, w - 3, -(5 + (74 * r.wet) / max))
+      })
+    }
+    function stop() {
+      clearInterval(timer)
+      timer = null
+      $('play').textContent = '기록 재생'
+    }
+    $('play').onclick = () => {
+      if (timer) return stop()
+      if (index === rows.length - 1) index = 0
+      draw()
+      timer = setInterval(() => {
+        index++
+        draw()
+        if (index === rows.length - 1) stop()
+      }, 1100)
+      $('play').textContent = '일시 정지'
+    }
+    function reduce() {
+      stop()
+      $('play').hidden = motion.matches
+    }
+    motion.onchange = reduce
+    reduce()
+    $('station').onchange = draw
+    $('slider').oninput = (e) => {
+      stop()
+      index = +e.target.value
+      draw()
+    }
+    $('prev').onclick = () => {
+      stop()
+      index--
+      draw()
+    }
+    $('next').onclick = () => {
+      stop()
+      index++
+      draw()
+    }
+    $('back').onclick = () => {
+      stop()
+      $('error').textContent = ''
+      load(archive.data, false)
+    }
+    $('live').onclick = async () => {
+      stop()
+      $('live').disabled = $('back').disabled = true
+      $('error').textContent = '관측 자료 요청 중…'
+      const controller = new AbortController(),
+        timeout = setTimeout(() => controller.abort(), 12000)
+      try {
+        const res = await fetch(endpoint, {
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!res.ok) throw Error(res.status)
+        const payload = await res.json()
+        if (payload.code !== 0) throw Error()
+        stop()
+        load(payload.data, true)
+        $('error').textContent = ''
+      } catch (e) {
+        $('error').textContent =
+          (e.message === '429'
+            ? '요청 한도 초과'
+            : '연결 또는 자료 확인 실패') + ' · 기존 표시 유지'
+        failed = true
+        draw()
+      } finally {
+        clearTimeout(timeout)
+        $('live').disabled = $('back').disabled = false
+      }
+    }
+    load(archive.data, false)
+  </script>
+</html>

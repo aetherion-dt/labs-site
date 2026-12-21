@@ -18,3 +18,10 @@
 - [Compare room noise](https://acoustic.atrn.ai/rooms/?scale=campus&role=desk) — simulated controls and illustrative data.
 - [District operations and inspections](https://city.atrn.ai/?role=desk&scale=100) — simulated controls and illustrative data.
 - [20,000 simulated lights](https://labs.atrn.ai/demo/building-gym/campus/fleet.html) — simulated controls and illustrative data.
+- [Does sound linger across a doorway?](https://labs.atrn.ai/demo/acoustic/room-decay/replay.html) (KO) — Compare recorded responses at 0 and 3.75 m. At 2.5 m the fit is too weak for a reliable comparison.
+- [Where did rainfall change in five minutes?](https://labs.atrn.ai/demo/city/rain/rain.html) (KO) — Step through Singapore rainfall records. Compare only stations reporting at both times. Missing data does not mean dry weather.
+- [How fast should lights adjust?](https://labs.atrn.ai/demo/building-gym/lighting/solar-replay/) (KO) — Replay a gap in recorded sunlight. Compare three recovery rates. Power use is simulated.
+- [When would ventilation restart?](https://labs.atrn.ai/demo/building-failure-lab/air-replay/outdoor.html) (EN) — Compare immediate restart with two or three consecutive qualifying outdoor PM₂.₅ readings under Confirm. Restart times are simulated, not safety advice.
+- [What if a CO₂ reading arrives late?](https://labs.atrn.ai/demo/room-intelligence/campus/twin/) (KO) — Select 실측 재생, then 08시 비교. The readings come from one sensor. Delays and ventilation responses are simulated.
+- [When does a headcount miss someone?](https://labs.atrn.ai/demo/occupancy-engine/room.html) (KO) — Choose the two-person row and inspect 12:49. This compares light-based estimates with one day of counts in one room.
+- [Which elevator notice still applies?](https://labs.atrn.ai/demo/elevator-lab/alerts.html) (KO) — Switch from archived notices to 합성 경계 예시. Compare 10:20 and 10:40 UTC. Notice coverage does not measure downtime.
