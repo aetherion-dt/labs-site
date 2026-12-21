@@ -53,6 +53,14 @@ html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere
  @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}
   .langtools{display:flex;gap:6px;align-items:center}select{height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 5px;cursor:pointer}
  @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.langtools select{max-width:76px}.intro{gap:6px}}
+
+ #toggle[aria-expanded=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+ #more{border-inline-start:3px solid var(--accent);padding:10px 14px;margin-bottom:12px;border-radius:0 9px 9px 0;background:var(--wash)}
+ #more p{margin:4px 0 0;line-height:1.55}
+ .actions a:hover,.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}
+ select:focus-visible{outline:3px solid #da962d;outline-offset:3px}
+ @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}
+ @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}
 </style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}

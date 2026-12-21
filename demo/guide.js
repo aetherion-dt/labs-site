@@ -681,7 +681,23 @@
  }
  get('toggle').onclick=()=>expand(get('more').hidden)
  get('float').onclick=()=>{expand(true);bar.scrollIntoView({block:'start'});get('toggle').focus({preventScroll:true})}
- new IntersectionObserver(([e])=>get('float').hidden=e.isIntersecting).observe(bar)
+ const floating=get('float')
+ let pending=0
+ function checkOverlap(){
+  if(floating.hidden||pending)return
+  pending=requestAnimationFrame(()=>{
+   pending=0
+   if(floating.hidden)return
+   const r=floating.getBoundingClientRect()
+   const covered=[.06,.5,.94].some(x=>[.08,.5,.92].some(y=>
+    document.elementsFromPoint(r.left+r.width*x,r.top+r.height*y).some(n=>
+     n!==host&&n.closest('summary,button,a,input,select,textarea,canvas,iframe,[role="button"],[role="slider"]'))))
+   floating.style.visibility=covered?'hidden':'visible'
+  })
+ }
+ new IntersectionObserver(([e])=>{floating.hidden=e.isIntersecting;checkOverlap()}).observe(bar)
+ addEventListener('scroll',checkOverlap,{passive:true})
+ addEventListener('resize',checkOverlap)
  get('go').onclick=()=>{
   let node=lighting?document.getElementById('mode'):document.getElementById(id)
   if(failure)node=[...node.querySelectorAll('button')].find(b=>(window.labLocale?.original(b)??b.textContent)==='North')
