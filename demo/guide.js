@@ -279,6 +279,9 @@
   if(['staff','guest'].includes(r))record.splice(0,5,r==='staff'?'입주사 직원':'방문객','어느 층에 여유가 있을까요?','후보 층을 선택해 라운지까지 경로를 확인하세요.','미상인 층은 제외됩니다. 현장에서 좌석을 확인하세요.','options')
   else if(r==='owner')record.splice(0,2,'건물주','어느 층의 운영 상태를 확인해야 할까요?')
  }
+ if(key.endsWith('/studio.html')&&location.search.includes('site=')||key.endsWith('/sites.html')){
+  record.splice(0,5,'조명 운영자','햇빛이 강해지면 창가 조명은 얼마나 줄어들까요?','하루 재생을 눌러 태양과 창 색을 따라가세요. 맑음과 흐림도 비교해 보세요.','평균 출력은 가상 조명의 밝기 비율입니다. 일광 지수와 반대로 움직이는지 보세요. 전력 절감률은 아닙니다.','dayPlay')
+ }
  const [role,topic,action,result,id,parent,project]=record
  const compact=document.createElement('style')
  compact.textContent=`
@@ -321,6 +324,7 @@
  get('go').onclick=()=>{
   let node=document.getElementById(id)
   if(id==='levels'||id==='options')node=node?.querySelector('button')
+  if(id==='dayPlay'&&!node)node=document.querySelector('iframe:not([hidden])')?.contentDocument?.getElementById(id)
   if(!node?.offsetWidth||node.disabled)node=[...document.querySelectorAll('button,select,input')].find(e=>e.offsetWidth&&!e.disabled)
   if(!node)return
   expand(false);node.scrollIntoView({block:'center'});node.focus({preventScroll:true})
