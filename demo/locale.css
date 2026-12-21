@@ -1,0 +1,8 @@
+html:lang(ja) body,html:lang(ja) body :is(button,label,small,span,div,p,summary,h1,h2,h3,strong,article,main,section,a,li,td,th){word-break:normal!important;overflow-wrap:anywhere}html:not(:lang(ko)) body :is(td,th,small,label,summary,button){overflow-wrap:anywhere} html:not(:lang(ko)) body :is(select,input){max-width:100%;min-width:0} @media(max-width:650px){html:not(:lang(ko)) body table:has(#waitRows){display:block;max-width:100%;overflow-x:auto}}
+ html:lang(ja) body :is(footer,header,nav,aside,output,form){word-break:normal!important;overflow-wrap:anywhere} html:not(:lang(ko)) body .forms>*{min-width:0;overflow-wrap:anywhere}html:not(:lang(ko)) body .forms select{width:100%}html:lang(ja) body .row>*{min-width:0}
+html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere}
+@media(max-width:620px){
+ html:not(:lang(ko)) body .day .forms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(:lang(ko)) body .day .forms label{display:grid;grid-template-columns:minmax(0,1fr);font-size:12px}
+ html:not(:lang(ko)) body .day .forms label select{box-sizing:border-box;width:100%}
+}

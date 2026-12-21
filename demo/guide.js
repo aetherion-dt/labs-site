@@ -284,103 +284,389 @@
  }
  const lighting=key==='/demo/building-gym/lighting/index.html'
  const failure=key==='/demo/building-failure-lab/index.html'
- const english={
- '/demo/building-failure-lab/index.html':['Facilities teams','Can one backup fan cover two failures?','Both branches have failed. Select North to restore it and watch the fan switch to South.','The standby fan serves one branch at a time. Compare airflow and CO₂ in the rooms before and after the switch.','faults'],
- '/demo/building-failure-lab/campus/campus.html':['Field teams','Which ventilation fault needs attention first?','Find a zone and select an open fault to inspect its impact.','Compare affected rooms and recovery status. Actions only change the simulation.','query'],
- '/demo/building-failure-lab/campus/index.html':['Building operators','How does a ventilation fault affect occupants?','Switch between Manager and Occupant to compare their views.','Check what occupants see while the operator investigates the fault.','manager'],
- '/demo/building-failure-lab/air-replay/outdoor.html':['Facilities teams','When should ventilation resume?','Select Simulate gaps, then Last hour to inspect missing readings.','Compare indoor PM₂.₅ after one hour with and without ventilation under the same initial conditions.','example'],
- '/demo/building-gym/index.html':['Energy managers','How much comfort does an energy saving cost?','Compare Summer and Winter over the same 168 hours.','Read energy use alongside hours of discomfort before choosing a policy.','weather']
- }
- const en=!!english[key]
- if(en)record.splice(0,5,...english[key])
+ const lang=window.labLocale?.lang||document.documentElement.lang,en=lang==='en',ja=lang==='ja'
+ const ui=(ko,en,jp)=>lang==='ko'?ko:lang==='ja'?jp:en
+ const rows=[
+ [
+  "Acoustics",
+  "How clear is speech at the back of the room?",
+  "Play the recording and compare 0 m with 5 m.",
+  "Read clarity (C50) alongside reverberation time.",
+  "音響設計",
+  "席を移ると声の明瞭さはどう変わる？",
+  "記録を再生し、0 mと5 mの地点を比べます。",
+  "明瞭度（C50）と残響時間を併せて確認します。"
+ ],
+ [
+  "Kitchen manager",
+  "Why start the hood when cooking begins?",
+  "Compare an immediate start with a five-minute delay in BIM 3D.",
+  "Compare PM₂.₅ at minute 15, then switch to the 2D curves.",
+  "給食室の管理者",
+  "なぜ調理開始と同時にフードを動かすのか",
+  "BIM 3Dで即時起動と5分遅れを比べます。",
+  "15分時点のPM₂.₅を比べ、2Dで推移を確認します。"
+ ],
+ [
+  "Facilities",
+  "When should ventilation resume?",
+  "Load an example and go to the last hour.",
+  "Compare indoor particles after an hour with and without ventilation.",
+  "設備管理者",
+  "換気を再開するタイミングは？",
+  "例を読み込み、最後の時刻に進みます。",
+  "換気を再開した場合と停止を続けた場合の1時間後の濃度を比較します。"
+ ],
+ [
+  "Field operator",
+  "Which ventilation fault needs attention first?",
+  "Search for a zone and select an incident.",
+  "Compare affected areas and recovery status. No actual work order is sent.",
+  "現場担当者",
+  "どの換気障害から対応する？",
+  "区画を検索して障害を選びます。",
+  "影響範囲と復旧状況を確認します。作業依頼は送信されません。"
+ ],
+ [
+  "Building manager",
+  "How does a fault affect tenants?",
+  "Switch between manager and occupant views.",
+  "Check what occupants see during recovery.",
+  "建物管理者",
+  "設備障害は利用者にどう見える？",
+  "管理者と利用者の画面を切り替えます。",
+  "復旧時に利用者に届く情報を確認します。"
+ ],
+ [
+  "Facilities",
+  "Can one backup fan cover two failures?",
+  "Both branches start offline. Select North to restore it.",
+  "Watch the standby fan switch to South and compare airflow and CO₂.",
+  "設備管理者",
+  "予備ファン1台で2系統の故障に対応できる？",
+  "両系統が停止中です。北系統を選んで復旧させます。",
+  "予備ファンが南系統へ切り替わる様子と、各室の風量・CO₂の変化を確認します。"
+ ],
+ [
+  "Lighting operator",
+  "Which lights need inspection first?",
+  "Switch buildings and compare policies in the same weather.",
+  "Look for occupied areas with insufficient light alongside energy savings.",
+  "照明管理者",
+  "どの照明から点検する？",
+  "棟を切り替え、同じ天候で制御方法を比べます。",
+  "節電量と、在室中に明るさが不足する区画を確認します。"
+ ],
+ [
+  "Owner",
+  "How do equipment and scale affect costs?",
+  "Change the floor count and equipment separately.",
+  "Compare energy and cost in the same operating mode.",
+  "建物所有者",
+  "設備と規模で運用費はどう変わる？",
+  "階数と設備を一つずつ変更します。",
+  "同じ運転モードで消費量と費用を比べます。"
+ ],
+ [
+  "Energy manager",
+  "Balance comfort and energy",
+  "Compare summer and winter over 168 hours.",
+  "Check discomfort hours alongside energy use.",
+  "エネルギー管理者",
+  "快適さと空調電力のバランスは？",
+  "夏と冬の168時間を比較します。",
+  "電力の少ない制御で不快な時間が増えないか確認します。"
+ ],
+ [
+  "Engineer",
+  "Can receivers distinguish people from unattended devices?",
+  "Compare arrival and a device left behind.",
+  "Inspect simulated signal changes and decisions.",
+  "設備技術者",
+  "人と置き忘れた端末を区別できる？",
+  "入室と端末の置き忘れを切り替えます。",
+  "模擬信号と判定が変わる瞬間を確認します。"
+ ],
+ [
+  "Lighting operator",
+  "Dim lights in vacant and sunlit areas",
+  "Compare a fixed schedule with automatic control.",
+  "The tour loads example settings. Check power and lighting adequacy together.",
+  "照明管理者",
+  "空室や日当たりのよい場所の照明を抑える",
+  "時刻指定と自動制御の消費電力を比較します。",
+  "体験用の条件を読み込みます。消費電力と在室中の明るさを併せて確認します。"
+ ],
+ [
+  "Lighting designer",
+  "How does daylight change near windows?",
+  "Pick a city and move the time slider.",
+  "Compare simulated output at different windows on the building model.",
+  "照明設計者",
+  "窓や季節で日当たりはどう変わる？",
+  "都市を選び、時刻を動かします。",
+  "建物モデル上で窓ごとの模擬出力を比較します。"
+ ],
+ [
+  "Owner",
+  "Is repairing lighting communication worth it?",
+  "Choose a zone to compare before and after recovery.",
+  "Check the repair budget and hours of insufficient light.",
+  "設備投資担当者",
+  "照明通信の復旧にいくらかけられる？",
+  "区画を選び、復旧前後を比較します。",
+  "修理費の上限と明るさが不足する時間を確認します。"
+ ],
+ [
+  "Lighting designer",
+  "Compare lighting controls in 3D",
+  "Select TalTech or the international sites.",
+  "Compare the building geometry with simulated lighting and receiver behavior.",
+  "照明設計者",
+  "照明制御を立体的に比べる",
+  "タリン工科大学または世界の建物を選びます。",
+  "実際の形状と照明・受信のシミュレーションを区別して確認します。"
+ ],
+ [
+  "Lighting operator",
+  "Which rooms can use less light?",
+  "Start the tour and select a floor and room.",
+  "Compare virtual light output near windows and deeper indoors.",
+  "照明管理者",
+  "どの部屋で照明を減らせる？",
+  "ガイドを開始し、階と部屋を選びます。",
+  "窓際と室内奥の模擬出力を比較します。"
+ ],
+ [
+  "City operator",
+  "Does rainfall vary across the city?",
+  "Change station and time.",
+  "Distinguish missing measurements from dry intervals.",
+  "都市管理者",
+  "同じ時刻でも場所によって雨量は違う？",
+  "観測所と時刻を変えます。",
+  "欠測と降雨なしを区別します。"
+ ],
+ [
+  "Transit operator",
+  "Which stations are affected by closures?",
+  "Select a saved notice and inspect the station.",
+  "Check the notice timestamp before inferring current conditions.",
+  "交通担当者",
+  "エレベーター停止の影響を受ける駅は？",
+  "保存済みの通知を選びます。",
+  "記録日時と現在の状況を区別します。"
+ ],
+ [
+  "Building manager",
+  "Find the morning queues",
+  "Compare operator and rider views.",
+  "Contrast lobby congestion with passenger waiting times.",
+  "建物管理者",
+  "朝の混雑は何階に集中する？",
+  "管理者と利用者を切り替えます。",
+  "ロビーの混雑と利用者の待ち時間を比較します。"
+ ],
+ [
+  "Planner",
+  "How does building height affect waits?",
+  "Compare the same floor in 20- and 48-storey buildings.",
+  "Check long waits as well as the average.",
+  "施設計画担当者",
+  "高層化でどの階の待ち時間が延びる？",
+  "20階建てと48階建ての同じ階を比較します。",
+  "平均と長時間待った人の両方を確認します。"
+ ],
+ [
+  "Dispatcher",
+  "Can robots share morning elevator capacity?",
+  "Change demand and compare dispatch rules.",
+  "P95 shows the time by which 95% of passengers have boarded.",
+  "配車担当者",
+  "通勤時間帯にロボットと人は共存できる？",
+  "需要を変えて配車方法を比較します。",
+  "乗車P95は95%の人が乗車するまでの待ち時間です。"
+ ],
+ [
+  "Operator",
+  "Did recovery help those who waited longest?",
+  "Compare policies before and after recovery.",
+  "Inspect the longest 5% of simulated waits.",
+  "管理室",
+  "復旧後に長い待ち時間は減った？",
+  "配車方法を変更し、復旧前後を比べます。",
+  "待ち時間が長い上位5%の乗客を確認します。"
+ ],
+ [
+  "Facilities",
+  "Where are people and which signals are missing?",
+  "Select a floor, then play the day.",
+  "Check the occupancy estimate against missing sensor signals.",
+  "施設管理者",
+  "人の動きと信号の欠落を確認する",
+  "階を選んで一日の推移を再生します。",
+  "在室推定とセンサーの欠測を比較します。"
+ ],
+ [
+  "Operator",
+  "Find signal gaps across 100 floors",
+  "Select a building and change the time.",
+  "A missing signal does not establish that a room is empty.",
+  "監視担当者",
+  "100階の中から欠測を探す",
+  "建物と時間帯を変えます。",
+  "欠測を空室と混同しないようにします。"
+ ],
+ [
+  "Facilities",
+  "Find occupants the sensors missed",
+  "Inspect a false zero and try withholding the decision.",
+  "Compare the same floor and check how often the estimate becomes unknown.",
+  "設備管理者",
+  "センサーが見落とした人を見つける",
+  "誤った0人判定を確認し、判定保留を試します。",
+  "同じ階で誤判定と不明の件数を比較します。"
+ ],
+ [
+  "Energy manager",
+  "Could lights switch off while people remain?",
+  "Replay the record and compare the estimate with the reference.",
+  "Check how gaps affect vacant hours and savings estimates.",
+  "エネルギー管理者",
+  "在室中の誤消灯を見つける",
+  "記録を再生し、推定と基準を比較します。",
+  "欠測が空室時間と節電量に与える影響を確認します。"
+ ],
+ [
+  "Tenant employee",
+  "Find an available room among 600",
+  "Set the start time, duration and party size.",
+  "Try another time if no room matches. Reservations are simulated.",
+  "入居企業の社員",
+  "600室から空きを探す",
+  "開始時刻、利用時間、人数を選びます。",
+  "候補がなければ時刻を変えます。実際の予約は作成されません。"
+ ],
+ [
+  "Room manager",
+  "Is a booked room actually in use?",
+  "Select a floor and room, then replay a suspected no-show.",
+  "Compare simulated occupancy and bookings on a real BIM model.",
+  "会議室管理者",
+  "予約された部屋は使用中？",
+  "階と部屋を選び、未使用の疑いがある時間を再生します。",
+  "実際のBIM上で模擬の在室状況と予約を比較します。"
+ ],
+ [
+  "Visitor",
+  "Find a room for a short meeting",
+  "Choose your role and browse available times.",
+  "Advance the simulated clock to check booking status.",
+  "来訪者・社員",
+  "短時間使える会議室を探す",
+  "役割を選んで空き時間を探します。",
+  "時刻を進め、予約の変化を確認します。"
+ ],
+ [
+  "Room manager",
+  "Avoid releasing a late arrival’s room",
+  "Compare the release grace period with room B’s delay.",
+  "Check reused time and mistaken releases together.",
+  "会議室管理者",
+  "遅刻した人の予約を守るには？",
+  "自動解除の猶予時間とB室の到着遅れを比較します。",
+  "再利用できた時間と誤解除の件数を確認します。"
+ ],
+ [
+  "Tenant employee",
+  "Can I still use the room after a delay?",
+  "Find a room, advance 15 minutes and check your bookings.",
+  "Compare status by role and arrival time.",
+  "入居企業の社員",
+  "開始が遅れても部屋を使える？",
+  "部屋を探し、15分進めて予約を確認します。",
+  "役割と到着時刻による違いを比べます。"
+ ],
+ [
+  "Lighting operator",
+  "How does sunlight change window lighting?",
+  "Play the day and compare sunny and cloudy conditions.",
+  "Watch the sun and window colors. Output is a simulated brightness setting, not a savings percentage.",
+  "照明管理者",
+  "日差しで窓際の照明はどう変わる？",
+  "一日を再生し、晴れと曇りを比較します。",
+  "太陽と窓の色に注目します。出力は模擬の明るさで、節電率ではありません。"
+ ],
+ [
+  "Visitor",
+  "Which floor has space?",
+  "Select a candidate to see the lounge route.",
+  "Unknown floors are excluded. Check seats on arrival.",
+  "来訪者",
+  "空いている階はどこ？",
+  "候補を選び、ラウンジへの経路を確認します。",
+  "不明な階は除外されます。空席は現地で確認してください。"
+ ]
+]
+ const at=Object.keys(pages).indexOf(key)
+ const line=record[4]==='dayPlay'?30:at===21&&record[4]==='options'?31:at
  if(lighting)record.splice(0,5,'조명 관리자','사람이 없는 곳과 햇빛이 드는 곳에서 조명 줄이기','예약 제어와 자동 제어의 전력 사용량을 비교해 보세요.','같은 시간대에 전력이 얼마나 줄었는지, 사람이 있는 곳의 밝기는 충분한지 확인하세요. 시작하면 예시 설정이 적용됩니다.','startWalk')
- if(key.endsWith('/air-replay/index.html'))record[4]='stNext'
- const entry=document.querySelector('[data-campus-entry]')
- if(entry&&en)entry.firstElementChild.textContent=failure?'Explore all 100 floors':'Lighting studio'
+ if(failure)record.splice(2,3,'두 계통이 멈춘 상태입니다. 북측을 눌러 복구해 보세요.','예비 팬이 남쪽으로 전환되는지 확인하고 각 방의 풍량과 CO₂ 변화를 비교하세요.','faults')
+ if(at===1)record[4]='stNext'
+ if(en||ja)record.splice(0,4,...rows[line].slice(ja?4:0,ja?8:4))
+ const entry=document.querySelector('[data-campus-entry] span')
+ if(entry&&failure)entry.textContent=ui('100층 환기 장애 대응','Explore ventilation across 100 floors','100階の換気障害対応')
+ if(entry&&at===8)entry.textContent=ui('조명 스튜디오','Lighting studio','照明スタジオ')
  const [role,topic,action,result,id,up,source]=record
- const parent=en?up.replace('/ko/','/'):up,project=en?source.replace('/ko/','/'):source
+ const home=ui('/ko/','/','/ja/'),parent=up.replace('/ko/',home),project=source.replace('/ko/',home)
  const {backgroundColor:bg}=getComputedStyle(document.body)
  const [r,g,b,a=1]=(bg.match(/[\d.]+/g)||[]).map(Number)
  const dark=a>0&&(.2126*r+.7152*g+.0722*b)<125
 
- const compact=document.createElement('style')
- compact.textContent=`
- @media(min-width:900px){
- body:not(:has(iframe)){font-size:15px}
- body h1:not([class]){font-size:clamp(23px,2.15vw,32px);line-height:1.2;margin-block:12px 8px;letter-spacing:-.6px}
- body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}
- body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}
- body :is(th,td){font-size:13px;padding-block:6px}
- body main>section:not([class]){padding-block:14px}
- }
- @media(max-width:600px){
- body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
- body h2:not([class]){font-size:17px}
- }
- `
- if(failure||lighting)compact.textContent+=`
+ const compact=document.createElement('link');compact.rel='stylesheet';compact.href='/demo/compact.css'
+
+ if(failure||lighting){
+  const accents=document.createElement('style');accents.textContent=`
  body>main{padding-top:12px}
  .ls-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:8px 0 14px;font-size:13px}
  .ls-note a:first-child{margin:0!important;font-size:13px!important;padding:8px 12px!important}
  .ls-note .context{order:3;flex-basis:100%}
  body>[data-campus-entry]{margin:8px auto 0!important;width:92%;max-width:1028px;min-height:34px!important;padding:0!important;font-size:13px!important;background:transparent!important;color:#87e0c0!important;justify-content:flex-start!important}
  `
+ document.head.append(accents)}
  if(lighting){
   const n=document.querySelector('.ls-note')
   for(const c of [...n.childNodes])if(c.nodeType===3&&c.textContent.trim()){
    const span=document.createElement('span');span.className='context';span.textContent=c.textContent.trim();c.replaceWith(span)
   }
  }
- document.head.append(compact)
+ if(!document.getElementById('guideSkin'))document.head.append(compact)
 
  const host=document.createElement('div')
  host.id='labsPath'
  host.style.cssText='display:block;position:relative;grid-column:1/-1;width:100%;box-sizing:border-box;flex:none;z-index:10'
  document.body.prepend(host)
  const shadow=host.attachShadow({mode:'open'})
- host.lang=en?'en':'ko'
+ host.lang=lang
  host.toggleAttribute('data-night',dark)
  host.style.setProperty('--rail',failure?'1120px':lighting?'1440px':'1240px')
  host.style.setProperty('--gutter',failure?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
  const arrow='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m5-5L3 8l5 5"/></svg>'
  const book='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>'
- shadow.innerHTML=`<style>
- :host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
- :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
- *{box-sizing:border-box}
- section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}
- nav,.actions,a,button,.crumbs,.intro{display:flex;align-items:center}
- nav{justify-content:space-between;gap:8px;padding:6px 0}
- .crumbs{gap:12px}
- a,button{font:600 13px/1.35 system-ui;gap:6px;color:var(--accent);cursor:pointer;text-decoration:none;min-height:36px;padding:0;background:none;border:0}
- .up{font-weight:500;color:var(--muted)}
- .sep{width:6px;height:6px;border-right:1px solid var(--muted);border-top:1px solid var(--muted);transform:rotate(45deg);opacity:.65}
- #toggle{border:1px solid var(--line);border-radius:9px;padding:0 11px;color:var(--ink)}
- #toggle:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 5px}
- #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
- #toggle:hover,#toggle[aria-expanded=true]{background:var(--wash)}
- a:hover{text-decoration:underline}
- button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}
- .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}
- strong{display:block;font-size:clamp(17px,2.1cqw,22px);line-height:1.35;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
- p{margin:4px 0 0;color:var(--muted);line-height:1.5}
- .inner{border-bottom:1px solid var(--line)}
- #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}
- #more b{font-size:13px;color:var(--accent)}
- #more p{max-width:78ch}
- .actions{gap:20px;flex-wrap:wrap;margin-top:10px}
- #go,#launch,#float{background:var(--button);color:var(--label);border-radius:9px;padding:0 15px;min-height:40px;flex:none}
- #float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 3px 12px #102c3924}
- [hidden]{display:none!important}
- @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}
- @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}
- </style><section aria-label="${en?'Demo guide':'데모 안내'}"><div class="inner">
- <nav aria-label="${en?'Navigation':'페이지 이동'}"><div class="crumbs"><a href="${en?'/':'/ko/'}">${arrow}Labs</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(en?'Project':'프로젝트 소개'):(en?'Parent demo':lighting?'빌딩 에너지':'상위 데모')}</a></div>
- <button id="toggle" aria-expanded="false" aria-controls="more">${book}${en?'Guide':'체험 가이드'}</button></nav>
- <div class="intro"><div><strong>${topic}</strong><p>${action}</p></div>${lighting?'<button id="launch">1분 체험 시작　→</button>':''}</div>
- <div id="more" hidden><b>${role} · ${en?'What to look for':'확인할 점'}</b><p>${result}</p><div class="actions"><button id="go">${en?'Show first control ↓':lighting?'제어 설정 보기 ↓':'첫 조작 위치 보기 ↓'}</button><a href="${project}">${en?'Technology & source ↗':'기술과 소스 보기 ↗'}</a></div></div>
- </div></section><button hidden id="float">↑ ${en?'Guide':'가이드'}</button>`
+ shadow.innerHTML=`${document.getElementById('guideSkin')?.innerHTML||'<link rel="stylesheet" href="/demo/guide.css">'}<section aria-label="${ui('데모 안내','Demo guide','デモガイド')}"><div class="inner">
+ <nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}">${arrow}Labs</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(ui('프로젝트 소개','Project','概要')):(ui(lighting?'빌딩 에너지':'상위 데모','Parent demo','親デモ'))}</a></div>
+ <div class="langtools"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav>
+ <div class="intro"><div><strong>${topic}</strong><p>${action}</p></div>${lighting?'<button id="launch">'+ui('1분 체험 시작 →','Start 1-minute tour →','1分で体験 →')+'</button>':''}</div>
+ <div id="more" hidden><b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui(lighting?'제어 설정 보기 ↓':'첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
+ </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
  const get=k=>shadow.getElementById(k),bar=shadow.querySelector('section')
+ get('language').value=lang
+ get('language').onchange=()=>{
+  const value=get('language').value
+  try{localStorage.setItem('labs-language',value)}catch{}
+  const url=new URL(location.href);url.searchParams.set('lang',value)
+  location.assign(url)
+ }
  function expand(on){
   get('more').hidden=!on;get('toggle').setAttribute('aria-expanded',on)
 
@@ -398,7 +684,7 @@
  new IntersectionObserver(([e])=>get('float').hidden=e.isIntersecting).observe(bar)
  get('go').onclick=()=>{
   let node=lighting?document.getElementById('mode'):document.getElementById(id)
-  if(failure)node=[...node.querySelectorAll('button')].find(b=>b.textContent==='North')
+  if(failure)node=[...node.querySelectorAll('button')].find(b=>(window.labLocale?.original(b)??b.textContent)==='North')
   if(id==='levels'||id==='options')node=node?.querySelector('button')
   if(id==='dayPlay'&&!node)node=document.querySelector('iframe:not([hidden])')?.contentDocument?.getElementById(id)
   if(!node?.offsetWidth||node.disabled)node=[...document.querySelectorAll('button,select,input')].find(e=>e.offsetWidth&&!e.disabled)
@@ -408,6 +694,15 @@
  }
  if(key.endsWith('/studio.html')){
   document.body.style.overflow='auto'
-  new ResizeObserver(()=>document.querySelectorAll('iframe').forEach(e=>e.style.height='max(450px,calc(100dvh - '+(host.offsetHeight+document.querySelector('nav').offsetHeight)+'px))')).observe(host)
+  let pending
+  const fit=()=>{
+   cancelAnimationFrame(pending)
+   pending=requestAnimationFrame(()=>{
+    const height='max(450px, calc(100dvh - '+(host.offsetHeight+document.querySelector('nav').offsetHeight)+'px))'
+    for(const frame of document.querySelectorAll('iframe'))if(frame.style.height!==height)frame.style.height=height
+   })
+  }
+  new ResizeObserver(fit).observe(host)
+  fit()
  }
 })()

@@ -1,0 +1,13 @@
+
+ @media(min-width:900px){
+ body:not(:has(iframe)){font-size:15px}
+ body h1:not([class]){font-size:clamp(23px,2.15vw,32px);line-height:1.2;margin-block:12px 8px;letter-spacing:-.6px}
+ body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}
+ body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}
+ body :is(th,td){font-size:13px;padding-block:6px}
+ body main>section:not([class]){padding-block:14px}
+ }
+ @media(max-width:600px){
+ body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
+ body h2:not([class]){font-size:17px}
+ }

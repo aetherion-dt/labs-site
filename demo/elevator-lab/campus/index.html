@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aetherion · Elevator Lab</title><script defer src="/demo/guide.js"></script>
+<link rel="stylesheet" href="/demo/locale.css"><script src="/demo/elevator-lab/locale.js"></script><title>Aetherion · Elevator Lab</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}body{background:#0b131d;color:#eff6ff;font:15px system-ui;margin: auto;max-width:1060px;padding:3vw;font-variant-numeric:tabular-nums}
 header,section,nav,article,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -281,7 +281,7 @@ function reset(){
  draw()
  document.querySelectorAll('#jump button').forEach((button,i)=>{
   const t=runs[0].slice(0,601).findIndex((s,t)=>runs.some(run=>run[t].cabins.some(c=>
-   i<2?c.phase===button.textContent:c.job+' '+c.phase===button.textContent)))
+   i<2?c.phase===window.labLocale.original(button):c.job+' '+c.phase===window.labLocale.original(button))))
   button.disabled=t<0
   button.onclick=()=>{stop();slider.value=t;draw()}
  })

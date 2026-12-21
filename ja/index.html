@@ -108,7 +108,7 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .lab-window .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .lab-window button,.launch{min-height:46px;padding:10px 16px;font:inherit;cursor:pointer;border-radius:12px}
 .lab-window .back,.launch{background:var(--accent);color:var(--bg);border:0;font-weight:bold}
-.launch{display:block;margin-top:14px}
+.launch{display:block;margin-top:14px}.lab-window .actions{flex-wrap:wrap;gap:6px}.detach{color:var(--accent);font-size:13px;font-weight:600;margin-right:auto}.lab-window .actions button{padding:6px 9px;font-size:13px}
 .lab-window [role=status]{padding:14px}
 body:has(.lab-window[open]){overflow:hidden}
 @media(max-width:780px){
@@ -258,11 +258,10 @@ document.getElementById('planOpen').onclick=()=>{
 <a href="#tour-meeting"><strong>施設利用者</strong><span>7人用の会議室を探す</span></a></div><dialog class="lab-window" aria-labelledby="sample-title">
 <div class="bar"><strong id="sample-title"></strong><span>シミュレーション専用・センサー接続、実機操作、実予約なし</span></div>
 <div role="status" data-loading="読み込み中…" data-error="デモを読み込めません。再試行するか、ガイドに戻ってください。"></div>
-<div class="bar actions"><button class="reset">やり直す</button><button class="back" autofocus>質問に戻る</button></div></dialog><h2>シナリオ<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">全分野</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
+<div class="bar actions"><a class="detach" rel="noopener" target="_blank">新しいタブで開く ↗</a><button class="reset">やり直す</button><button class="back" autofocus>質問に戻る</button></div></dialog><h2>シナリオ<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">全分野</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
 <summary><small>換気復旧</small><span><strong>ファンが2台</strong>止まると、どの部屋から給気が戻る？</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>操作手順</h3><ol><li>North と South を両方選びます。</li><li>Start fails から Start succeeds に切り替え、給気が止まった部屋を数えます。</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="給気図・英語">模擬体験 · 給気図・英語</button>
-<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">デモを開く ↗</a>
+<h3>操作手順</h3><ol><li>北と南の両系統を選びます。</li><li>予備ファンの起動失敗から成功に切り替え、給気が止まった部屋を数えます。</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="給気図">デモを体験</button>
 <h3>結果の見方と限界</h3><p>北側は復旧しますが、南側の3室には給気が戻りません。実際の復旧順はダクトの構成で変わります。</p>
 <h3>仕組み</h3><p>6室のモデルで、予備ファン1台を北側の系統に優先して割り当てます。</p>
 <a href="building-failure-lab/" >技術解説</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
@@ -297,8 +296,7 @@ document.getElementById('planOpen').onclick=()=>{
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>会議室予約</small><span>7人で<strong>ビデオ会議</strong>を開ける部屋は？</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
-<h3>操作手順</h3><ol><li>7人と「화상」を選びます。</li><li>開始を10時に変更します。</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="会議室の時間表・韓国語">模擬体験 · 会議室の時間表・韓国語</button>
-<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/visitor.html">デモを開く ↗</a>
+<h3>操作手順</h3><ol><li>7人と「ビデオ会議」を選びます。</li><li>開始を10時に変更します。</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="会議室の時間表">デモを体験</button>
 <h3>結果の見方と限界</h3><p>空室と余席を比較します。実予約は行いません。</p>
 <h3>仕組み</h3><p>定員、設備と予約の重複を確認します。</p>
 <a href="room-intelligence/" >技術解説</a>　<a href="https://github.com/aetherion-dt/room-intelligence"  target="_blank" rel="noopener">GitHub ↗</a>
@@ -473,7 +471,10 @@ document.getElementById('planOpen').onclick=()=>{
      frame.hidden=!ready;
      if(!ready)status.textContent=status.dataset.error;
    };
-   frame.src=active.dataset.sample;
+   const demoURL=new URL(active.dataset.sample,location.href)
+   demoURL.searchParams.set('lang',document.documentElement.lang)
+   modal.querySelector('.detach').href=demoURL.href
+   frame.src=demoURL.href;
    modal.querySelector('.actions').before(frame);
  }
  guide.querySelectorAll('.launch').forEach(button=>button.onclick=()=>{

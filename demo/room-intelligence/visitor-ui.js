@@ -151,7 +151,7 @@ document.addEventListener('click',e=>{
   msg=reserve(state,i,start,duration,n,gear)
   if(msg.endsWith('완료')){page=1;focusRoom=i;party=n}
  }
- if(cmd==='change')msg=changeBooking(state,b,e.target.textContent)
+ if(cmd==='change')msg=changeBooking(state,b,window.labLocale.original(e.target))
  if(cmd==='map'||cmd==='guide'){
   focusRoom=cmd==='map'?i:b.room
   party=cmd==='map'?filter.n:b.people

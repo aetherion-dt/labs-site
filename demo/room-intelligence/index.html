@@ -1,6 +1,59 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<link rel="canonical" href="https://labs.atrn.ai/demo/room-intelligence/"><meta name="description" content="Compare meeting times, equipment and capacity, then explore no-show policies."><meta property="og:image" content="https://labs.atrn.ai/room-intelligence.png"><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
+<link rel="canonical" href="https://labs.atrn.ai/demo/room-intelligence/"><meta name="description" content="Compare meeting times, equipment and capacity, then explore no-show policies."><meta property="og:image" content="https://labs.atrn.ai/room-intelligence.png"><style>html:lang(ja) body,html:lang(ja) body :is(button,label,small,span,div,p,summary,h1,h2,h3,strong,article,main,section,a,li,td,th){word-break:normal!important;overflow-wrap:anywhere}html:not(:lang(ko)) body :is(td,th,small,label,summary,button){overflow-wrap:anywhere} html:not(:lang(ko)) body :is(select,input){max-width:100%;min-width:0} @media(max-width:650px){html:not(:lang(ko)) body table:has(#waitRows){display:block;max-width:100%;overflow-x:auto}}
+ html:lang(ja) body :is(footer,header,nav,aside,output,form){word-break:normal!important;overflow-wrap:anywhere} html:not(:lang(ko)) body .forms>*{min-width:0;overflow-wrap:anywhere}html:not(:lang(ko)) body .forms select{width:100%}html:lang(ja) body .row>*{min-width:0}
+html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere}
+@media(max-width:620px){
+ html:not(:lang(ko)) body .day .forms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(:lang(ko)) body .day .forms label{display:grid;grid-template-columns:minmax(0,1fr);font-size:12px}
+ html:not(:lang(ko)) body .day .forms label select{box-sizing:border-box;width:100%}
+}
+
+ @media(min-width:900px){
+ body:not(:has(iframe)){font-size:15px}
+ body h1:not([class]){font-size:clamp(23px,2.15vw,32px);line-height:1.2;margin-block:12px 8px;letter-spacing:-.6px}
+ body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}
+ body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}
+ body :is(th,td){font-size:13px;padding-block:6px}
+ body main>section:not([class]){padding-block:14px}
+ }
+ @media(max-width:600px){
+ body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
+ body h2:not([class]){font-size:17px}
+ }
+</style><template id="guideSkin"><style>
+ :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
+ :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
+ *{box-sizing:border-box}
+ section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}
+ nav,.actions,a,button,.crumbs,.intro{display:flex;align-items:center}
+ nav{justify-content:space-between;gap:8px;padding:6px 0}
+ .crumbs{gap:12px}
+ a,button{font:600 13px/1.35 system-ui;gap:6px;color:var(--accent);cursor:pointer;text-decoration:none;min-height:36px;padding:0;background:none;border:0}
+ .up{font-weight:500;color:var(--muted)}
+ .sep{width:6px;height:6px;border-right:1px solid var(--muted);border-top:1px solid var(--muted);transform:rotate(45deg);opacity:.65}
+ #toggle{border:1px solid var(--line);border-radius:9px;padding:0 11px;color:var(--ink)}
+ #toggle:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 5px}
+ #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
+ #toggle:hover,#toggle[aria-expanded=true]{background:var(--wash)}
+ a:hover{text-decoration:underline}
+ button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}
+ .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}
+ strong{display:block;font-size:clamp(17px,2.1cqw,22px);line-height:1.35;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+ p{margin:4px 0 0;color:var(--muted);line-height:1.5}
+ .inner{border-bottom:1px solid var(--line)}
+ #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}
+ #more b{font-size:13px;color:var(--accent)}
+ #more p{max-width:78ch}
+ .actions{gap:20px;flex-wrap:wrap;margin-top:10px}
+ #go,#launch,#float{background:var(--button);color:var(--label);border-radius:9px;padding:0 15px;min-height:40px;flex:none}
+ #float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 3px 12px #102c3924}
+ [hidden]{display:none!important}
+ @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}
+ @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}
+  .langtools{display:flex;gap:6px;align-items:center}select{height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 5px;cursor:pointer}
+ @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.langtools select{max-width:76px}.intro{gap:6px}}
+</style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;max-width:1360px;padding:0 3vw 40px;color:#183348;background:#fafbf9;font:15px/1.5 system-ui;word-break:keep-all}

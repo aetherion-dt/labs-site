@@ -108,7 +108,7 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .lab-window .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .lab-window button,.launch{min-height:46px;padding:10px 16px;font:inherit;cursor:pointer;border-radius:12px}
 .lab-window .back,.launch{background:var(--accent);color:var(--bg);border:0;font-weight:bold}
-.launch{display:block;margin-top:14px}
+.launch{display:block;margin-top:14px}.lab-window .actions{flex-wrap:wrap;gap:6px}.detach{color:var(--accent);font-size:13px;font-weight:600;margin-right:auto}.lab-window .actions button{padding:6px 9px;font-size:13px}
 .lab-window [role=status]{padding:14px}
 body:has(.lab-window[open]){overflow:hidden}
 @media(max-width:780px){
@@ -258,11 +258,10 @@ document.getElementById('planOpen').onclick=()=>{
 <a href="#tour-meeting"><strong>Building user</strong><span>Find a room for seven</span></a></div><dialog class="lab-window" aria-labelledby="sample-title">
 <div class="bar"><strong id="sample-title"></strong><span>Simulation only · No live sensors, controls or bookings</span></div>
 <div role="status" data-loading="Loading…" data-error="Demo unavailable. Retry or return to the guide."></div>
-<div class="bar actions"><button class="reset">Restart</button><button class="back" autofocus>Back to question</button></div></dialog><h2>Scenarios<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">All topics</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt="">Smart building operations</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="elevator-lab.png" alt="">Indoor mobility and robotics</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="vision.png" alt="">Spatial analysis and perception</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="city.png" alt="">Urban digital twins</button></div><details id="tour-fans" data-topic="0">
+<div class="bar actions"><a class="detach" rel="noopener" target="_blank">Open in new tab ↗</a><button class="reset">Restart</button><button class="back" autofocus>Back to question</button></div></dialog><h2>Scenarios<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">All topics</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt="">Smart building operations</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="elevator-lab.png" alt="">Indoor mobility and robotics</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="vision.png" alt="">Spatial analysis and perception</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="city.png" alt="">Urban digital twins</button></div><details id="tour-fans" data-topic="0">
 <summary><small>Ventilation</small><span>Which rooms get air back first if <strong>two fans</strong> stop?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>Try it</h3><ol><li>Select North and South together.</li><li>Switch from Start fails to Start succeeds and count rooms without supply.</li></ol><button class="launch" data-sample="demo/building-failure-lab/index.html" data-ready="#metrics" data-title="Supply map · EN">Try simulation · Supply map · EN</button>
-<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">Open demo ↗</a>
+<h3>Try it</h3><ol><li>Select North and South together.</li><li>Switch from Start fails to Start succeeds and count rooms without supply.</li></ol><button class="launch" data-sample="demo/building-failure-lab/index.html" data-ready="#metrics" data-title="Supply map">Try demo</button>
 <h3>Reading the result</h3><p>The north branch recovers. Three rooms in the south still lack supply. Actual recovery depends on duct layout.</p>
 <h3>How it works</h3><p>One standby fan serves six simulated rooms with priority given to the north branch.</p>
 <a href="building-failure-lab/" >Project guide</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
@@ -297,8 +296,7 @@ document.getElementById('planOpen').onclick=()=>{
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>Meeting rooms</small><span>Where can seven people hold a <strong>video call</strong>?</span></summary>
 <div class="tour"><img data-kind="room-intelligence" src="room-intelligence.png" alt=""><div><small>Room Intelligence</small>
-<h3>Try it</h3><ol><li>Choose seven people and 화상.</li><li>Move the start time to 10:00.</li></ol><button class="launch" data-sample="demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="Room schedule · KO">Try simulation · Room schedule · KO</button>
-<a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/room-intelligence/visitor.html">Open demo ↗</a>
+<h3>Try it</h3><ol><li>Choose seven people and video conferencing.</li><li>Move the start time to 10:00.</li></ol><button class="launch" data-sample="demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="Room schedule">Try demo</button>
 <h3>Reading the result</h3><p>Compare available rooms and spare seats. No real reservations are made.</p>
 <h3>How it works</h3><p>Capacity, equipment and time conflicts determine eligibility.</p>
 <a href="room-intelligence/" >Project guide</a>　<a href="https://github.com/aetherion-dt/room-intelligence"  target="_blank" rel="noopener">GitHub ↗</a>
@@ -473,7 +471,10 @@ document.getElementById('planOpen').onclick=()=>{
      frame.hidden=!ready;
      if(!ready)status.textContent=status.dataset.error;
    };
-   frame.src=active.dataset.sample;
+   const demoURL=new URL(active.dataset.sample,location.href)
+   demoURL.searchParams.set('lang',document.documentElement.lang)
+   modal.querySelector('.detach').href=demoURL.href
+   frame.src=demoURL.href;
    modal.querySelector('.actions').before(frame);
  }
  guide.querySelectorAll('.launch').forEach(button=>button.onclick=()=>{
