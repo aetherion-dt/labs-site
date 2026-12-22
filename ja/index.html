@@ -210,7 +210,7 @@ const toggle=document.getElementById('theme');
 function label(){toggle.textContent=root.dataset.theme==='dark'?'ライト ☀':'ダーク ◐'}
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
-<header class="lab-intro"><div class="opening"><small>エテリオン研究所・デジタルツイン</small><h1>運用を変える前に、効果を比較</h1><p>調光で季節ごとの冷暖房の消費電力はどう変わるでしょうか。気象記録で1日を3D再生し、空気質やエレベーターの待ち時間も確認できます。</p>
+<header class="lab-intro"><div class="opening"><small>エテリオン研究所・デジタルツイン</small><h1>運用を変える前に、効果を比較</h1><p>調光で冷暖房の消費電力は減るでしょうか。1日を3Dで再生し、積算電力量を比較。別の実測記録で予測誤差も確認できます。</p>
 <a class="opsStart" href="https://labs.atrn.ai/demo/building-gym/operations/?lang=ja">3D統合管理室を体験 →</a><a class="energyStart" href="https://labs.atrn.ai/demo/building-gym/operations/?lang=ja&amp;role=year">年間電力分析 →</a><button id="planOpen">実証方法とお問い合わせ →</button></div>
 <div class="evidence"><div class="studies"><button type="button" data-study="0" aria-pressed="true">照明</button><button type="button" data-study="1" aria-pressed="false">換気</button><button type="button" data-study="2" aria-pressed="false">昇降機</button></div><div class="sim">シミュレーション・現地実測値ではありません</div><div class="study" >
 <div class="measureTitle">14時の照明電力</div><div class="measures"><div><small>時間制御</small><strong>598.94 <em>kW</em></strong></div><div><small>在室＋昼光</small><strong>238.19 <em>kW</em></strong></div></div>

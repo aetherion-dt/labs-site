@@ -210,7 +210,7 @@ const toggle=document.getElementById('theme');
 function label(){toggle.textContent=root.dataset.theme==='dark'?'Light ☀':'Dark ◐'}
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
-<header class="lab-intro"><div class="opening"><small>Digital twin research</small><h1>Test a change before it goes live</h1><p>How does dimming change heating and cooling across seasons? Replay a day in 3D with recorded weather, then explore air quality and lift queues.</p>
+<header class="lab-intro"><div class="opening"><small>Digital twin research</small><h1>Test a change before it goes live</h1><p>How does dimming affect heating and cooling? Replay a day in 3D, compare cumulative energy and check forecasts against public meters.</p>
 <a class="opsStart" href="https://labs.atrn.ai/demo/building-gym/operations/?lang=en">Explore the 3D operations room →</a><a class="energyStart" href="https://labs.atrn.ai/demo/building-gym/operations/?lang=en&amp;role=year">Annual energy →</a><button id="planOpen">Pilot scope & contact →</button></div>
 <div class="evidence"><div class="studies"><button type="button" data-study="0" aria-pressed="true">Lighting</button><button type="button" data-study="1" aria-pressed="false">Ventilation</button><button type="button" data-study="2" aria-pressed="false">Lifts</button></div><div class="sim">Simulation · Not site measurements</div><div class="study" >
 <div class="measureTitle">Lighting power at 14:00</div><div class="measures"><div><small>Schedule</small><strong>598.94 <em>kW</em></strong></div><div><small>Occupancy + daylight</small><strong>238.19 <em>kW</em></strong></div></div>
