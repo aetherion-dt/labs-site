@@ -50,7 +50,10 @@
 /* Shared guide navigation */
 :host{--paper:#f8fbfb;color-scheme:light}
 :host([data-night]){--paper:#102027;color-scheme:dark}
-section{background:var(--paper);border-radius:12px}
+section{background:transparent}
+.inner{padding-top:1px}
+nav:not([data-pinned]){background:transparent}
+:host([data-console]) :is(#toggle,#language,#theme){background:var(--paper)}
 .anchor{width:100%}
 nav{background:var(--paper);padding-block:5px}
 nav[data-pinned]{position:fixed;top:0;z-index:2;box-shadow:0 1px var(--line),0 6px 14px #001a2514}

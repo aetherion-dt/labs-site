@@ -46,121 +46,120 @@ html[data-labs-skin="occupancy-engine"] #roles{top:var(--labs-clearance,0px)}
  html[data-labs-skin] :is(#play,#step,#next,#prev,#reset,#run,#confirm,#diff,#refresh,#example,#point){min-height:44px}
  html[data-labs-skin] input[type=range]{min-height:32px}
 }
+
+/* Keep the guide, transport and analysis panel on the same visual grid. */
 @media screen{
+ html[data-labs-skin]{
+  --desk:#f1f5f8;--pane:#fff;--panel:#f1f6fa;--edge:#d6e2eb;--text:#152f45;--sub:#50677c;--focus:#006e66;
+  --data:#195cbb;--warn:#9a4518;--tint:#e2f4f0;--notice:#fff3de
+ }
  html[data-labs-skin][data-theme=dark]{
-  --ls-paper:#102027;--ls-pane:#192f39;--ls-ink:#ecf6f8;--ls-note:#bad0d8;--ls-edge:#42616b;--ls-mint:#80e4cf;
-  background:var(--ls-paper)
+  color-scheme:dark;--desk:#0b1723;--pane:#142639;--panel:#1d3449;--edge:#38536c;
+  --text:#eff6ff;--sub:#b0c7dc;--focus:#78e0c7;--data:#90c7ff;--warn:#ffc087;
+  --tint:#123e42;--notice:#463428;--ls-paper:var(--desk);--ls-ink:var(--text);
+  --ls-pane:var(--pane);--ls-note:var(--sub);--ls-edge:var(--edge);--ls-mint:var(--focus)
  }
- html[data-labs-skin][data-theme=dark] body{background-color:var(--ls-paper);color:var(--ls-ink)}
- /* Explicit light work surfaces keep native map, heat and canvas legends paired. */
- html[data-theme=dark][data-labs-skin]:not([data-labs-skin=fault]) body>:is(main,article,section,aside,form,nav,dialog,.paper,.workspace,.panel,.sheet,#content,#desk,#workViz,#workspace){
-  color:#17374a;background-color:#f5f9fa
+ html[data-labs-skin] :where(button,select,input,a,summary){touch-action:manipulation}
+ html[data-labs-skin] :where(button,select,summary){cursor:pointer}
+ html[data-labs-skin] button:disabled{cursor:default}
+ html[data-labs-skin] :where(h1,h2,h3,p){text-wrap:pretty}
+ html[data-labs-skin] :where(input[type=range]){accent-color:var(--focus);margin-inline:0}
+ html[data-labs-skin] :is(#play,#dayPlay,#stAuto,#time,#clock,#dayHour,#speed){font-variant-numeric:tabular-nums;white-space:nowrap}
+ html[data-labs-skin] :is(#play,#dayPlay,#stAuto){border-radius:9px;min-height:40px;padding-inline:12px}
+ html[data-labs-skin] :is(.transport,.controls,#controls,.opts,.actions){align-items:center}
+ html[data-labs-skin] :is(.transport,.controls,.opts,#controls) :is(button,select){min-height:38px;border-radius:8px}
+ html[data-labs-skin] :is(#clock,time,#time,#clockB){letter-spacing:-.015em;font-weight:740}
+ html[data-labs-skin] :is(td,th,output,.values,.metric,.stats,#numbers){font-variant-numeric:tabular-nums}
+ html[data-labs-skin] :is(#controls,.transport,#deck,#viewer,.layout,#workspace) :is(input[type=range],button,select){box-sizing:border-box}
+ html[data-labs-skin] #numbers strong{line-height:1.25;letter-spacing:-.025em}
+ html[data-labs-skin] :where(table) tr{transition:background-color .18s}
+ html[data-labs-skin] :where(input[type=range]){max-width:100%}
+ html[data-labs-skin] :where(button,select,summary,a,input):focus-visible{outline:3px solid var(--data);outline-offset:3px}
+ html[data-labs-skin] :is(.transport,#controls) input[type=range]{margin-inline:0}
+ html[data-labs-skin][data-theme=dark] body{background:var(--desk);color:var(--text)}
+ html[data-labs-skin][data-theme=dark] body :is(main,article,section,aside,form,nav,header,footer,.workspace,.panel,.sheet,.paper,.layout,.transport,.controls,.filters,.inputs,.actions,.options,.stats,.opts,.row,#metrics,#viewer,#controls,#content,#tabs,#deck,#overview,#analysisPanel,#chart,#panel,#quality,#replayPanel,#detail,#floorSummary,#audit,#review,#workspace,#board,#why,#nearby,#tools,#comparison,#plan,#view,#experiment,#stData,.sitePaths,.roomLinks,#entryLinks,.links,#settings,#study,.tripLead,#jump,#story,.st-nav,#workViz,details){
+  color:var(--text);background-color:var(--pane);border-color:var(--edge)
  }
- html[data-theme=dark][data-labs-skin] body>:is(h1,h2,h3,header,p,small,label,footer,.legend,.line,.row,.caption,nav:not(:has(button)),#clock,#time,#stats,#summary,#stamp,#metrics){
-  color:var(--ls-ink);background-color:var(--ls-paper)
+ html[data-labs-skin][data-theme=dark] body :is(header,footer,.actions,.opts,.controls,.line,.row,.layout,.workspace,main>.legend,.links,.roomLinks,.sitePaths,#entryLinks,.filters,.st-nav,#settings,#jump,#study){background-color:transparent}
+ html[data-labs-skin][data-theme=dark] body :is(#campus,#clockB,#time,time,#clock,#stamp,output,header b,header strong,header em,footer a,a:not([data-campus-entry]),summary,.mint,.good,#numbers strong){color:var(--focus)}
+ html[data-labs-skin][data-theme=dark] body :is(h1,h2,h3,.title,#title,#headline,#zoneName,#status,#heading){color:var(--text)}
+ html[data-labs-skin][data-theme=dark] body :is(p,small,label,.key,footer,.meta,.note,.caption,.legend,.explain,#reason,#context,#scope,#scale,#stamp,#recordStatus,#nextStep){color:var(--sub)}
+ html[data-labs-skin][data-theme=dark] body :is(.blue,.data,.solo,#stats strong){color:var(--data)}
+ html[data-labs-skin][data-theme=dark] body :is(.gold,.bad,.amber,.warning,.warn,#stats .bad){color:var(--warn)}
+ html[data-labs-skin][data-theme=dark] body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea,button:not([aria-pressed=true],[aria-selected=true],[data-z],.on,.active,.primary,.chosen,.selected,.floor,.seat,.busy,.free)){
+  color:var(--text);background-color:var(--panel);border-color:var(--edge)
  }
- html[data-theme=dark][data-labs-skin] body>:is(header,footer,.line,.row,p)>:is(small,p,label){color:var(--ls-note)}
- html[data-theme=dark][data-labs-skin] body>:is(header,footer,p,h1) a,
- html[data-theme=dark][data-labs-skin] body>a:not([data-campus-entry]){color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin] body>:is(header,footer) :is(#time,time){color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin] :is(select,input:not([type=range]):not([type=checkbox]):not([type=radio])):not([class]){
-  background-color:#f4f9fb;color:#133341;border-color:#78929b
+ html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]):is(.on,.active,.chosen,.selected,.primary,[aria-pressed=true],[aria-selected=true]):not([data-z],.floor,.free,.busy),
+ html[data-labs-skin][data-theme=dark] body :is(#play,#stAuto,#dayPlay,#go,#startWalk,#send,#confirm,#apply,#advance,#load,#locate,#suggestion,#peakLink){
+  background-color:var(--focus);color:#0c272d;border-color:var(--focus)
  }
- html[data-theme=dark][data-labs-skin] body>button:not([class]):not([aria-pressed=true]):not([disabled]){background-color:#195957;color:white}
- html[data-theme=dark][data-labs-skin] body>header button:not([class]):not([aria-pressed=true]){color:#173447;background-color:#edf6f6}
- html[data-theme=dark][data-labs-skin] body>details{color:#153548;background-color:#f3f8fa}
- html[data-theme=dark][data-labs-skin] body>details>summary{color:#115477}
- /* Recorded decay and indoor count tables. */
- html[data-theme=dark][data-labs-skin=acoustic] body>main:has(#panel){background:var(--ls-paper)!important;color:var(--ls-ink)!important}
- html[data-theme=dark][data-labs-skin=acoustic] main>section{background:#f6fafb;color:#183448}
- html[data-theme=dark][data-labs-skin=acoustic] main>:is(header,footer,p){color:var(--ls-note)}
- html[data-theme=dark][data-labs-skin=acoustic] main>footer a{color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin] body>header :is(strong,em,small,b):not(button *){color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin] body>:is(small,nav:not(:has(button))) a,
- html[data-theme=dark][data-labs-skin] body>:is(#peakLink,.links a,#recordStatus){color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin=room-intelligence] body>[data-campus-entry]{color:var(--ls-mint)}
- html[data-theme=dark][data-labs-skin=lift] body>:is(nav,#settings,#study,.workspace,.links,.tripLead){color:#163345;background-color:#f0f6fa}
- html[data-theme=dark][data-labs-skin=lift] body>.links a{color:#075c58}
- html[data-theme=dark][data-labs-skin=lift] body>label,
- html[data-theme=dark][data-labs-skin=lift] body>label #robotLabel,
- html[data-theme=dark][data-labs-skin=elevator-lab] body>:is(p,#context) p,html[data-theme=dark][data-labs-skin=elevator-lab] body>p{color:var(--ls-note)}
- html[data-theme=dark][data-labs-skin=elevator-lab] body>div>section{color:#163345}
- html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(#deck,#analysisPanel){color:#15364c;background:#f5f9fa;border-radius:12px}
- html[data-theme=dark][data-labs-skin=occupancy-engine] #stats strong{color:#a0cfff}
- html[data-theme=dark][data-labs-skin=occupancy-engine] #stats .bad{color:#ffb79a}
- html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(#timeline,#byCount,#metrics,.stats,.controls,.explain,#timelineChart,table){background-color:#f3f8fa;color:#173448}
- html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(.blue,.amber){color:#98dbff}
- html[data-theme=dark][data-labs-skin=occupancy-engine] body>.amber{color:#ffcd87}
- html[data-theme=dark][data-labs-skin=building-gym] body>:is(.inputs,.tabs,.tools,.sitePaths,.forms,.layout,.settings,.grid){background-color:#f5f9fa;color:#19384a}
- html[data-theme=dark][data-labs-skin=building-gym] body>nav button:not([aria-pressed=true]){color:#17374a}
- html[data-theme=dark][data-labs-skin=room-intelligence] body>:is(#tabs,.filters,.actions,.roomLinks){background-color:#f5f9fa;color:#19384a}
- /* Native dark diagrams retain their own palette in day mode. */
- html[data-theme=light]:is([data-labs-skin=fault],[data-labs-skin=lift]) body{background:#f8fbfb;color:#193443}
- html[data-theme=light]:is([data-labs-skin=fault],[data-labs-skin=lift]) :is(header,footer,h1+p,header small,header i){color:#315663}
- html[data-theme=light][data-labs-skin=fault] body>[data-campus-entry]{color:#07685b!important}
- html[data-theme=light][data-labs-skin=fault] :is(nav,section,article,.switch,.meta){color:#edf6f6}
- html[data-theme=light][data-labs-skin=fault] :is(main>p,main>label){color:#325566}
- html[data-theme=light][data-labs-skin=lift] aside{color:#eff6ff}
- html[data-theme=light][data-labs-skin=lift] body>:is(p,small,label,nav,nav label){color:#325566}
+ html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]) :is(small,label,strong,b,em,span){color:inherit}
+ html[data-labs-skin][data-theme=dark] body :is(table,tbody,td,th,tr,.metric,.metrics>div,.stats>div,.summary>div,.line,#stats,#numbers,#numbers>div,#values>div,.cells>div,.kpis>div,.plot,.paper){color:var(--text);border-color:var(--edge)}
+ html[data-labs-skin][data-theme=dark] body :is(thead,th,#tourIntro,#experiment,#impact,#memo,#preview,#ticket,#numbers>div,#values>div,#feedback:not(:empty),#walk,#reason:not(:empty),#stData,#chart .head,#ab,#status:not(:empty),.metric.head,.air,.summary>div,.card,.stats>div,.kpis>div){
+  background-color:var(--panel);color:var(--text);border-color:var(--edge)
+ }
+ html[data-labs-skin][data-theme=dark] body :is(tbody,td,tr,table){background-color:transparent}
+ html[data-labs-skin][data-theme=dark] body :is(tr.chosen,tr.focus,tr.active,tr.selected,td.chosen,th.chosen,tr:hover,#review,#profile,.current){background-color:var(--tint);color:var(--focus)}
+ html[data-labs-skin][data-theme=dark] body :is(.warn,.bad,.alert,.warning,#why){background-color:var(--notice);color:var(--warn)}
+ html[data-labs-skin][data-theme=dark] :is(#zoneBox,#numbers,#impact,#view,#detail,#summary,#summaryBox,#floorSummary,#stats,#panel,#viewer,#actions,.paper,.stats) :is(h2,h3,b,strong):not(button *){color:var(--text)}
+ html[data-labs-skin][data-theme=dark] :is(#tourIntro,#experiment,#walk) :is(p,b,strong){color:var(--text)}
+ html[data-labs-skin][data-theme=dark] body :is(#zones,#zones button,#zones b,#zones span,#plan button,.floor){color:#19364b}
+ html[data-labs-skin][data-theme=dark] body :is(.floor,#plan button):not([aria-pressed=true]){background-color:#d8e7ef}
+ html[data-labs-skin][data-theme=dark] body :is(input[type=range],.transport input[type=range]){background-color:transparent;accent-color:var(--focus)}
+ html[data-labs-skin][data-theme=dark] body :is(#chart svg,svg#chart,svg#plot,#trend,canvas#chart){border-radius:8px;background:#e1ecf3}
+ html[data-labs-skin][data-theme=dark] body :is(#plan,#chart,#viewer,#detail,main) :is(th,td) :is(a,small){color:var(--sub)}
+ html[data-labs-skin][data-theme=dark] :is(#zoneBox,#desk,#impact,#chart,.shell){border-color:var(--edge)}
+ html[data-labs-skin][data-theme=dark] :is(#info,#sunPanel,#experiment,.paper,.card,#viewer,#review,#plan) :is(p,small,label,summary){color:var(--sub)}
+ html[data-labs-skin][data-theme=dark] .metric.gold :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .gold{color:var(--warn)}
+ html[data-labs-skin][data-theme=dark] .metric.mint :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .mint{color:var(--focus)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-labs-skin] :is(.bars b,#profile i,.bar>i,#plan button,progress,#floorTrack i,#summary i){transition:width .32s,height .32s,background-color .24s,transform .24s}
+ html[data-labs-skin] :is(button,a,select){transition:background-color .16s,border-color .16s,color .16s}
+}
+@media(max-width:620px){
+ html[data-labs-skin] :is(.transport,#controls,.controls) :is(select,button){min-height:40px}
+}
 
- html[data-theme=dark][data-labs-skin=lift] #peakLink{background:#e6f5f3!important;color:#065953!important}
- html[data-theme=dark][data-labs-skin=occupancy-engine] body>nav:not([id]) a{color:#125576!important;background:#edf7f8}
+/* Chart labels and status annotations keep their meaning in a dark panel. */
+@media screen{
+ html[data-labs-skin][data-theme=dark] body :is(#story .st-label,#story .st-title,#story #stRead,#story #stWhy,#story #stStep,#story #stStamp,#story .st-fine,#bRead,#summary,#clarityChange,#panel #guide,#crossCaption,#floorSummary>*,#studioRead,.ls-note,.ls-note .context,.sun,#levelLabel,.timeHead #at,#lux,#lux b,#head,#sub,#difference,#pager #rank,.decision,.decision em,#events,#state,#peakCoverage,#pattern,#rainSlots,#wetRun,#rainTrend,#windowRain #recovery,#comparison #common,#coverage,#conditions,#msg,.axis span,#notice,.sheet strong,#dataState,#gv,#lv,#lv2,#sv,.sheet aside,.sheet aside b,.row>b,article>div>strong,#rooms label strong,#map label strong,#controls #reviewRooms>strong,#trend:not(canvas),.legend span){color:var(--text)!important}
+ html[data-labs-skin][data-theme=dark] body :is(.st-main .st-guide label,#request label,.st-main .st-guide p,details summary,#floorSummary a,#qname,#qsub,#selectors label,#panel #guide,#effect,#tradeoff,#zoneDetail,#estimates,#wetBounds,#detourResult,#uncertain,#rampResult,#skyDelta,#trend:not(canvas),.decision,.decision em,#travel #detour,#hour>div,.roomLinks a,.ls a,.ls a strong,.sitePaths a,.sitePaths a span){
+  color:var(--text)!important;background-color:var(--panel)!important;border-color:var(--edge)
+ }
+ html[data-labs-skin][data-theme=dark] body :is(.sun,#qname,#qsub,#selectors label,#request label,#floorSummary a,details summary,.st-main .st-guide p){background-color:transparent!important}
+ html[data-labs-skin][data-theme=dark] body :is(#metrics>div,.metrics>div,#hour>div,#bleRows>div,#workBox,#skyDelta,#effect,#sunPanel,#workViz,#levelLabel,#tradeoff,#zoneDetail,#estimates,.zoneReview,.st-guide){background-color:var(--panel)!important;color:var(--text)!important}
+ html[data-labs-skin][data-theme=dark] body :is(#tradeoff,#metrics,.metrics,#hour,#bleRows,#detour,#zoneDetail,#estimates,#effect,#skyDelta,#workBox,#levelLabel) :is(div,strong,b,small,span,label){color:var(--text)!important}
+ html[data-labs-skin][data-theme=dark] body :is(#bleRows>div,#floors .floor):not(.warn) :is(b,small){color:inherit!important}
+ html[data-labs-skin][data-theme=dark] body :is(.mistake,#zones .bad b,#zoneBox .key>span,.rust,#pm,#readouts .inside,#inside){color:var(--warn)!important}
+ html[data-labs-skin][data-theme=dark] body :is(.purple,#co2,#readouts .out,#out){color:var(--data)!important}
+ html[data-labs-skin][data-theme=dark] body :is(#scene .key,#levels button,#filters button,#pager button,td button,aside>#guide,#views button:not([aria-pressed=true]),#quick #reset){
+  background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--edge)
+ }
+ html[data-labs-skin][data-theme=dark] body :is(#levels,#views,#filters,#pager) button[aria-pressed=true]{background-color:var(--focus)!important;color:#112b35!important}
+ html[data-labs-skin][data-theme=dark] body #levels button :is(span,b){color:inherit!important}
+ html[data-labs-skin][data-theme=dark] body :is(#levels button .dots,#levels button .dots *){color:revert}
+ html[data-labs-skin][data-theme=dark] body :is(.floor.warn,#floors button.floor.warn){background:#733c22;color:#fff}
+ html[data-labs-skin][data-theme=dark] body :is(#stateRows,#lampRows,#lightImpact,#dailyRows) tr:not(.chosen,.focus,.active,.selected,.warn) td{color:var(--text);background-color:var(--pane)}
+ html[data-labs-skin][data-theme=dark] body :is(.zoneReview,.ls-note,#filters,.st-nav,.stage .overlay,.roomLinks){color:var(--text)}
+ html[data-labs-skin][data-theme=dark] .stage .overlay{background:var(--pane);border-radius:8px;padding:6px 9px}
+ html[data-labs-skin][data-theme=dark] #studio #view{color:var(--text)}
+ html[data-labs-skin][data-theme=dark] body .ls a *{color:var(--text)}
+ html[data-labs-skin][data-theme=dark] body .ls a[aria-current]{border-color:var(--focus)!important}
 }
 
-/* The controls switch palette independently of the daylight and BIM canvases. */
-html[data-theme=dark][data-labs-skin]{
- --night-surface:#192f39;--night-ink:#e5f3fb;--night-hint:#b1c6d6;--night-inset:#213c48;
- --night-amber:#493822;--night-accent:#80e4cf;--night-warm:#ffbf81;
+@media screen{
+ html[data-labs-skin][data-theme=dark] body :is(#windowRain,#floorSummary,#recovery:not(button),#rooms main aside,#map details,.sheet details,#filters #quick,#workBox){background:var(--panel)!important;color:var(--text)!important}
+ html[data-labs-skin][data-theme=dark] body :is(#rooms main aside b,details p>strong,#recovery>b,#recovery>small,#windowRain>*,#floorSummary>*):not(button){color:var(--text)!important}
+ html[data-labs-skin=building-failure-lab][data-theme=dark] body main>a{color:var(--focus)!important}
+ html[data-labs-skin][data-theme=dark] body #trend:not(canvas){border-color:var(--edge)}
 }
-html[data-theme=dark]:is([data-labs-page=lighting],[data-labs-page=twin],[data-labs-frame]) body>main,
-html[data-theme=dark][data-labs-page=lighting] body>nav{background:var(--ls-paper)!important;color:var(--ls-ink)!important}
-html[data-theme=dark]:is([data-labs-page=twin],[data-labs-page=air-replay],[data-labs-page=lighting],[data-labs-frame]){
- color-scheme:dark
-}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(main>aside,main>article>aside,main>section,main>.layout>aside,main>.layout>section,main>header){
- background:var(--ls-pane);color:var(--ls-ink);border-color:var(--ls-edge)
-}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header) :is(h2,small,.note,.caption,.times,.summary span,.summary strong,.opts label,.timeHead,.timeHead b,#info,.row small){
- color:var(--ls-note)
-}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header) :is(.summary b,h2,.timeHead b,a,output){color:var(--ls-mint)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header,nav) :is(select,button:not([aria-pressed=true]):not(.on):not(.primary):not(.active):not([aria-selected=true])){
- background-color:#274553;color:var(--ls-ink);border-color:var(--ls-edge)
-}
-html[data-theme=dark][data-labs-page=twin] :is(#controls,#reviewRooms,#forecast,#archive) :is(.stats div,.metric,.metrics div,.card,.cells>*,.kpis>*){
- color:#193746
-}
-html[data-theme=dark][data-labs-page=twin] main>section{color:var(--ls-ink)}
-html[data-theme=dark][data-labs-page=twin] main>section :is(select,button:not([aria-pressed=true])){color:#1c4051}
-html[data-theme=dark][data-labs-page=air-replay] #story,
-html[data-theme=dark][data-labs-page=air-replay] #story details{background:var(--ls-pane);color:var(--ls-ink);border-color:var(--ls-edge)}
-html[data-theme=dark][data-labs-page=air-replay] #story .st-nav{background:#21444a}
-html[data-theme=dark][data-labs-page=air-replay] #story :is(.st-nav b,h2,h3,.st-fine,.st-key,a,.st-nav span){color:var(--ls-mint)}
-html[data-theme=dark][data-labs-page=air-replay] #story :is(button:not([aria-pressed=true]):not(.live),select){background:#294754;color:var(--ls-ink);border-color:var(--ls-edge)}
-html[data-theme=dark][data-labs-page=air-replay] #story :is(.st-metrics,.st-plot,.st-chart){color:#193747}
-html[data-labs-page=air-replay] body>:is(header,h1,p){width:min(1100px,94%);margin-inline:auto}
 
-html[data-theme=dark][data-labs-page=air-replay] #story :is(#bRead,#spaceInfo,#bimPanel>small,.st-guide>*,#stRead,#stWhy){color:var(--ls-note)}
-html[data-theme=dark][data-labs-page=air-replay] #story .st-guide .st-title{color:var(--ls-ink)}
-html[data-theme=dark][data-labs-page=air-replay] body>main{color-scheme:light}
-html[data-theme=dark][data-labs-page=twin] main :is(.row>small,.row>label,#status,#clock,#reviewRooms>strong,#vent){color:var(--ls-note)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.ls-note,.ls-note a,.ls-note .context, .line small,#scope,#base,#diff,#amount,#numbers small,.key,.key span,#feedback,.sun,#reason,#impact p,#impact small,#weatherText,#detail,#legend span,#daytotal,#lux,#lux b,footer,details p,details summary,details p a,.layout label){color:var(--ls-note)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(#effect,#csv,#request #undo,#preview,.tabs button:not(.active):not([aria-pressed=true])){background:#24424e;color:var(--ls-ink);border-color:var(--ls-edge)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.layout,.roomIntro){background-color:var(--ls-paper);color:var(--ls-ink)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .layout :is(small,.key,.sun,#feedback,#reason,#daytotal,#lux,#detail,#legend span){color:var(--ls-note)}
-html[data-theme=dark]:is([data-labs-page=lighting],[data-labs-frame]) main #scene :is(.key,button),html[data-theme=dark] main select#city{background:#eef7fb!important;color:#133448!important}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.timeHead label,#profile p,.overlay #head,.overlay #sub,#sunPanel details summary,.roomIntro p){color:var(--ls-note)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #experiment #ab{color:#1d4051}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .row>div>p,
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #sunPanel details summary{color:var(--ls-note)!important}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #tourIntro #tourText{color:#143a46!important}
-html[data-theme=dark][data-labs-skin=lift] body>main{background:#0d1b27!important;color:#e6f2fa!important}
-html[data-theme=dark][data-labs-skin=occupancy-engine] body>#deck{background:#112c3a;color:#f4fafc}
-html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #levels button{background:#224258;color:#edf6ff}
-html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #levels button[aria-pressed=true]{outline:2px solid #7bdbcc}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #view .tools button{background:#294350;color:#f1f6fa}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .stats div :is(b,strong),
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .stats div{color:#1e4356}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main section>.caption{color:var(--ls-note)}
-html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #snapshot :is(#headline,#difference,.cap small,#nextStep){color:var(--ls-note)}
-html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #sunPanel details summary{color:#163f46!important}
+@media screen {
+ html[data-labs-skin=occupancy-engine][data-theme=dark] body #overview tr td:last-child{color:#ffdc93;background:#4a361d}
+ html[data-labs-skin=occupancy-engine][data-theme=dark] body #trend #chart #series{background:#172b38}
+ html[data-labs-skin=building-gym] body>[data-campus-entry]{width:92%;max-width:1030px;margin:8px auto!important;padding:8px 13px!important;box-sizing:border-box}
+}
+html[data-labs-skin=building-gym][data-theme=dark] body .stage .hint{
+ color:#f5faff;background:#192e40;padding:3px 8px;border-radius:6px
+}

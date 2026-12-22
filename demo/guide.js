@@ -674,6 +674,7 @@
  document.body.prepend(host)
  const shadow=host.attachShadow({mode:'open'})
  host.lang=lang
+ host.toggleAttribute('data-console',delegated)
  host.toggleAttribute('data-night',current()==='dark')
  host.style.setProperty('--rail',failure&&!interactiveFault?'1120px':lighting?'1440px':'1240px')
  host.style.setProperty('--gutter',failure&&!interactiveFault?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
@@ -758,6 +759,25 @@
  })
  paint()
 
+ // Match the guide to the visible content column, including nested campus pages.
+ function alignGuide(){
+  if(interactiveFault||document.getElementById('console'))return
+  const frame=host.getBoundingClientRect()
+  const lead=[...document.querySelectorAll('body>header,body>main>header,body>main,body>nav,body>h1')].find(e=>e.offsetWidth>=frame.width*.5)
+  if(!lead||!frame.width)return
+  const box=lead.getBoundingClientRect()
+  const pad=lead.tagName==='MAIN'?parseFloat(getComputedStyle(lead).paddingLeft):0
+  const edge=Math.max(0,box.left-frame.left+pad)
+  if(edge>frame.width*.28)return
+  const space=Math.min(edge,36)
+  host.style.setProperty('--rail',Math.round(frame.width-2*(edge-space))+'px')
+  host.style.setProperty('--gutter',space+'px')
+ }
+ addEventListener('load',alignGuide,{once:true})
+ document.fonts?.ready.then(alignGuide)
+ addEventListener('resize',alignGuide)
+ alignGuide()
+
  // Pin just the navigation row. Keep the original slot in the layout.
  const slot=shadow.querySelector('.anchor'),nav=slot.firstElementChild
  let scheduled=false
@@ -783,7 +803,7 @@
   if(!scheduled){scheduled=true;requestAnimationFrame(positionNav)}
  }
  new ResizeObserver(queueNav).observe(nav)
- new ResizeObserver(queueNav).observe(slot)
+ addEventListener('load',queueNav,{once:true})
  addEventListener('resize',queueNav)
  addEventListener('scroll',queueNav,{passive:true})
  positionNav()
