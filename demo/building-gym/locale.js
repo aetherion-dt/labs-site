@@ -6466,6 +6466,14 @@ function localize(raw){
  if(typeof raw!=='string'||!/[가-힣A-Za-z]/.test(raw))return raw
  if(memo.has(raw))return memo.get(raw)
  const key=tidy(raw)
+ const weekly=/^Occupancy vs\. always on · ([+-]?[\d.]+) kWh · ([+-]?\d+) h discomfort over (\d+) occupied hours\./.exec(key)
+ if(weekly&&lang!=='en'){
+  const [,energy,hours,total]=weekly
+  const tail=localize(key.slice(weekly[0].length))
+  return (lang==='ko'
+   ?'상시 가동 대비 재실 연동 · '+energy+' kWh · 재실 '+total+'시간 중 불쾌 시간 변화 '+hours+'시간'
+   :'常時稼働と比べた在室連動の差・'+energy+' kWh・在室'+total+'時間のうち不快時間の差 '+hours+'時間')+tail
+ }
  let value=known.get(key)
  if(!value&&/\d/.test(key)){
   const tmp=patterns.get(pattern(key))

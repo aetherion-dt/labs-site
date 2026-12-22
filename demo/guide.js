@@ -92,7 +92,7 @@
  "/demo/building-gym/index.html": [
   "에너지 관리자",
   "냉난방 전력과 실내 쾌적성의 균형 찾기",
-  "Summer와 Winter를 바꿔 168시간의 운전을 비교하세요.",
+  "여름과 겨울을 번갈아 선택해 일주일간의 전력 사용량을 비교하세요.",
   "에너지 사용량이 가장 낮은 정책에서 불쾌 시간이 늘지 않았는지 확인하세요.",
   "weather",
   "/ko/building-gym/",
@@ -639,6 +639,7 @@
   'play')
  const entry=document.querySelector('[data-campus-entry] span')
  if(entry&&failure)entry.textContent=ui('100층 환기 장애 대응','Explore ventilation across 100 floors','100階の換気障害対応')
+ if(entry&&key==='/demo/room-intelligence/visitor.html')entry.textContent=ui('회의실 600개 검색','Search 600 meeting rooms','会議室600室から検索')
  if(entry&&at===8)entry.textContent=ui('조명 스튜디오','Lighting studio','照明スタジオ')
  const [role,topic,action,result,id,up,source]=record
  const home=ui('/ko/','/','/ja/'),parent=up.replace('/ko/',home),project=source.replace('/ko/',home)
