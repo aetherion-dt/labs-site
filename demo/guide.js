@@ -29,9 +29,9 @@
  "/demo/building-failure-lab/air-replay/index.html": [
   "급식실 관리자",
   "조리 시작과 동시에 후드를 켜야 하는 이유",
-  "BIM 3D에서 후드를 5분 늦춘 뒤 즉시 가동과 비교하세요.",
-  "같은 15분 시점의 PM₂.₅ 차이를 보세요. 2D에서는 시간별 곡선을 비교할 수 있습니다.",
-  "spaceView",
+  "2D 분석에서 입자 경로를 보고, 후드를 5분 늦추면 어떻게 달라지는지 비교하세요.",
+  "15분의 PM₂.₅ 농도를 비교하세요. 초록색은 후드 포집, 주황색은 실내 확산, 파란색은 환기입니다.",
+  "flatView",
   "/demo/building-failure-lab/",
   "/ko/building-failure-lab/"
  ],
@@ -56,7 +56,7 @@
  "/demo/building-failure-lab/campus/index.html": [
   "건물 관리자",
   "같은 환기 문제를 관리자와 이용자는 어떻게 볼까요?",
-  "Manager와 Occupant를 번갈아 선택하세요.",
+  "관리자와 이용자를 번갈아 선택하세요.",
   "모의 운영에서 관리자가 확인할 정보와 입주자가 받는 정보를 비교하세요.",
   "manager",
   "/demo/building-failure-lab/",
@@ -263,7 +263,7 @@
  "/demo/room-intelligence/campus/visitor.html": [
   "방문객·입주사 직원",
   "잠깐 쓸 회의실을 어떻게 찾을까요?",
-  "역할을 고르고 방 찾기에서 가능한 시간대를 확인하세요.",
+  "방 찾기에서 시작 시간을 정하고 예약 가능한 방을 확인하세요.",
   "가상 시각을 앞당겨 예약 상태가 어떻게 바뀌는지 보세요.",
   "role",
   "/demo/room-intelligence/",
@@ -316,12 +316,12 @@
  [
   "Kitchen manager",
   "Why start the hood when cooking begins?",
-  "Compare an immediate start with a five-minute delay in BIM 3D.",
-  "Compare PM₂.₅ at minute 15, then switch to the 2D curves.",
+  "Open 2D analysis to trace particles and compare a five-minute delay with an immediate start.",
+  "Compare PM₂.₅ at minute 15. Green shows hood capture, orange shows room dispersion and blue shows ventilation.",
   "給食室の管理者",
   "なぜ調理開始と同時にフードを動かすのか",
-  "BIM 3Dで即時起動と5分遅れを比べます。",
-  "15分時点のPM₂.₅を比べ、2Dで推移を確認します。"
+  "2D分析で粒子の流れを追い、すぐに起動した場合と5分遅らせた場合を比べてください。",
+  "15分時点のPM₂.₅を比べます。緑はフードによる捕集、オレンジは室内への拡散、青は換気です。"
  ],
  [
   "Facilities",
@@ -628,7 +628,6 @@
  const line=record[4]==='dayPlay'?30:at===21&&record[4]==='options'?31:at
  if(lighting)record.splice(0,5,'조명 관리자','사람이 없는 곳과 햇빛이 드는 곳에서 조명 줄이기','예약 제어와 자동 제어의 전력 사용량을 비교해 보세요.','같은 시간대에 전력이 얼마나 줄었는지, 사람이 있는 곳의 밝기는 충분한지 확인하세요. 시작하면 예시 설정이 적용됩니다.','startWalk')
 
- if(at===1)record[4]='stNext'
  if(en||ja)record.splice(0,4,...rows[line].slice(ja?4:0,ja?8:4))
  const interactiveFault=failure&&document.getElementById('vent')
  if(failure&&!interactiveFault)record.splice(2,3,'두 계통이 멈춘 상태입니다. 북측을 눌러 복구해 보세요.','예비 팬이 남쪽으로 전환되는지 확인하고 각 방의 풍량과 CO₂ 변화를 비교하세요.','faults')
@@ -764,12 +763,12 @@
  function alignGuide(){
   if(interactiveFault||document.getElementById('console'))return
   const frame=host.getBoundingClientRect()
-  const lead=[...document.querySelectorAll('body>header,body>main>header,body>main,body>nav,body>h1')].find(e=>e.offsetWidth>=frame.width*.5)
+  const lead=[...document.querySelectorAll('body>header,body>main>header,body>main,body>nav,body>h1')].find(e=>e.offsetWidth>=Math.min(frame.width*.5,640))
   if(!lead||!frame.width)return
   const box=lead.getBoundingClientRect()
-  const pad=lead.tagName==='MAIN'?parseFloat(getComputedStyle(lead).paddingLeft):0
+  const pad=parseFloat(getComputedStyle(lead).paddingLeft)
   const edge=Math.max(0,box.left-frame.left+pad)
-  if(edge>frame.width*.28)return
+  if(frame.width-2*edge<Math.min(240,frame.width*.7))return
   const space=Math.min(edge,36)
   host.style.setProperty('--rail',Math.round(frame.width-2*(edge-space))+'px')
   host.style.setProperty('--gutter',space+'px')
@@ -852,6 +851,15 @@
  addEventListener('resize',checkOverlap)
  get('go').onclick=()=>{
   let node=lighting?document.getElementById('mode'):document.getElementById(id)
+  if(key.endsWith('/room-intelligence/campus/twin/index.html'))node=document.getElementById('room')
+  if(key.endsWith('/lighting/studio.html'))node=document.querySelector('button[onclick="showView(1)"]')
+  if(key.includes('/room-intelligence/')&&key.endsWith('/visitor.html')){
+   node=document.querySelector('#view [data-key="start"]')||document.querySelector('#tabs button')||node
+  }
+  if(node){
+   const details=node.closest('details:not([open])')
+   if(details)details.open=true
+  }
   if(failure&&!interactiveFault&&node)node=[...node.querySelectorAll('button')].find(b=>(window.labLocale?.original(b)??b.textContent)==='North')
   if(interactiveFault&&!node?.offsetWidth)node=document.getElementById('timed')
   if(id==='levels'||id==='options')node=node?.querySelector('button')

@@ -85,3 +85,9 @@ nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:4
  .crumbs a:first-child{font-size:12px;letter-spacing:-.02em}
  .langtools{flex:none}
 }
+
+@container(max-width:440px){
+ nav{flex-wrap:nowrap;gap:6px}
+ .crumbs,.crumbs a:first-child{min-width:0}
+ .crumbs a:first-child{overflow-wrap:anywhere}
+}

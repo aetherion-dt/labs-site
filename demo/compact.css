@@ -163,3 +163,21 @@ html[data-labs-skin="occupancy-engine"] #roles{top:var(--labs-clearance,0px)}
 html[data-labs-skin=building-gym][data-theme=dark] body .stage .hint{
  color:#f5faff;background:#192e40;padding:3px 8px;border-radius:6px
 }
+
+/* Match the top controls without resizing the viewports below them. */
+html[data-labs-skin=city] body:has(>#labsPath){padding-top:min(4vw,16px)}
+html[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:max(10px,2%)}
+@media(max-width:980px){
+ html[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:10px}
+ html[data-labs-skin=building-gym] body:has(>#labsPath)>main:has(#online):has(#steps){padding-inline:10px}
+}
+@media(max-width:380px){
+ html[data-labs-skin=building-gym] main:has(#online) #steps{flex-wrap:wrap}
+ html[data-labs-skin=building-gym] main:has(#online) #steps button{flex:1 1 45%;white-space:normal;min-height:44px}
+}
+@media(min-width:820px){
+ html[data-labs-skin=occupancy-engine] body:has(>#labsPath):has(>main#viewer){padding-top:16px}
+}
+
+body:has(>#labsPath) #searchBar:has(#query) #query{flex:1 1 0;width:0;min-width:0}
+body:has(>#labsPath) #searchBar:has(#query) #clear{flex:none;white-space:nowrap}
