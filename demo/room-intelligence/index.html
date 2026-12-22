@@ -1,266 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<link rel="canonical" href="https://labs.atrn.ai/demo/room-intelligence/"><meta name="description" content="Compare meeting times, equipment and capacity, then explore no-show policies."><meta property="og:image" content="https://labs.atrn.ai/room-intelligence.png"><style>html:lang(ja) body,html:lang(ja) body :is(button,label,small,span,div,p,summary,h1,h2,h3,strong,article,main,section,a,li,td,th){word-break:normal!important;overflow-wrap:anywhere}html:not(:lang(ko)) body :is(td,th,small,label,summary,button){overflow-wrap:anywhere} html:not(:lang(ko)) body :is(select,input){max-width:100%;min-width:0} @media(max-width:650px){html:not(:lang(ko)) body table:has(#waitRows){display:block;max-width:100%;overflow-x:auto}}
- html:lang(ja) body :is(footer,header,nav,aside,output,form){word-break:normal!important;overflow-wrap:anywhere} html:not(:lang(ko)) body .forms>*{min-width:0;overflow-wrap:anywhere}html:not(:lang(ko)) body .forms select{width:100%}html:lang(ja) body .row>*{min-width:0}
-html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere}
-@media(max-width:620px){
- html:not(:lang(ko)) body .day .forms{grid-template-columns:repeat(2,minmax(0,1fr))}
- html:not(:lang(ko)) body .day .forms label{display:grid;grid-template-columns:minmax(0,1fr);font-size:12px}
- html:not(:lang(ko)) body .day .forms label select{box-sizing:border-box;width:100%}
-}
-
- @media(min-width:900px){
- body:not(:has(iframe)){font-size:15px}
- body h1:not([class]){font-size:clamp(23px,2.15vw,32px);line-height:1.2;margin-block:12px 8px;letter-spacing:-.6px}
- body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}
- body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}
- body :is(th,td){font-size:13px;padding-block:6px}
- body main>section:not([class]){padding-block:14px}
- }
- @media(max-width:600px){
- body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
- body h2:not([class]){font-size:17px}
- }
-
- :where(main,article,section) :where(input[type=range],input[type=checkbox]){accent-color:#08796d}
- :where(main,article,section) :is(select,button,a,input,summary):focus-visible{outline:3px solid #cd8626;outline-offset:2px}
- :where(main,article,section) :is(th,td,output){font-variant-numeric:tabular-nums}
- @media(hover:hover){:where(article,section) button:enabled:hover{filter:brightness(.95)}}
- @media(pointer:coarse){:where(main,article,section) input[type=range]{min-height:28px}}
- @media(prefers-reduced-motion:no-preference){
- #profile i,#chart progress,.bars b{transition:width .24s,height .24s,background-color .2s}
- #plan button{transition:background-color .2s,border-color .2s}
- }
- #chart progress{border-radius:10px;overflow:hidden}
- #chart progress::-webkit-progress-bar{background:#cfe2df}
- #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}
- #board #plan button.free{box-shadow:inset 0 -3px #349582}
- #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}
-
-/* Only installed standalone guides reserve a navigation inset. */
-html:has(#labsPath){scroll-padding-top:var(--labs-clearance,0px)}
-html[data-labs-skin] :is(#clock,#clockB,#time,#stamp,time,#at,#elapsed,#hour,#metrics,output){
- font-variant-numeric:tabular-nums;letter-spacing:normal;line-height:1.4;overflow-wrap:anywhere
-}
-html[data-labs-skin] :is(#clock,#clockB,#time,time){font-weight:650}
-html[data-labs-skin] :is(#clock,#clockB){font-size:clamp(15px,1.2vw,18px)}
-html[data-labs-skin] :is(.transport,.quickFilters,.actions){row-gap:8px}
-html[data-labs-skin] :is(#toggleQuick,#tools,#workViz,#roles:not([hidden]),#message:not(:empty)){
- scroll-margin-block:6px
-}
-html[data-labs-skin="building-gym"] :is(#toggleQuick,#workViz),
-html[data-labs-skin="room-intelligence"] :is(#tools,#message:not(:empty)),
-html[data-labs-skin="occupancy-engine"] #roles{top:var(--labs-clearance,0px)}
-@media(max-width:680px),(pointer:coarse){
- html[data-labs-skin] :is(.transport,.quickFilters,.actions,nav:not(#tabs)) :is(button,select):not([class]),
- html[data-labs-skin] :is(#play,#step,#next,#prev,#reset,#run,#confirm,#diff,#refresh,#example,#point){min-height:44px}
- html[data-labs-skin] input[type=range]{min-height:32px}
-}
-
-/* Keep the guide, transport and analysis panel on the same visual grid. */
-@media screen{
- html[data-labs-skin]{
-  --desk:#f1f5f8;--pane:#fff;--panel:#f1f6fa;--edge:#d6e2eb;--text:#152f45;--sub:#50677c;--focus:#006e66;
-  --data:#195cbb;--warn:#9a4518;--tint:#e2f4f0;--notice:#fff3de
- }
- html[data-labs-skin][data-theme=dark]{
-  color-scheme:dark;--desk:#0b1723;--pane:#142639;--panel:#1d3449;--edge:#38536c;
-  --text:#eff6ff;--sub:#b0c7dc;--focus:#78e0c7;--data:#90c7ff;--warn:#ffc087;
-  --tint:#123e42;--notice:#463428;--ls-paper:var(--desk);--ls-ink:var(--text);
-  --ls-pane:var(--pane);--ls-note:var(--sub);--ls-edge:var(--edge);--ls-mint:var(--focus)
- }
- html[data-labs-skin] :where(button,select,input,a,summary){touch-action:manipulation}
- html[data-labs-skin] :where(button,select,summary){cursor:pointer}
- html[data-labs-skin] button:disabled{cursor:default}
- html[data-labs-skin] :where(h1,h2,h3,p){text-wrap:pretty}
- html[data-labs-skin] :where(input[type=range]){accent-color:var(--focus);margin-inline:0}
- html[data-labs-skin] :is(#play,#dayPlay,#stAuto,#time,#clock,#dayHour,#speed){font-variant-numeric:tabular-nums;white-space:nowrap}
- html[data-labs-skin] :is(#play,#dayPlay,#stAuto){border-radius:9px;min-height:40px;padding-inline:12px}
- html[data-labs-skin] :is(.transport,.controls,#controls,.opts,.actions){align-items:center}
- html[data-labs-skin] :is(.transport,.controls,.opts,#controls) :is(button,select){min-height:38px;border-radius:8px}
- html[data-labs-skin] :is(#clock,time,#time,#clockB){letter-spacing:-.015em;font-weight:740}
- html[data-labs-skin] :is(td,th,output,.values,.metric,.stats,#numbers){font-variant-numeric:tabular-nums}
- html[data-labs-skin] :is(#controls,.transport,#deck,#viewer,.layout,#workspace) :is(input[type=range],button,select){box-sizing:border-box}
- html[data-labs-skin] #numbers strong{line-height:1.25;letter-spacing:-.025em}
- html[data-labs-skin] :where(table) tr{transition:background-color .18s}
- html[data-labs-skin] :where(input[type=range]){max-width:100%}
- html[data-labs-skin] :where(button,select,summary,a,input):focus-visible{outline:3px solid var(--data);outline-offset:3px}
- html[data-labs-skin] :is(.transport,#controls) input[type=range]{margin-inline:0}
- html[data-labs-skin][data-theme=dark] body{background:var(--desk);color:var(--text)}
- html[data-labs-skin][data-theme=dark] body :is(main,article,section,aside,form,nav,header,footer,.workspace,.panel,.sheet,.paper,.layout,.transport,.controls,.filters,.inputs,.actions,.options,.stats,.opts,.row,#metrics,#viewer,#controls,#content,#tabs,#deck,#overview,#analysisPanel,#chart,#panel,#quality,#replayPanel,#detail,#floorSummary,#audit,#review,#workspace,#board,#why,#nearby,#tools,#comparison,#plan,#view,#experiment,#stData,.sitePaths,.roomLinks,#entryLinks,.links,#settings,#study,.tripLead,#jump,#story,.st-nav,#workViz,details){
-  color:var(--text);background-color:var(--pane);border-color:var(--edge)
- }
- html[data-labs-skin][data-theme=dark] body :is(header,footer,.actions,.opts,.controls,.line,.row,.layout,.workspace,main>.legend,.links,.roomLinks,.sitePaths,#entryLinks,.filters,.st-nav,#settings,#jump,#study){background-color:transparent}
- html[data-labs-skin][data-theme=dark] body :is(#campus,#clockB,#time,time,#clock,#stamp,output,header b,header strong,header em,footer a,a:not([data-campus-entry]),summary,.mint,.good,#numbers strong){color:var(--focus)}
- html[data-labs-skin][data-theme=dark] body :is(h1,h2,h3,.title,#title,#headline,#zoneName,#status,#heading){color:var(--text)}
- html[data-labs-skin][data-theme=dark] body :is(p,small,label,.key,footer,.meta,.note,.caption,.legend,.explain,#reason,#context,#scope,#scale,#stamp,#recordStatus,#nextStep){color:var(--sub)}
- html[data-labs-skin][data-theme=dark] body :is(.blue,.data,.solo,#stats strong){color:var(--data)}
- html[data-labs-skin][data-theme=dark] body :is(.gold,.bad,.amber,.warning,.warn,#stats .bad){color:var(--warn)}
- html[data-labs-skin][data-theme=dark] body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea,button:not([aria-pressed=true],[aria-selected=true],[data-z],.on,.active,.primary,.chosen,.selected,.floor,.seat,.busy,.free)){
-  color:var(--text);background-color:var(--panel);border-color:var(--edge)
- }
- html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]):is(.on,.active,.chosen,.selected,.primary,[aria-pressed=true],[aria-selected=true]):not([data-z],.floor,.free,.busy),
- html[data-labs-skin][data-theme=dark] body :is(#play,#stAuto,#dayPlay,#go,#startWalk,#send,#confirm,#apply,#advance,#load,#locate,#suggestion,#peakLink){
-  background-color:var(--focus);color:#0c272d;border-color:var(--focus)
- }
- html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]) :is(small,label,strong,b,em,span){color:inherit}
- html[data-labs-skin][data-theme=dark] body :is(table,tbody,td,th,tr,.metric,.metrics>div,.stats>div,.summary>div,.line,#stats,#numbers,#numbers>div,#values>div,.cells>div,.kpis>div,.plot,.paper){color:var(--text);border-color:var(--edge)}
- html[data-labs-skin][data-theme=dark] body :is(thead,th,#tourIntro,#experiment,#impact,#memo,#preview,#ticket,#numbers>div,#values>div,#feedback:not(:empty),#walk,#reason:not(:empty),#stData,#chart .head,#ab,#status:not(:empty),.metric.head,.air,.summary>div,.card,.stats>div,.kpis>div){
-  background-color:var(--panel);color:var(--text);border-color:var(--edge)
- }
- html[data-labs-skin][data-theme=dark] body :is(tbody,td,tr,table){background-color:transparent}
- html[data-labs-skin][data-theme=dark] body :is(tr.chosen,tr.focus,tr.active,tr.selected,td.chosen,th.chosen,tr:hover,#review,#profile,.current){background-color:var(--tint);color:var(--focus)}
- html[data-labs-skin][data-theme=dark] body :is(.warn,.bad,.alert,.warning,#why){background-color:var(--notice);color:var(--warn)}
- html[data-labs-skin][data-theme=dark] :is(#zoneBox,#numbers,#impact,#view,#detail,#summary,#summaryBox,#floorSummary,#stats,#panel,#viewer,#actions,.paper,.stats) :is(h2,h3,b,strong):not(button *){color:var(--text)}
- html[data-labs-skin][data-theme=dark] :is(#tourIntro,#experiment,#walk) :is(p,b,strong){color:var(--text)}
- html[data-labs-skin][data-theme=dark] body :is(#zones,#zones button,#zones b,#zones span,#plan button,.floor){color:#19364b}
- html[data-labs-skin][data-theme=dark] body :is(.floor,#plan button):not([aria-pressed=true]){background-color:#d8e7ef}
- html[data-labs-skin][data-theme=dark] body :is(input[type=range],.transport input[type=range]){background-color:transparent;accent-color:var(--focus)}
- html[data-labs-skin][data-theme=dark] body :is(#chart svg,svg#chart,svg#plot,#trend,canvas#chart){border-radius:8px;background:#e1ecf3}
- html[data-labs-skin][data-theme=dark] body :is(#plan,#chart,#viewer,#detail,main) :is(th,td) :is(a,small){color:var(--sub)}
- html[data-labs-skin][data-theme=dark] :is(#zoneBox,#desk,#impact,#chart,.shell){border-color:var(--edge)}
- html[data-labs-skin][data-theme=dark] :is(#info,#sunPanel,#experiment,.paper,.card,#viewer,#review,#plan) :is(p,small,label,summary){color:var(--sub)}
- html[data-labs-skin][data-theme=dark] .metric.gold :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .gold{color:var(--warn)}
- html[data-labs-skin][data-theme=dark] .metric.mint :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .mint{color:var(--focus)}
-}
-@media(prefers-reduced-motion:no-preference){
- html[data-labs-skin] :is(.bars b,#profile i,.bar>i,#plan button,progress,#floorTrack i,#summary i){transition:width .32s,height .32s,background-color .24s,transform .24s}
- html[data-labs-skin] :is(button,a,select){transition:background-color .16s,border-color .16s,color .16s}
-}
-@media(max-width:620px){
- html[data-labs-skin] :is(.transport,#controls,.controls) :is(select,button){min-height:40px}
-}
-
-/* Chart labels and status annotations keep their meaning in a dark panel. */
-@media screen{
- html[data-labs-skin][data-theme=dark] body :is(#story .st-label,#story .st-title,#story #stRead,#story #stWhy,#story #stStep,#story #stStamp,#story .st-fine,#bRead,#summary,#clarityChange,#panel #guide,#crossCaption,#floorSummary>*,#studioRead,.ls-note,.ls-note .context,.sun,#levelLabel,.timeHead #at,#lux,#lux b,#head,#sub,#difference,#pager #rank,.decision,.decision em,#events,#state,#peakCoverage,#pattern,#rainSlots,#wetRun,#rainTrend,#windowRain #recovery,#comparison #common,#coverage,#conditions,#msg,.axis span,#notice,.sheet strong,#dataState,#gv,#lv,#lv2,#sv,.sheet aside,.sheet aside b,.row>b,article>div>strong,#rooms label strong,#map label strong,#controls #reviewRooms>strong,#trend:not(canvas),.legend span){color:var(--text)!important}
- html[data-labs-skin][data-theme=dark] body :is(.st-main .st-guide label,#request label,.st-main .st-guide p,details summary,#floorSummary a,#qname,#qsub,#selectors label,#panel #guide,#effect,#tradeoff,#zoneDetail,#estimates,#wetBounds,#detourResult,#uncertain,#rampResult,#skyDelta,#trend:not(canvas),.decision,.decision em,#travel #detour,#hour>div,.roomLinks a,.ls a,.ls a strong,.sitePaths a,.sitePaths a span){
-  color:var(--text)!important;background-color:var(--panel)!important;border-color:var(--edge)
- }
- html[data-labs-skin][data-theme=dark] body :is(.sun,#qname,#qsub,#selectors label,#request label,#floorSummary a,details summary,.st-main .st-guide p){background-color:transparent!important}
- html[data-labs-skin][data-theme=dark] body :is(#metrics>div,.metrics>div,#hour>div,#bleRows>div,#workBox,#skyDelta,#effect,#sunPanel,#workViz,#levelLabel,#tradeoff,#zoneDetail,#estimates,.zoneReview,.st-guide){background-color:var(--panel)!important;color:var(--text)!important}
- html[data-labs-skin][data-theme=dark] body :is(#tradeoff,#metrics,.metrics,#hour,#bleRows,#detour,#zoneDetail,#estimates,#effect,#skyDelta,#workBox,#levelLabel) :is(div,strong,b,small,span,label){color:var(--text)!important}
- html[data-labs-skin][data-theme=dark] body :is(#bleRows>div,#floors .floor):not(.warn) :is(b,small){color:inherit!important}
- html[data-labs-skin][data-theme=dark] body :is(.mistake,#zones .bad b,#zoneBox .key>span,.rust,#pm,#readouts .inside,#inside){color:var(--warn)!important}
- html[data-labs-skin][data-theme=dark] body :is(.purple,#co2,#readouts .out,#out){color:var(--data)!important}
- html[data-labs-skin][data-theme=dark] body :is(#scene .key,#levels button,#filters button,#pager button,td button,aside>#guide,#views button:not([aria-pressed=true]),#quick #reset){
-  background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--edge)
- }
- html[data-labs-skin][data-theme=dark] body :is(#levels,#views,#filters,#pager) button[aria-pressed=true]{background-color:var(--focus)!important;color:#112b35!important}
- html[data-labs-skin][data-theme=dark] body #levels button :is(span,b){color:inherit!important}
- html[data-labs-skin][data-theme=dark] body :is(#levels button .dots,#levels button .dots *){color:revert}
- html[data-labs-skin][data-theme=dark] body :is(.floor.warn,#floors button.floor.warn){background:#733c22;color:#fff}
- html[data-labs-skin][data-theme=dark] body :is(#stateRows,#lampRows,#lightImpact,#dailyRows) tr:not(.chosen,.focus,.active,.selected,.warn) td{color:var(--text);background-color:var(--pane)}
- html[data-labs-skin][data-theme=dark] body :is(.zoneReview,.ls-note,#filters,.st-nav,.stage .overlay,.roomLinks){color:var(--text)}
- html[data-labs-skin][data-theme=dark] .stage .overlay{background:var(--pane);border-radius:8px;padding:6px 9px}
- html[data-labs-skin][data-theme=dark] #studio #view{color:var(--text)}
- html[data-labs-skin][data-theme=dark] body .ls a *{color:var(--text)}
- html[data-labs-skin][data-theme=dark] body .ls a[aria-current]{border-color:var(--focus)!important}
-}
-
-@media screen{
- html[data-labs-skin][data-theme=dark] body :is(#windowRain,#floorSummary,#recovery:not(button),#rooms main aside,#map details,.sheet details,#filters #quick,#workBox){background:var(--panel)!important;color:var(--text)!important}
- html[data-labs-skin][data-theme=dark] body :is(#rooms main aside b,details p>strong,#recovery>b,#recovery>small,#windowRain>*,#floorSummary>*):not(button){color:var(--text)!important}
- html[data-labs-skin=building-failure-lab][data-theme=dark] body main>a{color:var(--focus)!important}
- html[data-labs-skin][data-theme=dark] body #trend:not(canvas){border-color:var(--edge)}
-}
-
-@media screen {
- html[data-labs-skin=occupancy-engine][data-theme=dark] body #overview tr td:last-child{color:#ffdc93;background:#4a361d}
- html[data-labs-skin=occupancy-engine][data-theme=dark] body #trend #chart #series{background:#172b38}
- html[data-labs-skin=building-gym] body>[data-campus-entry]{width:92%;max-width:1030px;margin:8px auto!important;padding:8px 13px!important;box-sizing:border-box}
-}
-html[data-labs-skin=building-gym][data-theme=dark] body .stage .hint{
- color:#f5faff;background:#192e40;padding:3px 8px;border-radius:6px
-}
-</style><template id="guideSkin"><style>
- :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
- :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
- *{box-sizing:border-box}
- section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}
- nav,.actions,a,button,.crumbs,.intro{display:flex;align-items:center}
- nav{justify-content:space-between;gap:8px;padding:6px 0}
- .crumbs{gap:12px}
- a,button{font:600 13px/1.35 system-ui;gap:6px;color:var(--accent);cursor:pointer;text-decoration:none;min-height:36px;padding:0;background:none;border:0}
- .up{font-weight:500;color:var(--muted)}
- .sep{width:6px;height:6px;border-right:1px solid var(--muted);border-top:1px solid var(--muted);transform:rotate(45deg);opacity:.65}
- #toggle{border:1px solid var(--line);border-radius:9px;padding:0 11px;color:var(--ink)}
- #toggle:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 5px}
- #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
- #toggle:hover,#toggle[aria-expanded=true]{background:var(--wash)}
- a:hover{text-decoration:underline}
- button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}
- .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}
- strong{display:block;font-size:clamp(17px,2.1cqw,22px);line-height:1.35;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
- p{margin:4px 0 0;color:var(--muted);line-height:1.5}
- .inner{border-bottom:1px solid var(--line)}
- #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}
- #more b{font-size:13px;color:var(--accent)}
- #more p{max-width:78ch}
- .actions{gap:20px;flex-wrap:wrap;margin-top:10px}
- #go,#launch,#float{background:var(--button);color:var(--label);border-radius:9px;padding:0 15px;min-height:40px;flex:none}
- #float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 3px 12px #102c3924}
- [hidden]{display:none!important}
- @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}
- @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}
-  .langtools{display:flex;gap:6px;align-items:center}select{height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 5px;cursor:pointer}
- @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.langtools select{max-width:76px}.intro{gap:6px}}
-
- #toggle[aria-expanded=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
- #more{border-inline-start:3px solid var(--accent);padding:10px 14px;margin-bottom:12px;border-radius:0 9px 9px 0;background:var(--wash)}
- #more p{margin:4px 0 0;line-height:1.55}
- .actions a:hover,.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}
- select:focus-visible{outline:3px solid #da962d;outline-offset:3px}
- @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}
- @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}
-
- .lead{display:flex;align-items:center;gap:12px}
- .mark{display:grid;flex:none;place-items:center;color:var(--accent);background:var(--wash);width:41px;height:41px;border-radius:12px}
- #toggle:after{transition:transform .2s}
- #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
- .actions a{min-height:36px}
- @container(max-width:600px){.lead{align-items:start;gap:8px}.mark{width:28px;height:28px;border-radius:8px}.mark svg{width:18px;height:18px}.lead p{margin-left:-36px;margin-top:6px}}
- @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
-
-/* Shared guide navigation */
-:host{--paper:#f8fbfb;color-scheme:light}
-:host([data-night]){--paper:#102027;color-scheme:dark}
-section{background:transparent}
-.inner{padding-top:1px}
-nav:not([data-pinned]){background:transparent}
-:host([data-console]) :is(#toggle,#language,#theme){background:var(--paper)}
-.anchor{width:100%}
-nav{background:var(--paper);padding-block:5px}
-nav[data-pinned]{position:fixed;top:0;z-index:2;box-shadow:0 1px var(--line),0 6px 14px #001a2514}
-nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:44px}
-#theme{width:44px;flex:none;justify-content:center;font:24px/1 system-ui;border:1px solid var(--line);border-radius:10px;color:var(--accent)}
-#theme:hover,#theme:focus-visible{background:var(--wash)}
-#systemTheme{padding-inline:10px;border:1px solid var(--line);border-radius:9px}
-#systemTheme[aria-pressed=true]{color:var(--label);background:var(--button)}
-.actions{gap:4px 14px}
-.intro{padding-bottom:12px}
-@container(max-width:425px){
- .crumbs{gap:5px}
- .crumbs a{min-width:44px}
- .crumbs a svg,#toggle:after{display:none}
- .langtools{gap:4px}
- #language{padding-inline:2px;max-width:72px}
- #toggle{padding-inline:7px}
-}
-@container(max-width:320px){
- .crumbs .up,.crumbs .sep{display:none}
- #toggle{font-size:11px;padding-inline:5px}
- .langtools{gap:3px}
-}
-@media(forced-colors:active){#theme,#toggle{border:1px solid ButtonText}}
-
-.crumbs a:first-child{white-space:normal;text-wrap:balance;line-height:1.2}
-@container(max-width:525px){
- .crumbs .up,.crumbs .sep{display:none}
- .crumbs a:first-child{font-size:12px;letter-spacing:-.02em}
- .langtools{flex:none}
-}
-</style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="canonical" href="https://labs.atrn.ai/demo/room-intelligence/"><meta name="description" content="Compare meeting times, equipment and capacity, then explore no-show policies."><meta property="og:image" content="https://labs.atrn.ai/room-intelligence.png"><link rel="stylesheet" href="/demo/locale.css"><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;max-width:1360px;padding:0 3vw 40px;color:#183348;background:#fafbf9;font:15px/1.5 system-ui;word-break:keep-all}
@@ -341,6 +81,7 @@ aside{font-size:13px}
 #queue details:first-child{margin-top:10px;border-top:2px solid #00695e}
 #queue p{margin:5px 8px 12px}
 </style>
+<link rel="stylesheet" href="common/spatial.css"><link rel="stylesheet" href="policy-view.css">
 <header><strong>◈ AETHERION</strong> ROOM INTELLIGENCE <em>합성 실험</em></header><div class="roomLinks"><a data-campus-entry href="campus/campus.html?role=staff" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>600실 예약표</span><span aria-hidden="true">→</span></a>
 <a data-twin-entry href="campus/twin/index.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#245673;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>3D 운영실</span><span aria-hidden="true">→</span></a><a class="bookLink" href="visitor.html">이용자 예약 체험 ↗</a></div>
 <h1>빈 회의실을 언제 열까요?</h1>
@@ -375,7 +116,7 @@ aside{font-size:13px}
 <div><label for="limit">개방 좌석<strong id="lv2"></strong></label><input id="limit" type="range" min="0" max="12" value="12"></div>
 <div><label for="speed">보행 속도<strong id="sv"></strong></label><input id="speed" type="range" min="0.6" max="1.8" step="0.1" value="1.2"></div>
 <label><input type="checkbox" id="closed">중앙 통로 폐쇄</label></section>
-</div><div class="sheet"><article id="map" aria-live="polite"></article><article>
+</div><div class="sheet"><div id="policyView" translate="no" hidden></div><article id="map" aria-live="polite"></article><article>
 <strong>평면도 실험</strong>
 <div class="tools"><input id="file" type="file" accept="image/png,image/jpeg" aria-label="로컬 도면 열기"><button id="sample">연습 도면</button><button id="reset">도면 지우기 · 기본 배치</button></div>
 <small>PNG / JPEG · 이 탭에서만 처리합니다. 도면 교체나 새로고침 시 편집 내용이 사라집니다.</small>
@@ -415,7 +156,7 @@ aside{font-size:13px}
 </article><article id="rooms"></article>
 <footer>해제 즉시 대기 팀이 입실한다고 가정합니다. 노쇼 방의 남은 시간만 재사용으로 인정하며, 참석 예정인 팀의 방을 열면 오해제입니다. 이동 시간은 합성 도면에서 각 출입구부터 좌석까지 통로 거리의 합을 보행 속도로 나눈 값입니다. 기본 배치에서는 먼저 도착한 팀부터 같은 줄에 배정하며 미배정자는 합계에서 제외합니다.
 <details><summary>정책과 센서 판정 방식</summary>예약 유지는 항상 방을 보존합니다. 시간 기준은 유예 종료 시 감지 기록이 없으면 장애 중에도 해제합니다. 장애 시 보류는 센서가 정상인 방만 판정합니다. 판정 시각에 도착하면 참석으로 처리합니다.</details></footer>
-<script src="settings.js"></script><script src="routes.js"></script><script src="floor.js"></script><script src="model.js"></script>
+<script src="common/orbit.js"></script><script src="common/spatial.js"></script><script src="policy-view.js"></script><script src="settings.js"></script><script src="routes.js"></script><script src="floor.js"></script><script src="model.js"></script>
 <script>
 const get=id=>document.getElementById(id)
 </script><script src="editor.js"></script><script>
@@ -529,6 +270,7 @@ function draw(){
   btn.setAttribute('aria-pressed',i===selected)
   btn.innerHTML=p.name+'<b>'+p.minutes+'분</b><i><u style="width:'+p.minutes/120*100+'%"></u></i>오해제 '+p.errors+'건 · 이동 '+p.walk.toFixed(2)+'분 · 미배정 '+p.missing+'명'
  })
+ window.showPolicyView?.(data[selected],selected,g,closed,speed,plan)
  const p=data[selected]
  showCosts(data,g)
  advise(p,g,l)

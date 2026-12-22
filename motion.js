@@ -73,15 +73,6 @@
     rect(x+5,y,68,45,i===1?blue:mint,4);rect(x+10,y+5,58,35,ink,2)
     for(let j=0;j<3+i;j++)dot(x+18+j*10,y+22,4,amber)
    }
-  }else if(['room-intelligence','occupancy-engine','hood'].includes(k)){
-   const img=canvas.previousElementSibling
-   if(!img.naturalWidth)return
-   c.drawImage(img,0,0,600,360)
-   const x= k==='hood'?26+545*(t%9)/9:k==='room-intelligence'?115+415*(t%9)/9:151+387*(t%9)/9
-   const y=k==='hood'?238:47
-   rect(x-10,y,20,310-y,'#138e8a25')
-   line([[x,y],[x,310]],'#00766c',3)
-   dot(x,y,6,'#00766c')
   }else if(k==='acoustic'){
    for(let i=0;i<34;i++){
     let a=[]
@@ -129,6 +120,7 @@
   start()
  })
  for(const img of document.querySelectorAll('img[data-kind]')){
+  if(['room-intelligence','occupancy-engine','hood'].includes(img.dataset.kind))continue
   const wrap=document.createElement('span'),canvas=document.createElement('canvas')
   wrap.className='plate';canvas.dataset.kind=img.dataset.kind;canvas.width=900;canvas.height=540
   canvas.setAttribute('aria-hidden','true')

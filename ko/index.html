@@ -69,6 +69,19 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .guide details[open] summary:after{content:'−'}
 .tour{display:grid;grid-template-columns:2fr 3fr;gap:30px;padding:6px 0 28px}
 .tour img{width:100%;border-radius:12px}
+.tour .bookingPreview{width:100%;height:clamp(380px,36vw,480px);border:1px solid var(--line);border-radius:14px;box-sizing:border-box;display:block}
+.tour figure{margin:0 0 15px;min-width:0}
+.tour figcaption{position:static;background:none;padding:0;font:inherit;font-size:14px;color:var(--ink);line-height:1.5;margin-top:9px}
+.signalCases{padding:16px;display:grid;gap:10px;background:#e9f1ef;border-radius:14px;color:#102e35}
+.signalCases>div{background:#fff;padding:14px;border-radius:10px}
+.signalCases header{display:flex;align-items:center;justify-content:space-between;font-size:15px;background:none;margin:0;padding:0;gap:4px;color:#176558}
+.signalCases div+div header{color:#944718}
+.signalCases b{font-size:21px}
+.signalCases .samples{display:flex;gap:5px;margin-top:10px}
+.signalCases i{flex:1;height:32px;background:#b2dfd4;border-radius:4px;position:relative}
+.signalCases i:after{content:"";width:6px;height:6px;position:absolute;left:50%;top:50%;border-radius:50%;background:#126555;transform:translate(-50%,-50%)}
+.signalCases i.missing{background:repeating-linear-gradient(120deg,#f4dfc8 0 4px,#fff6e9 4px 8px)}
+.signalCases i.missing:after{display:none}
 .tour ol{padding-left:22px;margin:6px 0}
 .tour .btn{margin:10px 0 20px}
 .tour p{margin:5px 0 15px;max-width:64ch}
@@ -292,7 +305,7 @@ document.getElementById('planOpen').onclick=()=>{
 <a class="next" href="#tour-presence">연관 질문 · 0명으로 표시된 층이 정말 비어 있을까요? →</a>
 </div></div></details><details id="tour-presence" data-topic="0">
 <summary><small>재실 추정</small><span><strong>0명</strong>으로 표시된 층이 정말 비어 있을까요?</span></summary>
-<div class="tour"><img data-kind="occupancy-engine" src="../occupancy-engine.png" alt=""><div><small>Occupancy Engine</small>
+<div class="tour"><figure><div class="signalCases"><div><header><span>신호 수신</span><b>0명</b></header><div class="samples" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><header><span>신호 누락</span><b>미상</b></header><div class="samples" aria-hidden="true"><i></i><i></i><i></i><i class="missing"></i><i class="missing"></i><i class="missing"></i><i class="missing"></i><i></i></div></div></div><figcaption>예시 · 사선 구간은 데이터가 없어 층이 비었다고 판단할 수 없습니다.</figcaption></figure><div><small>Occupancy Engine</small>
 <h3>직접 해보기</h3><ol><li>미상 찾기로 정보가 부족한 구간을 찾으세요.</li><li>시간표에서 앞뒤 칸을 눌러 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/occupancy-engine/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>사선은 미상이며 0명도 추정값입니다.</p>
@@ -301,7 +314,7 @@ document.getElementById('planOpen').onclick=()=>{
 <p><a class="study" href="../demo/occupancy-engine/campus/scale.html?role=desk">100개 층의 누락 신호 확인 →</a></p><a class="next" href="#tour-meeting">연관 질문 · 7명이 화상 회의를 할 수 있는 방은 어디일까요? →</a>
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>회의실 예약</small><span>7명이 <strong>화상 회의</strong>를 할 수 있는 방은 어디일까요?</span></summary>
-<div class="tour"><img data-kind="room-intelligence" src="../room-intelligence.png" alt=""><div><small>Room Intelligence</small>
+<div class="tour"><figure><iframe class="bookingPreview" data-src="../demo/room-intelligence/visitor.html?preview=rooms&amp;lang=ko" title="3D 회의실 미리보기"></iframe><figcaption>드래그해 돌려 보세요. 방을 고른 뒤 데모에서 예약 조건을 바꿀 수 있습니다. 가상 배치입니다.</figcaption></figure><div><small>Room Intelligence</small>
 <h3>직접 해보기</h3><ol><li>인원 7명과 화상 설비를 고르세요.</li><li>시작 시간을 10시로 옮겨 보세요.</li></ol><button class="launch" data-sample="../demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="회의실 시간표">데모 체험하기</button>
 
 <h3>결과 해석과 한계</h3><p>예약 가능한 방과 남는 좌석을 비교하세요. 실제 예약은 발생하지 않습니다.</p>
@@ -461,6 +474,13 @@ document.getElementById('planOpen').onclick=()=>{
      remember(row.id);
    }else if(location.hash==='#'+row.id)remember('');
  });
+ const meeting=guide.querySelector('#tour-meeting')
+ const preview=meeting.querySelector('.bookingPreview')
+ const showRooms=()=>{
+   if(meeting.open&&!preview.hasAttribute('src'))preview.src=preview.dataset.src
+ }
+ meeting.addEventListener('toggle',showRooms)
+ showRooms()
  const modal=guide.querySelector('.lab-window');
  const status=modal.querySelector('[role=status]');
  let active;
@@ -480,6 +500,12 @@ document.getElementById('planOpen').onclick=()=>{
    };
    const demoURL=new URL(active.dataset.sample,location.href)
    demoURL.searchParams.set('lang',document.documentElement.lang)
+   if(meeting.contains(active)){
+     try{
+       const room=preview.contentDocument.querySelector('.sceneInfo select')?.selectedOptions[0]?.textContent.split(' · ')[0]
+       if(room&&/^[A-F]$/.test(room))demoURL.searchParams.set('room',room)
+     }catch{}
+   }
    modal.querySelector('.detach').href=demoURL.href
    frame.src=demoURL.href;
    modal.querySelector('.actions').before(frame);

@@ -69,6 +69,19 @@ html[lang] .lab-intro h1{margin:0;font-size:clamp(42px,5.6vw,78px);line-height:1
 .guide details[open] summary:after{content:'−'}
 .tour{display:grid;grid-template-columns:2fr 3fr;gap:30px;padding:6px 0 28px}
 .tour img{width:100%;border-radius:12px}
+.tour .bookingPreview{width:100%;height:clamp(380px,36vw,480px);border:1px solid var(--line);border-radius:14px;box-sizing:border-box;display:block}
+.tour figure{margin:0 0 15px;min-width:0}
+.tour figcaption{position:static;background:none;padding:0;font:inherit;font-size:14px;color:var(--ink);line-height:1.5;margin-top:9px}
+.signalCases{padding:16px;display:grid;gap:10px;background:#e9f1ef;border-radius:14px;color:#102e35}
+.signalCases>div{background:#fff;padding:14px;border-radius:10px}
+.signalCases header{display:flex;align-items:center;justify-content:space-between;font-size:15px;background:none;margin:0;padding:0;gap:4px;color:#176558}
+.signalCases div+div header{color:#944718}
+.signalCases b{font-size:21px}
+.signalCases .samples{display:flex;gap:5px;margin-top:10px}
+.signalCases i{flex:1;height:32px;background:#b2dfd4;border-radius:4px;position:relative}
+.signalCases i:after{content:"";width:6px;height:6px;position:absolute;left:50%;top:50%;border-radius:50%;background:#126555;transform:translate(-50%,-50%)}
+.signalCases i.missing{background:repeating-linear-gradient(120deg,#f4dfc8 0 4px,#fff6e9 4px 8px)}
+.signalCases i.missing:after{display:none}
 .tour ol{padding-left:22px;margin:6px 0}
 .tour .btn{margin:10px 0 20px}
 .tour p{margin:5px 0 15px;max-width:64ch}
@@ -292,7 +305,7 @@ document.getElementById('planOpen').onclick=()=>{
 <a class="next" href="#tour-presence">Related question · Can you trust a zero headcount? →</a>
 </div></div></details><details id="tour-presence" data-topic="0">
 <summary><small>Occupancy</small><span>Can you trust a <strong>zero headcount</strong>?</span></summary>
-<div class="tour"><img data-kind="occupancy-engine" src="occupancy-engine.png" alt=""><div><small>Occupancy Engine</small>
+<div class="tour"><figure><div class="signalCases"><div><header><span>Signal received</span><b>0 people</b></header><div class="samples" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><header><span>Missing samples</span><b>Unknown</b></header><div class="samples" aria-hidden="true"><i></i><i></i><i></i><i class="missing"></i><i class="missing"></i><i class="missing"></i><i class="missing"></i><i></i></div></div></div><figcaption>Illustration · Stripes mark missing data. An unknown count does not mean an empty floor.</figcaption></figure><div><small>Occupancy Engine</small>
 <h3>Try it</h3><ol><li>Choose 미상 찾기 to find a missing interval.</li><li>Select a nearby cell on the timeline.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/occupancy-engine/">Open demo ↗</a>
 <h3>Reading the result</h3><p>Stripes indicate unknown occupancy. Zero is also an estimate.</p>
@@ -301,7 +314,7 @@ document.getElementById('planOpen').onclick=()=>{
 <p><a class="study" href="demo/occupancy-engine/campus/scale.html?role=desk">Inspect 100 floors →</a></p><a class="next" href="#tour-meeting">Related question · Where can seven people hold a video call? →</a>
 </div></div></details><details id="tour-meeting" data-topic="0">
 <summary><small>Meeting rooms</small><span>Where can seven people hold a <strong>video call</strong>?</span></summary>
-<div class="tour"><img data-kind="room-intelligence" src="room-intelligence.png" alt=""><div><small>Room Intelligence</small>
+<div class="tour"><figure><iframe class="bookingPreview" data-src="demo/room-intelligence/visitor.html?preview=rooms&amp;lang=en" title="3D room preview"></iframe><figcaption>Drag to rotate. Select a room, then try booking it below. Simulated layout.</figcaption></figure><div><small>Room Intelligence</small>
 <h3>Try it</h3><ol><li>Choose seven people and video conferencing.</li><li>Move the start time to 10:00.</li></ol><button class="launch" data-sample="demo/room-intelligence/visitor.html" data-ready="#stPeople" data-title="Room schedule">Try demo</button>
 
 <h3>Reading the result</h3><p>Compare available rooms and spare seats. No real reservations are made.</p>
@@ -461,6 +474,13 @@ document.getElementById('planOpen').onclick=()=>{
      remember(row.id);
    }else if(location.hash==='#'+row.id)remember('');
  });
+ const meeting=guide.querySelector('#tour-meeting')
+ const preview=meeting.querySelector('.bookingPreview')
+ const showRooms=()=>{
+   if(meeting.open&&!preview.hasAttribute('src'))preview.src=preview.dataset.src
+ }
+ meeting.addEventListener('toggle',showRooms)
+ showRooms()
  const modal=guide.querySelector('.lab-window');
  const status=modal.querySelector('[role=status]');
  let active;
@@ -480,6 +500,12 @@ document.getElementById('planOpen').onclick=()=>{
    };
    const demoURL=new URL(active.dataset.sample,location.href)
    demoURL.searchParams.set('lang',document.documentElement.lang)
+   if(meeting.contains(active)){
+     try{
+       const room=preview.contentDocument.querySelector('.sceneInfo select')?.selectedOptions[0]?.textContent.split(' · ')[0]
+       if(room&&/^[A-F]$/.test(room))demoURL.searchParams.set('room',room)
+     }catch{}
+   }
    modal.querySelector('.detach').href=demoURL.href
    frame.src=demoURL.href;
    modal.querySelector('.actions').before(frame);
