@@ -38,3 +38,11 @@
  select:focus-visible{outline:3px solid #da962d;outline-offset:3px}
  @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}
  @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}
+
+ .lead{display:flex;align-items:center;gap:12px}
+ .mark{display:grid;flex:none;place-items:center;color:var(--accent);background:var(--wash);width:41px;height:41px;border-radius:12px}
+ #toggle:after{transition:transform .2s}
+ #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+ .actions a{min-height:36px}
+ @container(max-width:600px){.lead{align-items:start;gap:8px}.mark{width:28px;height:28px;border-radius:8px}.mark svg{width:18px;height:18px}.lead p{margin-left:-36px;margin-top:6px}}
+ @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}

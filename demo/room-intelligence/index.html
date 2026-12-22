@@ -21,6 +21,21 @@ html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere
  body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
  body h2:not([class]){font-size:17px}
  }
+
+ :where(main,article,section) :where(input[type=range],input[type=checkbox]){accent-color:#08796d}
+ :where(main,article,section) :is(select,button,a,input,summary):focus-visible{outline:3px solid #cd8626;outline-offset:2px}
+ :where(main,article,section) :is(th,td,output){font-variant-numeric:tabular-nums}
+ @media(hover:hover){:where(article,section) button:enabled:hover{filter:brightness(.95)}}
+ @media(pointer:coarse){:where(main,article,section) input[type=range]{min-height:28px}}
+ @media(prefers-reduced-motion:no-preference){
+ #profile i,#chart progress,.bars b{transition:width .24s,height .24s,background-color .2s}
+ #plan button{transition:background-color .2s,border-color .2s}
+ }
+ #chart progress{border-radius:10px;overflow:hidden}
+ #chart progress::-webkit-progress-bar{background:#cfe2df}
+ #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}
+ #board #plan button.free{box-shadow:inset 0 -3px #349582}
+ #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}
 </style><template id="guideSkin"><style>
  :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
  :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
@@ -61,6 +76,14 @@ html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere
  select:focus-visible{outline:3px solid #da962d;outline-offset:3px}
  @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}
  @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}
+
+ .lead{display:flex;align-items:center;gap:12px}
+ .mark{display:grid;flex:none;place-items:center;color:var(--accent);background:var(--wash);width:41px;height:41px;border-radius:12px}
+ #toggle:after{transition:transform .2s}
+ #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+ .actions a{min-height:36px}
+ @container(max-width:600px){.lead{align-items:start;gap:8px}.mark{width:28px;height:28px;border-radius:8px}.mark svg{width:18px;height:18px}.lead p{margin-left:-36px;margin-top:6px}}
+ @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
 </style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}

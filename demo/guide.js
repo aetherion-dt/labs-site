@@ -652,13 +652,34 @@
  host.style.setProperty('--rail',failure?'1120px':lighting?'1440px':'1240px')
  host.style.setProperty('--gutter',failure?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
  const arrow='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m5-5L3 8l5 5"/></svg>'
+ const icons={
+  'building-gym':'M12 2v3M4 5l2 2M20 5l-2 2M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0',
+  'room-intelligence':'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M9 15l2 2 4-4',
+  'occupancy-engine':'M15 20v-2a6 6 0 0 0-12 0v2M9 3a4 4 0 1 0 .1 0M16 4a4 4 0 0 1 0 7M18 13q4 2 3 7',
+  'building-failure-lab':'M2 9h12a3 3 0 1 0-3-3M3 13h16a2 2 0 1 0-2-2M5 17h8a2 2 0 1 1-2 2',
+  'elevator-lab':'M3 3h18v18H3zM8 16V8l-3 3m3-3 3 3m5-3v8l-3-3m3 3 3-3',
+  acoustic:'M2 10v4m4-7v10m4-14v18m4-15v12m4-9v6m4-5v4',
+  city:'M2 20h20M4 20V8h6v12m0-16h8v16M7 11v1m7-4v1m0 4v1'
+ }
+ const group=key.split('/')[2]
+ const symbol='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[group]+'"/></svg>'
  const book='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>'
  shadow.innerHTML=`${document.getElementById('guideSkin')?.innerHTML||'<link rel="stylesheet" href="/demo/guide.css">'}<section aria-label="${ui('데모 안내','Demo guide','デモガイド')}"><div class="inner">
  <nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}">${arrow}Labs</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(ui('프로젝트 소개','Project','概要')):(ui(lighting?'빌딩 에너지':'상위 데모','Parent demo','親デモ'))}</a></div>
  <div class="langtools"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav>
- <div class="intro"><div><strong>${topic}</strong><p>${action}</p></div>${lighting?'<button id="launch">'+ui('1분 체험 시작 →','Start 1-minute tour →','1分で体験 →')+'</button>':''}</div>
+ <div class="intro"><div class="lead"><span class="mark">${symbol}</span><div><strong>${topic}</strong><p>${action}</p></div></div>${lighting?'<button id="launch">'+ui('1분 체험 시작 →','Start 1-minute tour →','1分で体験 →')+'</button>':''}</div>
  <div id="more" hidden><b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui(lighting?'제어 설정 보기 ↓':'첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
+ const more=shadow.getElementById('more')
+ if(['building-gym','room-intelligence','occupancy-engine','building-failure-lab'].includes(group)){
+  const link=document.createElement('a')
+  link.href='/demo/building-gym/operations/?lang='+lang
+  link.textContent=ui('통합 3D 운영실 →','3D operations room →','3D統合管理室 →')
+  more.querySelector('.actions').append(link)
+ }
+ shadow.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!more.hidden){expand(false);get('toggle').focus()}
+ })
  const get=k=>shadow.getElementById(k),bar=shadow.querySelector('section')
  get('language').value=lang
  get('language').onchange=()=>{
@@ -706,7 +727,7 @@
   if(!node?.offsetWidth||node.disabled)node=[...document.querySelectorAll('button,select,input')].find(e=>e.offsetWidth&&!e.disabled)
   if(!node)return
   expand(false);node.scrollIntoView({block:'center'});node.focus({preventScroll:true})
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{outline:'3px solid #009e87',outlineOffset:'5px'},{outline:'3px solid transparent',outlineOffset:'1px'}],{duration:2000})
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{outline:'3px solid #008775',outlineOffset:'3px',boxShadow:'0 0 0 5px #00ae9055'},{outline:'3px solid #008775',outlineOffset:'3px',boxShadow:'0 0 0 11px #00ae9000',offset:.6},{outline:'3px solid transparent',outlineOffset:'1px'}],{duration:2300})
  }
  if(key.endsWith('/studio.html')){
   document.body.style.overflow='auto'

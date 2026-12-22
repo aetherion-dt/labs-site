@@ -153,6 +153,9 @@ body:has(.lab-window[open]){overflow:hidden}
 .guide summary span{font-size:16px}
 }
 
+.opening a.opsStart{display:inline-flex;align-items:center;min-height:46px;color:white;background:#076c60;border-radius:11px;margin:14px 14px 0 0;padding:10px 16px;font:650 15px/1.4 system-ui;text-decoration:none}
+.opening a.opsStart:hover{background:#04564e}
+.opening #planOpen{color:var(--accent);background:none;padding:8px 0;font-size:14px}
 header.lab-intro{display:grid;grid-template-columns: .95fr 1.05fr;align-items:center;margin:36px 0 40px;gap:4%}
 html[lang] .lab-intro h1{font-size:clamp(34px,3.5vw,54px);line-height:1.18;letter-spacing:-.05em;text-wrap:balance;margin:15px 0 20px}
 .lab-intro p{font-size:17px;line-height:1.65}
@@ -206,7 +209,7 @@ function label(){toggle.textContent=root.dataset.theme==='dark'?'라이트 ☀':
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
 </script>
 <header class="lab-intro"><div class="opening"><small>에테리온 연구소 · 디지털 트윈</small><h1>건물 운영을 바꾸면<br>무엇이 달라질까요?</h1><p>에테리온의 디지털 트윈으로 조명 전력, 공기질, 승강기 대기를 비교합니다. 데모에서 조건을 바꾸고 현장 검증에 필요한 데이터를 확인하세요.</p>
-<button id="planOpen">검증 방법과 협업 문의 →</button></div>
+<a class="opsStart" href="https://labs.atrn.ai/demo/building-gym/operations/?lang=ko">통합 3D 운영실 체험 →</a><button id="planOpen">검증 방법과 협업 문의 →</button></div>
 <div class="evidence"><div class="studies"><button type="button" data-study="0" aria-pressed="true">조명</button><button type="button" data-study="1" aria-pressed="false">환기</button><button type="button" data-study="2" aria-pressed="false">승강기</button></div><div class="sim">시뮬레이션 · 현장 실측값 아님</div><div class="study" >
 <div class="measureTitle">14시 조명 전력</div><div class="measures"><div><small>시간 예약</small><strong>598.94 <em>kW</em></strong></div><div><small>재실 + 일광</small><strong>238.19 <em>kW</em></strong></div></div>
 <svg aria-hidden="true" viewBox="0 0 500 110" preserveAspectRatio="none"><path d="M0 9H500M0 57H500M0 105H500" stroke="#35555c"/><polyline points="0.0,104.75 21.7,104.75 43.5,104.75 65.2,104.75 87.0,104.75 108.7,104.75 130.4,104.75 152.2,9.00 173.9,9.00 195.7,9.00 217.4,9.00 239.1,9.00 260.9,9.00 282.6,9.00 304.3,9.00 326.1,9.00 347.8,9.00 369.6,9.00 391.3,9.00 413.0,9.00 434.8,9.00 456.5,9.00 478.3,104.75 500.0,104.75" class="s1"/><polyline points="0.0,101.36 21.7,101.36 43.5,101.36 65.2,101.36 87.0,101.36 108.7,101.36 130.4,101.36 152.2,101.36 173.9,59.21 195.7,63.72 217.4,66.56 239.1,68.79 260.9,69.49 282.6,68.94 304.3,66.82 326.1,63.81 347.8,59.19 369.6,54.49 391.3,49.38 413.0,49.47 434.8,101.36 456.5,101.36 478.3,101.36 500.0,101.36" class="s2"/><path d="M304.3478260869565 0V109" stroke="#dae8ea" opacity=".55"/><circle cx="304.3478260869565" cy="9.0" r="5" fill="#cadce6" stroke="#0b2830"/><circle cx="304.3478260869565" cy="66.82191056259015" r="5" fill="#6ee6c5" stroke="#0b2830"/></svg>

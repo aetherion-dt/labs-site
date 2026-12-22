@@ -11,3 +11,18 @@
  body h1:not([class]){font-size:23px;line-height:1.22;margin-block:9px}
  body h2:not([class]){font-size:17px}
  }
+
+ :where(main,article,section) :where(input[type=range],input[type=checkbox]){accent-color:#08796d}
+ :where(main,article,section) :is(select,button,a,input,summary):focus-visible{outline:3px solid #cd8626;outline-offset:2px}
+ :where(main,article,section) :is(th,td,output){font-variant-numeric:tabular-nums}
+ @media(hover:hover){:where(article,section) button:enabled:hover{filter:brightness(.95)}}
+ @media(pointer:coarse){:where(main,article,section) input[type=range]{min-height:28px}}
+ @media(prefers-reduced-motion:no-preference){
+ #profile i,#chart progress,.bars b{transition:width .24s,height .24s,background-color .2s}
+ #plan button{transition:background-color .2s,border-color .2s}
+ }
+ #chart progress{border-radius:10px;overflow:hidden}
+ #chart progress::-webkit-progress-bar{background:#cfe2df}
+ #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}
+ #board #plan button.free{box-shadow:inset 0 -3px #349582}
+ #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}
