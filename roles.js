@@ -1,6 +1,7 @@
 (() => {
   const lang = document.documentElement.lang
   const t = (en,ko,ja) => ({en,ko,ja})[lang]
+  const brand = t('Aetherion Open Source', '에테리온 오픈소스', 'エテリオンのオープンソース')
   const names = {
     desk:t('Building manager','건물 관리자','建物管理者'),
     field:t('Field inspector','현장 점검자','現場点検員'),
@@ -220,11 +221,11 @@
     view.className='context'
     view.setAttribute('role','main')
     document.body.prepend(view)
-    document.title=names[role]+' · Aetherion Labs'
+    document.title=names[role]+' · '+brand
     const home='./?lang='+lang
     const back=role==='guest'?'':`<a href="${home}&audience=${role}#roles">← ${t('Guide','가이드','ガイド')}</a>`
     const langs=['en','ko','ja'].map((l,i)=>`<a href="${rootPath}${l==='en'?'':l+'/'}?role=${role}&amp;lang=${l}" lang="${l}">${['English','한국어','日本語'][i]}</a>`).join('')
-    view.innerHTML=`<small>AETHERION LABS · ${names[role]}</small><div class="actions">${back}${langs}</div>
+    view.innerHTML=`<small>${brand} · ${names[role]}</small><div class="actions">${back}${langs}</div>
       <h1>${goals[role]}</h1><p class="note">${t('Synthetic example · No live connection. Views do not enforce permissions.','합성 예시 · 실제 연동 없음 · 화면 구분은 접근권한을 설정하지 않습니다.','模擬データ・実機接続なし。表示の切り替えは権限管理ではありません。')}</p>
       <div id="task" aria-busy="true">…</div>`
     const task=view.querySelector('#task')
@@ -235,7 +236,7 @@
     view.classList.add('console')
     const bar=document.createElement('div')
     bar.className='head'
-    bar.innerHTML='<div class="flex">'+back+'<span class="chip">LABS / '+names[role]+'</span></div><div class="flex">'+langs+'</div>'
+    bar.innerHTML='<div class="flex">'+back+'<span class="chip">'+brand+' / '+names[role]+'</span></div><div class="flex">'+langs+'</div>'
     bar.querySelector('a[lang='+lang+']').classList.add('active')
     view.replaceChildren(bar)
     const h=document.createElement('h1');h.textContent=title

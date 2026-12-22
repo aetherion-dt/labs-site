@@ -1,4 +1,4 @@
-# Aetherion Labs
+# Aetherion Open Source
 
 - [Open City](https://labs.atrn.ai/city/) — Check access to shops and public facilities around bus stops. [Demo](https://city.atrn.ai/) · [Code](https://github.com/aetherion-dt/open-city-oss)
 - [Edge Vision](https://labs.atrn.ai/vision/) — Compare person detections at the same instant on a construction site. [Demo](https://vision.atrn.ai/) · [Code](https://github.com/aetherion-dt/aetherion-edge-vision)

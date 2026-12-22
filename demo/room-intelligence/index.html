@@ -253,6 +253,13 @@ nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:4
  .langtools{gap:3px}
 }
 @media(forced-colors:active){#theme,#toggle{border:1px solid ButtonText}}
+
+.crumbs a:first-child{white-space:normal;text-wrap:balance;line-height:1.2}
+@container(max-width:525px){
+ .crumbs .up,.crumbs .sep{display:none}
+ .crumbs a:first-child{font-size:12px;letter-spacing:-.02em}
+ .langtools{flex:none}
+}
 </style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}
