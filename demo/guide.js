@@ -627,16 +627,23 @@
  const at=Object.keys(pages).indexOf(key)
  const line=record[4]==='dayPlay'?30:at===21&&record[4]==='options'?31:at
  if(lighting)record.splice(0,5,'조명 관리자','사람이 없는 곳과 햇빛이 드는 곳에서 조명 줄이기','예약 제어와 자동 제어의 전력 사용량을 비교해 보세요.','같은 시간대에 전력이 얼마나 줄었는지, 사람이 있는 곳의 밝기는 충분한지 확인하세요. 시작하면 예시 설정이 적용됩니다.','startWalk')
- if(failure)record.splice(2,3,'두 계통이 멈춘 상태입니다. 북측을 눌러 복구해 보세요.','예비 팬이 남쪽으로 전환되는지 확인하고 각 방의 풍량과 CO₂ 변화를 비교하세요.','faults')
+
  if(at===1)record[4]='stNext'
  if(en||ja)record.splice(0,4,...rows[line].slice(ja?4:0,ja?8:4))
+ const interactiveFault=failure&&document.getElementById('vent')
+ if(failure&&!interactiveFault)record.splice(2,3,'두 계통이 멈춘 상태입니다. 북측을 눌러 복구해 보세요.','예비 팬이 남쪽으로 전환되는지 확인하고 각 방의 풍량과 CO₂ 변화를 비교하세요.','faults')
+ if(interactiveFault)record.splice(1,4,
+  ui('팬 두 대가 멈추면 어느 방부터 복구될까요?','Which rooms regain air first?','ファンが2台止まると、どの部屋から復旧する？'),
+  ui('재생한 뒤, 예비 팬 기동에 실패하면 몇 명이 영향을 받는지 비교하세요.','Press play, then try a failed start and compare how many people lose air.','再生してから起動失敗に切り替え、影響を受ける人数を比べます。'),
+  ui('10분에 고장, 20분에 예비 팬 요청, 45분에 수리를 진행합니다. 방을 눌러 같은 시각의 CO₂를 비교하세요.','The fans trip at minute 10. Standby is requested at 20 and repair begins at 45. Select a room to compare CO₂.','10分に停止、20分に予備機へ指令、45分に修理を開始します。部屋を選んでCO₂を比較してください。'),
+  'play')
  const entry=document.querySelector('[data-campus-entry] span')
  if(entry&&failure)entry.textContent=ui('100층 환기 장애 대응','Explore ventilation across 100 floors','100階の換気障害対応')
  if(entry&&at===8)entry.textContent=ui('조명 스튜디오','Lighting studio','照明スタジオ')
  const [role,topic,action,result,id,up,source]=record
  const home=ui('/ko/','/','/ja/'),parent=up.replace('/ko/',home),project=source.replace('/ko/',home)
  const root=document.documentElement
- const delegated=['/demo/elevator-lab/index.html','/demo/occupancy-engine/index.html'].includes(key)
+ const delegated=!!interactiveFault||['/demo/elevator-lab/index.html','/demo/occupancy-engine/index.html'].includes(key)
  const system=matchMedia('(prefers-color-scheme: dark)')
  const valid=value=>value==='light'||value==='dark'
  const loadTheme=()=>{try{return localStorage.getItem('labs-theme')}catch{return null}}
@@ -668,8 +675,8 @@
  const shadow=host.attachShadow({mode:'open'})
  host.lang=lang
  host.toggleAttribute('data-night',current()==='dark')
- host.style.setProperty('--rail',failure?'1120px':lighting?'1440px':'1240px')
- host.style.setProperty('--gutter',failure?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
+ host.style.setProperty('--rail',failure&&!interactiveFault?'1120px':lighting?'1440px':'1240px')
+ host.style.setProperty('--gutter',failure&&!interactiveFault?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
  const arrow='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m5-5L3 8l5 5"/></svg>'
  const icons={
   'building-gym':'M12 2v3M4 5l2 2M20 5l-2 2M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0',
@@ -824,7 +831,8 @@
  addEventListener('resize',checkOverlap)
  get('go').onclick=()=>{
   let node=lighting?document.getElementById('mode'):document.getElementById(id)
-  if(failure)node=[...node.querySelectorAll('button')].find(b=>(window.labLocale?.original(b)??b.textContent)==='North')
+  if(failure&&!interactiveFault&&node)node=[...node.querySelectorAll('button')].find(b=>(window.labLocale?.original(b)??b.textContent)==='North')
+  if(interactiveFault&&!node?.offsetWidth)node=document.getElementById('timed')
   if(id==='levels'||id==='options')node=node?.querySelector('button')
   if(id==='dayPlay'&&!node)node=document.querySelector('iframe:not([hidden])')?.contentDocument?.getElementById(id)
   if(!node?.offsetWidth||node.disabled)node=[...document.querySelectorAll('button,select,input')].find(e=>e.offsetWidth&&!e.disabled)

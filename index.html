@@ -266,16 +266,16 @@ document.getElementById('planOpen').onclick=()=>{
 <div class="bar actions"><a class="detach" rel="noopener" target="_blank">Open in new tab ↗</a><button class="reset">Restart</button><button class="back" autofocus>Back to question</button></div></dialog><h2>Scenarios<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">All topics</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt="">Smart building operations</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="elevator-lab.png" alt="">Indoor mobility and robotics</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="vision.png" alt="">Spatial analysis and perception</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="city.png" alt="">Urban digital twins</button></div><details id="tour-fans" data-topic="0">
 <summary><small>Ventilation</small><span>Which rooms get air back first if <strong>two fans</strong> stop?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>Try it</h3><ol><li>Select North and South together.</li><li>Switch from Start fails to Start succeeds and count rooms without supply.</li></ol><button class="launch" data-sample="demo/building-failure-lab/index.html" data-ready="#metrics" data-title="Supply map">Try demo</button>
+<h3>Try it</h3><ol><li>Press Play. At minute 25, pause and check North.</li><li>Choose Start fails and compare the affected count.</li></ol><button class="launch" data-sample="demo/building-failure-lab/index.html" data-ready="#metrics" data-title="Supply map">Try demo</button>
 
-<h3>Reading the result</h3><p>The north branch recovers. Three rooms in the south still lack supply. Actual recovery depends on duct layout.</p>
+<h3>Reading the result</h3><p>A working spare protects 40 people on the north branch. The other 32 wait until minute 50.</p>
 <h3>How it works</h3><p>One standby fan serves six simulated rooms with priority given to the north branch.</p>
 <a href="building-failure-lab/" >Project guide</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
 <p><a class="study" href="?role=desk&amp;lang=en">Compare recovery plans →</a></p><a class="next" href="#tour-air">Related question · How does CO₂ change during a longer outage? →</a>
 </div></div></details><details id="tour-air" data-topic="0">
 <summary><small>Air quality</small><span>How does <strong>CO₂</strong> change during a longer outage?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>Try it</h3><ol><li>Select South and Start fails.</li><li>Increase Duration and compare peak CO₂ at two times.</li></ol>
+<h3>Try it</h3><ol><li>Choose Start fails and select Office.</li><li>Compare Office CO₂ at minutes 20 and 45.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">Open demo ↗</a>
 <h3>Reading the result</h3><p>Check whether CO₂ rises while supply stays off. These estimates cannot establish health risk.</p>
 <h3>How it works</h3><p>The model estimates CO₂ from occupancy and room ventilation over time.</p>

@@ -266,16 +266,16 @@ document.getElementById('planOpen').onclick=()=>{
 <div class="bar actions"><a class="detach" rel="noopener" target="_blank">新しいタブで開く ↗</a><button class="reset">やり直す</button><button class="back" autofocus>質問に戻る</button></div></dialog><h2>シナリオ<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">全分野</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">スマートビル運用</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">屋内移動とロボット</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">空間分析と認識</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">都市デジタルツイン</button></div><details id="tour-fans" data-topic="0">
 <summary><small>換気復旧</small><span><strong>ファンが2台</strong>止まると、どの部屋から給気が戻る？</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>操作手順</h3><ol><li>北と南の両系統を選びます。</li><li>予備ファンの起動失敗から成功に切り替え、給気が止まった部屋を数えます。</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="給気図">デモを体験</button>
+<h3>操作手順</h3><ol><li>再生して25分で止め、北側の変化を確認します。</li><li>「起動失敗」に切り替えて影響人数を比べます。</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="給気図">デモを体験</button>
 
-<h3>結果の見方と限界</h3><p>北側は復旧しますが、南側の3室には給気が戻りません。実際の復旧順はダクトの構成で変わります。</p>
+<h3>結果の見方と限界</h3><p>予備機が起動すると北側40人への給気が再開し、南側32人には50分で空気が届きます。</p>
 <h3>仕組み</h3><p>6室のモデルで、予備ファン1台を北側の系統に優先して割り当てます。</p>
 <a href="building-failure-lab/" >技術解説</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
 <p><a class="study" href="?role=desk&amp;lang=ja">予備機の復旧比較 →</a></p><a class="next" href="#tour-air">関連する質問 · 換気停止が長引くとCO₂濃度はどう変わる？ →</a>
 </div></div></details><details id="tour-air" data-topic="0">
 <summary><small>空気質</small><span>換気停止が長引くと<strong>CO₂</strong>濃度はどう変わる？</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>操作手順</h3><ol><li>South と Start fails を選びます。</li><li>Duration を延ばし、2時点の最大CO₂濃度を比べます。</li></ol>
+<h3>操作手順</h3><ol><li>「起動失敗」を押し、事務室を選びます。</li><li>20分と45分の事務室のCO₂濃度を比べます。</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">デモを開く ↗</a>
 <h3>結果の見方と限界</h3><p>給気停止中に濃度が上がるか確認します。推定値だけで健康リスクは判断できません。</p>
 <h3>仕組み</h3><p>各室の在室人数と換気量からCO₂濃度の推移を計算します。</p>

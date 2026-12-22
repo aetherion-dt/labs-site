@@ -266,16 +266,16 @@ document.getElementById('planOpen').onclick=()=>{
 <div class="bar actions"><a class="detach" rel="noopener" target="_blank">새 탭에서 열기 ↗</a><button class="reset">다시 시작</button><button class="back" autofocus>질문으로 돌아가기</button></div></dialog><h2>체험 시나리오<span id="selectedCount" aria-live="polite">14</span></h2><div class="topics"><button type="button" value="all" aria-pressed="true">전 분야</button><button type="button" value="0" aria-pressed="false"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt="">스마트 빌딩 운영</button><button type="button" value="1" aria-pressed="false"><img data-kind="elevator-lab" src="../elevator-lab.png" alt="">실내 이동 및 로봇</button><button type="button" value="2" aria-pressed="false"><img data-kind="vision" src="../vision.png" alt="">공간 분석 및 인지</button><button type="button" value="3" aria-pressed="false"><img data-kind="city" src="../city.png" alt="">도시 디지털 트윈</button></div><details id="tour-fans" data-topic="0">
 <summary><small>환기 복구</small><span><strong>환기 팬 두 대</strong>가 멈추면 어느 방부터 복구될까요?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>직접 해보기</h3><ol><li>북측과 남측을 모두 선택하세요.</li><li>예비 팬 기동 실패에서 성공으로 바꾸고 급기가 끊긴 방을 세어 보세요.</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="급기 도면">데모 체험하기</button>
+<h3>직접 해보기</h3><ol><li>재생을 누르고 25분에 멈춰 북측의 변화를 확인하세요.</li><li>기동 실패를 눌러 영향을 받는 인원이 몇 명 늘었는지 보세요.</li></ol><button class="launch" data-sample="../demo/building-failure-lab/index.html" data-ready="#metrics" data-title="급기 도면">데모 체험하기</button>
 
-<h3>결과 해석과 한계</h3><p>북쪽은 복구되지만 남쪽 세 방에는 여전히 급기가 없습니다. 실제 복구 순서는 덕트 구조에 따라 달라집니다.</p>
+<h3>결과 해석과 한계</h3><p>예비 팬이 기동하면 북측 40명이 다시 급기를 받습니다. 남측 32명은 50분까지 기다립니다.</p>
 <h3>작동 원리</h3><p>6실 모의 모델에서 예비 팬 한 대를 북쪽 분기에 먼저 배정합니다.</p>
 <a href="building-failure-lab/" >기술 안내</a>　<a href="https://github.com/aetherion-dt/building-failure-lab"  target="_blank" rel="noopener">GitHub ↗</a>
 <p><a class="study" href="?role=desk&amp;lang=ko">예비 팬 기동 조건 비교 →</a></p><a class="next" href="#tour-air">연관 질문 · 환기 중단이 길어지면 CO₂는 어떻게 달라질까요? →</a>
 </div></div></details><details id="tour-air" data-topic="0">
 <summary><small>실내 공기질</small><span>환기 중단이 길어지면 <strong>CO₂</strong>는 어떻게 달라질까요?</span></summary>
 <div class="tour"><img data-kind="building-failure-lab" src="../building-failure-lab.png" alt=""><div><small>Building Failure Lab</small>
-<h3>직접 해보기</h3><ol><li>South와 Start fails를 선택하세요.</li><li>Duration을 늘려 두 시점의 최대 CO₂ 농도를 비교하세요.</li></ol>
+<h3>직접 해보기</h3><ol><li>기동 실패를 누르고 사무실을 선택하세요.</li><li>20분과 45분의 사무실 CO₂ 농도를 비교하세요.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://labs.atrn.ai/demo/building-failure-lab/">데모 열기 ↗</a>
 <h3>결과 해석과 한계</h3><p>급기 중단이 이어질 때 농도가 오르는지 보세요. 추정치로 건강 위험을 판정할 수 없습니다.</p>
 <h3>작동 원리</h3><p>방별 재실 인원과 환기량으로 시간에 따른 CO₂ 농도를 계산합니다.</p>
