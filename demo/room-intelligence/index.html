@@ -36,6 +36,144 @@ html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere
  #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}
  #board #plan button.free{box-shadow:inset 0 -3px #349582}
  #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}
+
+/* Only installed standalone guides reserve a navigation inset. */
+html:has(#labsPath){scroll-padding-top:var(--labs-clearance,0px)}
+html[data-labs-skin] :is(#clock,#clockB,#time,#stamp,time,#at,#elapsed,#hour,#metrics,output){
+ font-variant-numeric:tabular-nums;letter-spacing:normal;line-height:1.4;overflow-wrap:anywhere
+}
+html[data-labs-skin] :is(#clock,#clockB,#time,time){font-weight:650}
+html[data-labs-skin] :is(#clock,#clockB){font-size:clamp(15px,1.2vw,18px)}
+html[data-labs-skin] :is(.transport,.quickFilters,.actions){row-gap:8px}
+html[data-labs-skin] :is(#toggleQuick,#tools,#workViz,#roles:not([hidden]),#message:not(:empty)){
+ scroll-margin-block:6px
+}
+html[data-labs-skin="building-gym"] :is(#toggleQuick,#workViz),
+html[data-labs-skin="room-intelligence"] :is(#tools,#message:not(:empty)),
+html[data-labs-skin="occupancy-engine"] #roles{top:var(--labs-clearance,0px)}
+@media(max-width:680px),(pointer:coarse){
+ html[data-labs-skin] :is(.transport,.quickFilters,.actions,nav:not(#tabs)) :is(button,select):not([class]),
+ html[data-labs-skin] :is(#play,#step,#next,#prev,#reset,#run,#confirm,#diff,#refresh,#example,#point){min-height:44px}
+ html[data-labs-skin] input[type=range]{min-height:32px}
+}
+@media screen{
+ html[data-labs-skin][data-theme=dark]{
+  --ls-paper:#102027;--ls-pane:#192f39;--ls-ink:#ecf6f8;--ls-note:#bad0d8;--ls-edge:#42616b;--ls-mint:#80e4cf;
+  background:var(--ls-paper)
+ }
+ html[data-labs-skin][data-theme=dark] body{background-color:var(--ls-paper);color:var(--ls-ink)}
+ /* Explicit light work surfaces keep native map, heat and canvas legends paired. */
+ html[data-theme=dark][data-labs-skin]:not([data-labs-skin=fault]) body>:is(main,article,section,aside,form,nav,dialog,.paper,.workspace,.panel,.sheet,#content,#desk,#workViz,#workspace){
+  color:#17374a;background-color:#f5f9fa
+ }
+ html[data-theme=dark][data-labs-skin] body>:is(h1,h2,h3,header,p,small,label,footer,.legend,.line,.row,.caption,nav:not(:has(button)),#clock,#time,#stats,#summary,#stamp,#metrics){
+  color:var(--ls-ink);background-color:var(--ls-paper)
+ }
+ html[data-theme=dark][data-labs-skin] body>:is(header,footer,.line,.row,p)>:is(small,p,label){color:var(--ls-note)}
+ html[data-theme=dark][data-labs-skin] body>:is(header,footer,p,h1) a,
+ html[data-theme=dark][data-labs-skin] body>a:not([data-campus-entry]){color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin] body>:is(header,footer) :is(#time,time){color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin] :is(select,input:not([type=range]):not([type=checkbox]):not([type=radio])):not([class]){
+  background-color:#f4f9fb;color:#133341;border-color:#78929b
+ }
+ html[data-theme=dark][data-labs-skin] body>button:not([class]):not([aria-pressed=true]):not([disabled]){background-color:#195957;color:white}
+ html[data-theme=dark][data-labs-skin] body>header button:not([class]):not([aria-pressed=true]){color:#173447;background-color:#edf6f6}
+ html[data-theme=dark][data-labs-skin] body>details{color:#153548;background-color:#f3f8fa}
+ html[data-theme=dark][data-labs-skin] body>details>summary{color:#115477}
+ /* Recorded decay and indoor count tables. */
+ html[data-theme=dark][data-labs-skin=acoustic] body>main:has(#panel){background:var(--ls-paper)!important;color:var(--ls-ink)!important}
+ html[data-theme=dark][data-labs-skin=acoustic] main>section{background:#f6fafb;color:#183448}
+ html[data-theme=dark][data-labs-skin=acoustic] main>:is(header,footer,p){color:var(--ls-note)}
+ html[data-theme=dark][data-labs-skin=acoustic] main>footer a{color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin] body>header :is(strong,em,small,b):not(button *){color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin] body>:is(small,nav:not(:has(button))) a,
+ html[data-theme=dark][data-labs-skin] body>:is(#peakLink,.links a,#recordStatus){color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin=room-intelligence] body>[data-campus-entry]{color:var(--ls-mint)}
+ html[data-theme=dark][data-labs-skin=lift] body>:is(nav,#settings,#study,.workspace,.links,.tripLead){color:#163345;background-color:#f0f6fa}
+ html[data-theme=dark][data-labs-skin=lift] body>.links a{color:#075c58}
+ html[data-theme=dark][data-labs-skin=lift] body>label,
+ html[data-theme=dark][data-labs-skin=lift] body>label #robotLabel,
+ html[data-theme=dark][data-labs-skin=elevator-lab] body>:is(p,#context) p,html[data-theme=dark][data-labs-skin=elevator-lab] body>p{color:var(--ls-note)}
+ html[data-theme=dark][data-labs-skin=elevator-lab] body>div>section{color:#163345}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(#deck,#analysisPanel){color:#15364c;background:#f5f9fa;border-radius:12px}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] #stats strong{color:#a0cfff}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] #stats .bad{color:#ffb79a}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(#timeline,#byCount,#metrics,.stats,.controls,.explain,#timelineChart,table){background-color:#f3f8fa;color:#173448}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] body>:is(.blue,.amber){color:#98dbff}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] body>.amber{color:#ffcd87}
+ html[data-theme=dark][data-labs-skin=building-gym] body>:is(.inputs,.tabs,.tools,.sitePaths,.forms,.layout,.settings,.grid){background-color:#f5f9fa;color:#19384a}
+ html[data-theme=dark][data-labs-skin=building-gym] body>nav button:not([aria-pressed=true]){color:#17374a}
+ html[data-theme=dark][data-labs-skin=room-intelligence] body>:is(#tabs,.filters,.actions,.roomLinks){background-color:#f5f9fa;color:#19384a}
+ /* Native dark diagrams retain their own palette in day mode. */
+ html[data-theme=light]:is([data-labs-skin=fault],[data-labs-skin=lift]) body{background:#f8fbfb;color:#193443}
+ html[data-theme=light]:is([data-labs-skin=fault],[data-labs-skin=lift]) :is(header,footer,h1+p,header small,header i){color:#315663}
+ html[data-theme=light][data-labs-skin=fault] body>[data-campus-entry]{color:#07685b!important}
+ html[data-theme=light][data-labs-skin=fault] :is(nav,section,article,.switch,.meta){color:#edf6f6}
+ html[data-theme=light][data-labs-skin=fault] :is(main>p,main>label){color:#325566}
+ html[data-theme=light][data-labs-skin=lift] aside{color:#eff6ff}
+ html[data-theme=light][data-labs-skin=lift] body>:is(p,small,label,nav,nav label){color:#325566}
+
+ html[data-theme=dark][data-labs-skin=lift] #peakLink{background:#e6f5f3!important;color:#065953!important}
+ html[data-theme=dark][data-labs-skin=occupancy-engine] body>nav:not([id]) a{color:#125576!important;background:#edf7f8}
+}
+
+/* The controls switch palette independently of the daylight and BIM canvases. */
+html[data-theme=dark][data-labs-skin]{
+ --night-surface:#192f39;--night-ink:#e5f3fb;--night-hint:#b1c6d6;--night-inset:#213c48;
+ --night-amber:#493822;--night-accent:#80e4cf;--night-warm:#ffbf81;
+}
+html[data-theme=dark]:is([data-labs-page=lighting],[data-labs-page=twin],[data-labs-frame]) body>main,
+html[data-theme=dark][data-labs-page=lighting] body>nav{background:var(--ls-paper)!important;color:var(--ls-ink)!important}
+html[data-theme=dark]:is([data-labs-page=twin],[data-labs-page=air-replay],[data-labs-page=lighting],[data-labs-frame]){
+ color-scheme:dark
+}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(main>aside,main>article>aside,main>section,main>.layout>aside,main>.layout>section,main>header){
+ background:var(--ls-pane);color:var(--ls-ink);border-color:var(--ls-edge)
+}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header) :is(h2,small,.note,.caption,.times,.summary span,.summary strong,.opts label,.timeHead,.timeHead b,#info,.row small){
+ color:var(--ls-note)
+}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header) :is(.summary b,h2,.timeHead b,a,output){color:var(--ls-mint)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting],[data-labs-page=twin]) :is(aside,main>header,nav) :is(select,button:not([aria-pressed=true]):not(.on):not(.primary):not(.active):not([aria-selected=true])){
+ background-color:#274553;color:var(--ls-ink);border-color:var(--ls-edge)
+}
+html[data-theme=dark][data-labs-page=twin] :is(#controls,#reviewRooms,#forecast,#archive) :is(.stats div,.metric,.metrics div,.card,.cells>*,.kpis>*){
+ color:#193746
+}
+html[data-theme=dark][data-labs-page=twin] main>section{color:var(--ls-ink)}
+html[data-theme=dark][data-labs-page=twin] main>section :is(select,button:not([aria-pressed=true])){color:#1c4051}
+html[data-theme=dark][data-labs-page=air-replay] #story,
+html[data-theme=dark][data-labs-page=air-replay] #story details{background:var(--ls-pane);color:var(--ls-ink);border-color:var(--ls-edge)}
+html[data-theme=dark][data-labs-page=air-replay] #story .st-nav{background:#21444a}
+html[data-theme=dark][data-labs-page=air-replay] #story :is(.st-nav b,h2,h3,.st-fine,.st-key,a,.st-nav span){color:var(--ls-mint)}
+html[data-theme=dark][data-labs-page=air-replay] #story :is(button:not([aria-pressed=true]):not(.live),select){background:#294754;color:var(--ls-ink);border-color:var(--ls-edge)}
+html[data-theme=dark][data-labs-page=air-replay] #story :is(.st-metrics,.st-plot,.st-chart){color:#193747}
+html[data-labs-page=air-replay] body>:is(header,h1,p){width:min(1100px,94%);margin-inline:auto}
+
+html[data-theme=dark][data-labs-page=air-replay] #story :is(#bRead,#spaceInfo,#bimPanel>small,.st-guide>*,#stRead,#stWhy){color:var(--ls-note)}
+html[data-theme=dark][data-labs-page=air-replay] #story .st-guide .st-title{color:var(--ls-ink)}
+html[data-theme=dark][data-labs-page=air-replay] body>main{color-scheme:light}
+html[data-theme=dark][data-labs-page=twin] main :is(.row>small,.row>label,#status,#clock,#reviewRooms>strong,#vent){color:var(--ls-note)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.ls-note,.ls-note a,.ls-note .context, .line small,#scope,#base,#diff,#amount,#numbers small,.key,.key span,#feedback,.sun,#reason,#impact p,#impact small,#weatherText,#detail,#legend span,#daytotal,#lux,#lux b,footer,details p,details summary,details p a,.layout label){color:var(--ls-note)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(#effect,#csv,#request #undo,#preview,.tabs button:not(.active):not([aria-pressed=true])){background:#24424e;color:var(--ls-ink);border-color:var(--ls-edge)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.layout,.roomIntro){background-color:var(--ls-paper);color:var(--ls-ink)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .layout :is(small,.key,.sun,#feedback,#reason,#daytotal,#lux,#detail,#legend span){color:var(--ls-note)}
+html[data-theme=dark]:is([data-labs-page=lighting],[data-labs-frame]) main #scene :is(.key,button),html[data-theme=dark] main select#city{background:#eef7fb!important;color:#133448!important}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main :is(.timeHead label,#profile p,.overlay #head,.overlay #sub,#sunPanel details summary,.roomIntro p){color:var(--ls-note)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #experiment #ab{color:#1d4051}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .row>div>p,
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #sunPanel details summary{color:var(--ls-note)!important}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #tourIntro #tourText{color:#143a46!important}
+html[data-theme=dark][data-labs-skin=lift] body>main{background:#0d1b27!important;color:#e6f2fa!important}
+html[data-theme=dark][data-labs-skin=occupancy-engine] body>#deck{background:#112c3a;color:#f4fafc}
+html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #levels button{background:#224258;color:#edf6ff}
+html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #levels button[aria-pressed=true]{outline:2px solid #7bdbcc}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #view .tools button{background:#294350;color:#f1f6fa}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .stats div :is(b,strong),
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main .stats div{color:#1e4356}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main section>.caption{color:var(--ls-note)}
+html[data-theme=dark][data-labs-skin=occupancy-engine] #deck #snapshot :is(#headline,#difference,.cap small,#nextStep){color:var(--ls-note)}
+html[data-theme=dark]:is([data-labs-frame],[data-labs-page=lighting]) main #sunPanel details summary{color:#163f46!important}
 </style><template id="guideSkin"><style>
  :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
  :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
@@ -84,6 +222,35 @@ html:lang(ja) body *:not(pre):not(code){word-break:normal;overflow-wrap:anywhere
  .actions a{min-height:36px}
  @container(max-width:600px){.lead{align-items:start;gap:8px}.mark{width:28px;height:28px;border-radius:8px}.mark svg{width:18px;height:18px}.lead p{margin-left:-36px;margin-top:6px}}
  @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
+
+/* Shared guide navigation */
+:host{--paper:#f8fbfb;color-scheme:light}
+:host([data-night]){--paper:#102027;color-scheme:dark}
+section{background:var(--paper);border-radius:12px}
+.anchor{width:100%}
+nav{background:var(--paper);padding-block:5px}
+nav[data-pinned]{position:fixed;top:0;z-index:2;box-shadow:0 1px var(--line),0 6px 14px #001a2514}
+nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:44px}
+#theme{width:44px;flex:none;justify-content:center;font:24px/1 system-ui;border:1px solid var(--line);border-radius:10px;color:var(--accent)}
+#theme:hover,#theme:focus-visible{background:var(--wash)}
+#systemTheme{padding-inline:10px;border:1px solid var(--line);border-radius:9px}
+#systemTheme[aria-pressed=true]{color:var(--label);background:var(--button)}
+.actions{gap:4px 14px}
+.intro{padding-bottom:12px}
+@container(max-width:425px){
+ .crumbs{gap:5px}
+ .crumbs a{min-width:44px}
+ .crumbs a svg,#toggle:after{display:none}
+ .langtools{gap:4px}
+ #language{padding-inline:2px;max-width:72px}
+ #toggle{padding-inline:7px}
+}
+@container(max-width:320px){
+ .crumbs .up,.crumbs .sep{display:none}
+ #toggle{font-size:11px;padding-inline:5px}
+ .langtools{gap:3px}
+}
+@media(forced-colors:active){#theme,#toggle{border:1px solid ButtonText}}
 </style></template><script src="/demo/room-intelligence/locale.js"></script><title>Room Intelligence · Aetherion</title><script defer src="/demo/guide.js"></script>
 <style>
 *{box-sizing:border-box}

@@ -1,5 +1,21 @@
 ;(()=>{
- if(self!==top)return
+ if(self!==top){
+  // Studio tabs share their parent preference without a second header.
+  if(location.pathname.startsWith('/demo/building-gym/lighting/')){
+   try{
+    const parentRoot=window.parent.document.documentElement
+    if(window.parent.location.pathname.endsWith('/lighting/studio.html')){
+     document.documentElement.dataset.labsSkin='building-gym'
+     document.documentElement.dataset.labsFrame=location.pathname.split('/').pop().split('.')[0]
+     document.documentElement.dataset.theme=parentRoot.dataset.theme||'light'
+     const css=document.createElement('link')
+     css.rel='stylesheet';css.href='/demo/compact.css'
+     document.head.append(css)
+    }
+   }catch{}
+  }
+  return
+ }
  const pages={
  "/demo/acoustic/room-decay/replay.html": [
   "음향 설계자",
@@ -619,10 +635,13 @@
  if(entry&&at===8)entry.textContent=ui('조명 스튜디오','Lighting studio','照明スタジオ')
  const [role,topic,action,result,id,up,source]=record
  const home=ui('/ko/','/','/ja/'),parent=up.replace('/ko/',home),project=source.replace('/ko/',home)
- const {backgroundColor:bg}=getComputedStyle(document.body)
- const [r,g,b,a=1]=(bg.match(/[\d.]+/g)||[]).map(Number)
- const dark=a>0&&(.2126*r+.7152*g+.0722*b)<125
-
+ const root=document.documentElement
+ const delegated=['/demo/elevator-lab/index.html','/demo/occupancy-engine/index.html'].includes(key)
+ const system=matchMedia('(prefers-color-scheme: dark)')
+ const valid=value=>value==='light'||value==='dark'
+ const loadTheme=()=>{try{return localStorage.getItem('labs-theme')}catch{return null}}
+ let preference=loadTheme()
+ const current=()=>valid(preference)?preference:system.matches?'dark':'light'
  const compact=document.createElement('link');compact.rel='stylesheet';compact.href='/demo/compact.css'
 
  if(failure||lighting){
@@ -648,7 +667,7 @@
  document.body.prepend(host)
  const shadow=host.attachShadow({mode:'open'})
  host.lang=lang
- host.toggleAttribute('data-night',dark)
+ host.toggleAttribute('data-night',current()==='dark')
  host.style.setProperty('--rail',failure?'1120px':lighting?'1440px':'1240px')
  host.style.setProperty('--gutter',failure?'4%':lighting?'3%':'clamp(12px,3vw,36px)')
  const arrow='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m5-5L3 8l5 5"/></svg>'
@@ -665,8 +684,8 @@
  const symbol='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[group]+'"/></svg>'
  const book='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>'
  shadow.innerHTML=`${document.getElementById('guideSkin')?.innerHTML||'<link rel="stylesheet" href="/demo/guide.css">'}<section aria-label="${ui('데모 안내','Demo guide','デモガイド')}"><div class="inner">
- <nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}">${arrow}Labs</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(ui('프로젝트 소개','Project','概要')):(ui(lighting?'빌딩 에너지':'상위 데모','Parent demo','親デモ'))}</a></div>
- <div class="langtools"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav>
+ <div class="anchor"><nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}">${arrow}Labs</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(ui('프로젝트 소개','Project','概要')):(ui(lighting?'빌딩 에너지':'상위 데모','Parent demo','親デモ'))}</a></div>
+ <div class="langtools"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav></div>
  <div class="intro"><div class="lead"><span class="mark">${symbol}</span><div><strong>${topic}</strong><p>${action}</p></div></div>${lighting?'<button id="launch">'+ui('1분 체험 시작 →','Start 1-minute tour →','1分で体験 →')+'</button>':''}</div>
  <div id="more" hidden><b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui(lighting?'제어 설정 보기 ↓':'첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
@@ -681,6 +700,86 @@
   if(e.key==='Escape'&&!more.hidden){expand(false);get('toggle').focus()}
  })
  const get=k=>shadow.getElementById(k),bar=shadow.querySelector('section')
+ // The two standalone controls own their pages. Mirror their state only.
+ let themeButton,autoButton
+ const themeName=value=>value==='dark'?ui('다크','Dark','ダーク'):ui('라이트','Light','ライト')
+ function paint(){
+  const value=delegated&&valid(root.dataset.theme)?root.dataset.theme:current()
+  const night=value==='dark'
+  host.toggleAttribute('data-night',night)
+  if(delegated)return
+  root.dataset.theme=value
+  const next=themeName(night?'light':'dark')
+  const label=ui(next+' 테마로 전환','Switch to '+next.toLowerCase()+' theme',next+'テーマに切り替える')
+  themeButton.title=label
+  themeButton.setAttribute('aria-label',label)
+  themeButton.textContent=night?'☀':'☾'
+  autoButton.setAttribute('aria-pressed',String(!valid(preference)))
+  autoButton.textContent=ui('시스템 테마','Use system theme','端末の設定に従う')+(!valid(preference)?' ✓':'')
+  if(key.endsWith('/studio.html')){
+   for(const frame of document.querySelectorAll('iframe')){
+    const child=frame.contentDocument?.documentElement
+    if(child)child.dataset.theme=value
+   }
+  }
+ }
+ function choose(value){
+  preference=value
+  try{if(value)localStorage.setItem('labs-theme',value);else localStorage.removeItem('labs-theme')}catch{}
+  paint()
+ }
+ if(delegated){
+  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme']})
+ }else{
+  root.dataset.labsPage=key.split('/').at(-2)
+  root.dataset.labsSkin=failure?'fault':key==='/demo/elevator-lab/campus/index.html'?'lift':group
+  themeButton=document.createElement('button')
+  themeButton.id='theme'
+  themeButton.type='button'
+  themeButton.onclick=()=>choose(current()==='dark'?'light':'dark')
+  get('language').after(themeButton)
+  autoButton=document.createElement('button')
+  autoButton.id='systemTheme'
+  autoButton.type='button'
+  autoButton.onclick=()=>choose(null)
+  more.querySelector('.actions').append(autoButton)
+  for(const frame of document.querySelectorAll('iframe'))frame.addEventListener('load',paint)
+ }
+ system.addEventListener('change',paint)
+ addEventListener('storage',event=>{
+  if(event.key===null||event.key==='labs-theme'){preference=loadTheme();paint()}
+ })
+ paint()
+
+ // Pin just the navigation row. Keep the original slot in the layout.
+ const slot=shadow.querySelector('.anchor'),nav=slot.firstElementChild
+ let scheduled=false
+ function positionNav(){
+  scheduled=false
+  const box=slot.getBoundingClientRect()
+  const height=nav.offsetHeight
+  const pin=box.top<0&&innerHeight>=360&&height<innerHeight/3
+  const offset=innerHeight>=360?height+6:0
+  root.style.setProperty('--labs-clearance',offset+'px')
+  if(pin){
+   slot.style.height=height+'px'
+   nav.style.left=box.left+'px'
+   nav.style.width=box.width+'px'
+  }else if(nav.hasAttribute('data-pinned')){
+   slot.style.removeProperty('height')
+   nav.style.removeProperty('left')
+   nav.style.removeProperty('width')
+  }
+  nav.toggleAttribute('data-pinned',pin)
+ }
+ function queueNav(){
+  if(!scheduled){scheduled=true;requestAnimationFrame(positionNav)}
+ }
+ new ResizeObserver(queueNav).observe(nav)
+ new ResizeObserver(queueNav).observe(slot)
+ addEventListener('resize',queueNav)
+ addEventListener('scroll',queueNav,{passive:true})
+ positionNav()
  get('language').value=lang
  get('language').onchange=()=>{
   const value=get('language').value
@@ -700,7 +799,11 @@
    document.querySelector('#walk button:not([hidden])')?.focus({preventScroll:true})
   }
  }
- get('toggle').onclick=()=>expand(get('more').hidden)
+ get('toggle').onclick=()=>{
+  const opening=more.hidden
+  expand(opening)
+  if(opening&&nav.hasAttribute('data-pinned'))bar.scrollIntoView({block:'start',behavior:'instant'})
+ }
  get('float').onclick=()=>{expand(true);bar.scrollIntoView({block:'start'});get('toggle').focus({preventScroll:true})}
  const floating=get('float')
  let pending=0
@@ -716,7 +819,7 @@
    floating.style.visibility=covered?'hidden':'visible'
   })
  }
- new IntersectionObserver(([e])=>{floating.hidden=e.isIntersecting;checkOverlap()}).observe(bar)
+ new IntersectionObserver(([e])=>{floating.hidden=e.isIntersecting||innerHeight>=360;checkOverlap()}).observe(bar)
  addEventListener('scroll',checkOverlap,{passive:true})
  addEventListener('resize',checkOverlap)
  get('go').onclick=()=>{
