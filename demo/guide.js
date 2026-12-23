@@ -646,6 +646,10 @@
   ui('재생한 뒤, 예비 팬 기동에 실패하면 몇 명이 영향을 받는지 비교하세요.','Press play, then try a failed start and compare how many people lose air.','再生してから起動失敗に切り替え、影響を受ける人数を比べます。'),
   ui('10분에 고장, 20분에 예비 팬 요청, 45분에 수리를 진행합니다. 방을 눌러 같은 시각의 CO₂를 비교하세요.','The fans trip at minute 10. Standby is requested at 20 and repair begins at 45. Select a room to compare CO₂.','10分に停止、20分に予備機へ指令、45分に修理を開始します。部屋を選んでCO₂を比較してください。'),
   'play')
+ if(key==='/demo/room-intelligence/visitor.html')record.splice(1,3,
+  ui('빈 회의실을 예약하고 찾아가 볼까요?','Can you book a room and find it?','空き会議室を予約して、行き方を確認しましょう'),
+  ui('방을 고르고 모의 예약을 누른 뒤 내 예약에서 길을 확인하세요.','Choose a room and select Book demo. Open your bookings for directions.','部屋を選んで模擬予約し、自分の予約から経路を確認します。'),
+  ui('방의 위치와 로비에서의 거리를 확인하세요. 예약이 겹치면 다른 시간을 선택할 수 있습니다.','Check the distance from the lobby. If the room is taken, try another time.','ロビーからの距離を確認します。予約が重なった場合は時間を変更できます。'))
  const entry=document.querySelector('[data-campus-entry] span')
  if(entry&&failure)entry.textContent=ui('100층 환기 장애 대응','Explore ventilation across 100 floors','100階の換気障害対応')
  if(entry&&key==='/demo/room-intelligence/visitor.html')entry.textContent=ui('회의실 600개 검색','Search 600 meeting rooms','会議室600室から検索')
@@ -706,10 +710,14 @@
  shadow.innerHTML=`${skin}<section aria-label="${ui('데모 안내','Demo guide','デモガイド')}"><div class="inner">
  <div class="anchor"><nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}">${arrow}${ui('에테리온 오픈소스', 'Aetherion Open Source', 'エテリオンのオープンソース')}</a><i class="sep"></i><a class="up" href="${parent}">${parent===project?(ui('프로젝트 소개','Project','概要')):(ui(lighting?'빌딩 에너지':'상위 데모','Parent demo','親デモ'))}</a></div>
  <div class="langtools"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav></div>
- <div class="intro"><div class="lead"><span class="mark">${symbol}</span><div><strong>${topic}</strong><p>${action}</p></div></div>${lighting?'<button id="launch">'+ui('1분 체험 시작 →','Start 1-minute tour →','1分で体験 →')+'</button>':''}</div>
+ <div class="intro"><div class="lead"><span class="mark">${symbol}</span><div><strong>${topic}</strong><p>${action}</p></div></div></div>
  <div id="more" hidden><b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui(lighting?'제어 설정 보기 ↓':'첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
  const more=shadow.getElementById('more')
+ const browse=document.createElement('a')
+ browse.href=home+'?lang='+lang+'#demos'
+ browse.textContent=ui('다른 데모 찾기','Find another demo','他のデモを探す')
+ more.querySelector('.actions').append(browse)
  if(['building-gym','room-intelligence','occupancy-engine','building-failure-lab'].includes(group)){
   const link=document.createElement('a')
   link.href='/demo/building-gym/operations/?lang='+lang
@@ -830,14 +838,6 @@
   get('more').hidden=!on;get('toggle').setAttribute('aria-expanded',on)
 
  }
- if(lighting){
-  get('launch').onclick=()=>{
-   expand(false)
-   if(document.getElementById('walk').hidden)document.getElementById('startWalk').click()
-   document.getElementById('walk').scrollIntoView({block:'start'})
-   document.querySelector('#walk button:not([hidden])')?.focus({preventScroll:true})
-  }
- }
  get('toggle').onclick=()=>{
   const opening=more.hidden
   expand(opening)
@@ -864,9 +864,9 @@
  get('go').onclick=()=>{
   let node=lighting?document.getElementById('mode'):document.getElementById(id)
   if(key.endsWith('/room-intelligence/campus/twin/index.html'))node=document.getElementById('room')
-  if(key.endsWith('/lighting/studio.html'))node=document.querySelector('button[onclick="showView(1)"]')
+  if(key.endsWith('/lighting/studio.html'))node=document.querySelector('nav button[aria-pressed="true"]')||document.querySelector('button[onclick="showView(1)"]')
   if(key.includes('/room-intelligence/')&&key.endsWith('/visitor.html')){
-   node=document.querySelector('#view [data-key="start"]')||document.querySelector('#tabs button')||node
+   node=document.querySelector('#bookingQuick select')||document.querySelector('#view [data-key="start"]')||document.querySelector('#tabs button')||node
   }
   if(node){
    const details=node.closest('details:not([open])')
