@@ -50,7 +50,7 @@ const entries={
   "継続時間"
  ],
  "Restore supply ↺": [
-  "급기 복구 ↺",
+  "공기 공급 복구 ↺",
   "Restore supply ↺",
   "給気を復旧 ↺"
  ],
@@ -130,7 +130,7 @@ const entries={
   "表示角度"
  ],
  "Two floors with room carbon dioxide concentrations and supply paths": [
-  "두 층의 방별 이산화탄소 농도와 급기 경로",
+  "두 층의 방별 이산화탄소 농도와 공기가 들어오는 경로",
   "Two floors with room carbon dioxide concentrations and supply paths",
   "2フロアの各室の二酸化炭素濃度と給気経路"
  ],
@@ -145,7 +145,7 @@ const entries={
   "● 予備ファン"
  ],
  "┄ Offline": [
-  "┄ 급기 중단",
+  "┄ 공기 끊김",
   "┄ Offline",
   "┄ 給気停止"
  ],
@@ -160,7 +160,7 @@ const entries={
   "切替結果の比較"
  ],
  "Supply network": [
-  "급기망",
+  "공기 공급망",
   "Supply network",
   "給気ネットワーク"
  ],
@@ -180,7 +180,7 @@ const entries={
   "ノードを選ぶと故障を設定・解除できます。太枠は設定した故障です。各室に在室人数と現在のCO₂濃度（ppm）を表示します。"
  ],
  "Simulation only · Fixed occupancy, ideal mixing, 3 air changes/hour when online. Idle fan energy assumes empty rooms need no airflow. An outage can lower this estimate while interrupting service.": [
-  "모의 실험 전용 · 재실 인원 고정, 완전 혼합, 가동 시 시간당 3회 환기를 가정합니다. 빈방에는 급기가 필요 없다고 보고 팬의 낭비 에너지를 추정합니다. 고장으로 급기가 중단되면 이 추정치도 낮아질 수 있습니다.",
+  "모의 실험 전용 · 재실 인원 고정, 완전 혼합, 가동 시 시간당 3회 환기를 가정합니다. 빈방에는 환기가 필요 없다고 보고 팬의 낭비 에너지를 추정합니다. 고장으로 공기가 끊기면 이 추정치도 낮아질 수 있습니다.",
   "Simulation only · Fixed occupancy, ideal mixing, 3 air changes/hour when online. Idle fan energy assumes empty rooms need no airflow. An outage can lower this estimate while interrupting service.",
   "シミュレーション専用 · 在室人数は一定、完全混合、稼働時の換気回数は毎時3回と仮定します。無人の部屋には給気が不要とみなし、ファンの余分な消費電力を推定します。故障で給気が止まると推定値も下がる場合があります。"
  ],
@@ -525,14 +525,14 @@ const entries={
   "再開条件の仕組み"
  ],
  "Hourly mean": [
-  "시간당 환기 횟수",
+  "시간 평균",
   "Hourly mean",
-  "毎時換気回数"
+  "1時間平均"
  ],
  "Peak": [
-  "시간 평균",
+  "최고",
   "Peak",
-  "時間平均"
+  "最高"
  ],
  "Only normal hours count. Each new segment starts at 6 µg/m³. Shading follows the selected air exchange rate.": [
   "정상 시간만 집계합니다. 새 구간은 6 µg/m³에서 시작합니다. 음영은 선택한 환기 횟수입니다.",
@@ -849,41 +849,6 @@ const entries={
   "Air quality replay",
   "空気質の記録再生"
  ],
- "Air handling · Aetherion": [
-  "공조 설비 · Aetherion",
-  "Air handling · Aetherion",
-  "空調設備 · Aetherion"
- ],
- "AETHERION · SYNTHETIC": [
-  "AETHERION · 합성 데이터",
-  "AETHERION · SYNTHETIC",
-  "AETHERION · 合成データ"
- ],
- "Back to replay": [
-  "기록 재생으로 돌아가기",
-  "Back to replay",
-  "記録再生に戻る"
- ],
- "Air handling impact": [
-  "공조기 영향 범위",
-  "Air handling impact",
-  "空調機の影響範囲"
- ],
- "100 floors · 1,800 zones · 75 air handlers. No live data, real permissions or equipment control.": [
-  "100층 · 1,800구역 · 공조기 75대. 실시간 데이터, 실제 권한 또는 설비 제어를 사용하지 않습니다.",
-  "100 floors · 1,800 zones · 75 air handlers. No live data, real permissions or equipment control.",
-  "100フロア · 1,800区画 · 空調機75台。リアルタイムデータ、実際の権限や設備制御は使用しません。"
- ],
- "Find a unit or zone": [
-  "설비 또는 구역 찾기",
-  "Find a unit or zone",
-  "設備または区画を検索"
- ],
- "AHU or zone · C-F48-Z18": [
-  "공조기 또는 구역 · C-F48-Z18",
-  "AHU or zone · C-F48-Z18",
-  "空調機または区画 · C-F48-Z18"
- ],
  "Reset": [
   "초기화",
   "Reset",
@@ -898,21 +863,6 @@ const entries={
   "공조기",
   "Air handler",
   "空調機"
- ],
- "Open faults first. Search includes all units.": [
-  "미해결 장애를 먼저 표시합니다. 모든 설비를 검색할 수 있습니다.",
-  "Open faults first. Search includes all units.",
-  "未解決の障害を優先表示します。全設備を検索できます。"
- ],
- "W workspace · M meeting · ! over 5 min · × missing": [
-  "W 업무 공간 · M 회의실 · ! 5분 초과 · × 결측",
-  "W workspace · M meeting · ! over 5 min · × missing",
-  "W 執務室 · M 会議室 · ! 5分超 · × 欠測"
- ],
- "Inspect zone readings": [
-  "구역 관측값 점검",
-  "Inspect zone readings",
-  "区画の観測値を確認"
  ],
  "Zone": [
   "구역",
@@ -945,12 +895,12 @@ const entries={
   "故障を解除 ↺"
  ],
  "Standby air": [
-  "예비 급기 도달",
+  "예비 팬 공기 도착",
   "Standby air",
   "予備給気の到達"
  ],
  "All rooms online": [
-  "전 공간 급기 복구",
+  "모든 방에 공기 복구",
   "All rooms online",
   "全室の給気復旧"
  ],
@@ -970,7 +920,7 @@ const entries={
   "予備ファン"
  ],
  "offline": [
-  "공간 급기 중단",
+  "공기 끊긴 방",
   "offline",
   "室で給気停止"
  ],
@@ -985,7 +935,7 @@ const entries={
   "ppm 最大"
  ],
  "Offline rooms": [
-  "급기 중단 공간",
+  "공기 끊긴 방",
   "Offline rooms",
   "給気停止室数"
  ],
@@ -1005,12 +955,12 @@ const entries={
   "ファン消費量（kWh）"
  ],
  "Idle (kWh)": [
-  "불필요한 급기(kWh)",
+  "불필요한 환기(kWh)",
   "Idle (kWh)",
   "不要な給気（kWh）"
  ],
  "Supply lost": [
-  "급기 중단",
+  "공기 끊김",
   "Supply lost",
   "給気停止"
  ],
@@ -1040,12 +990,12 @@ const entries={
   "失敗"
  ],
  "Supply lost in": [
-  "급기 중단 공간",
+  "공기 끊긴 방",
   "Supply lost in",
   "給気停止室"
  ],
  "All spaces have supply.": [
-  "모든 공간에 급기 중입니다.",
+  "모든 방에 공기가 들어옵니다.",
   "All spaces have supply.",
   "全室に給気しています。"
  ],
@@ -1165,17 +1115,17 @@ const entries={
   "待機中"
  ],
  "Serving North": [
-  "북측 급기 중",
+  "북측에 공급 중",
   "Serving North",
   "北側に給気中"
  ],
  "Serving South": [
-  "남측 급기 중",
+  "남측에 공급 중",
   "Serving South",
   "南側に給気中"
  ],
  "Serving": [
-  "급기 중",
+  "공기 공급 중",
   "Serving",
   "給気中"
  ],
@@ -1200,7 +1150,7 @@ const entries={
   "主ファンの早期復旧は予備ファンの起動時間内に完了する必要があります"
  ],
  "Normal supply": [
-  "정상 급기",
+  "정상 공급",
   "Normal supply",
   "正常給気"
  ],
@@ -1215,17 +1165,17 @@ const entries={
   "切替期間"
  ],
  "Standby air in transit": [
-  "예비 팬 급기 이동 중",
+  "예비 팬 공기 이동 중",
   "Standby air in transit",
   "予備ファンの給気が到達中"
  ],
  "Standby supply": [
-  "예비 팬 급기",
+  "예비 팬 공급",
   "Standby supply",
   "予備ファンで給気"
  ],
  "Supply in transit": [
-  "급기 이동 중",
+  "공기 이동 중",
   "Supply in transit",
   "給気がダクトを通過中"
  ],
@@ -1250,7 +1200,7 @@ const entries={
   "起動中"
  ],
  "Running · air in transit": [
-  "가동 중 · 급기 이동 중",
+  "가동 중 · 공기 이동 중",
   "Running · air in transit",
   "稼働中 · 給気がダクトを通過中"
  ],
@@ -1544,16 +1494,6 @@ const entries={
   "Check one air handler",
   "空調機を1台点検"
  ],
- "open faults": [
-  "건 미해결 장애",
-  "open faults",
-  "件の未解決障害"
- ],
- "affected zones": [
-  "개 영향 구역",
-  "affected zones",
-  "区画に影響"
- ],
  "excluded": [
   "개 제외",
   "excluded",
@@ -1573,11 +1513,6 @@ const entries={
   "일치하는 공조기가 없습니다",
   "No matching unit",
   "該当する空調機がありません"
- ],
- "Try A-AHU-01 or reset the search.": [
-  "A-AHU-01을 입력하거나 검색을 초기화하세요.",
-  "Try A-AHU-01 or reset the search.",
-  "A-AHU-01を入力するか、検索をリセットしてください。"
  ],
  "Floors": [
   "층 범위",
@@ -1609,26 +1544,6 @@ const entries={
   "missing",
   "件欠測"
  ],
- "Zone mean": [
-  "구역 평균",
-  "Zone mean",
-  "区画平均"
- ],
- "Δ vs reduced": [
-  "환기 저하 대비 차이",
-  "Δ vs reduced",
-  "換気低下時との差"
- ],
- "Roll back simulation": [
-  "모의 조치 되돌리기",
-  "Roll back simulation",
-  "シミュレーションを元に戻す"
- ],
- "No open fault": [
-  "미해결 장애 없음",
-  "No open fault",
-  "未解決の障害なし"
- ],
  "Await fresh readings": [
   "새 관측값 대기",
   "Await fresh readings",
@@ -1639,11 +1554,6 @@ const entries={
   "Confirm simulated check",
   "模擬点検を確定"
  ],
- "Simulate recovery": [
-  "복구 모의 실험",
-  "Simulate recovery",
-  "復旧をシミュレート"
- ],
  "Indoor PM₂.₅ (µg/m³). Both paths start at Before with identical outdoor data and indoor emissions. Run (2 ACH) and Paused (0.3 ACH) show one hour later. Effect = Run minus Paused. Negative means lower with restart. Times can differ by room.": [
   "실내 PM₂.₅(µg/m³). 두 경우 모두 조치 전 농도와 외기 자료, 실내 배출량이 같습니다. 가동(시간당 2회 환기)과 정지(시간당 0.3회 환기)는 1시간 뒤의 값입니다. 효과는 가동값에서 정지값을 뺀 값으로 음수이면 재가동 시 농도가 더 낮습니다. 시각은 공간마다 다를 수 있습니다.",
   "Indoor PM₂.₅ (µg/m³). Both paths start at Before with identical outdoor data and indoor emissions. Run (2 ACH) and Paused (0.3 ACH) show one hour later. Effect = Run minus Paused. Negative means lower with restart. Times can differ by room.",
@@ -1653,11 +1563,6 @@ const entries={
   "같은 시간대는 유효한 최신 갱신 기록을 우선하고 최신 시각이 같은데 값이 다르면 모든 시나리오에서 제외합니다. 실내 초기값은 6 µg/m³입니다. 외기 관측값은 직전 한 시간을 대표하며 한 시간 질량수지 계산 동안 일정하다고 봅니다. 실내 완전 혼합, 외기 입자 전량 유입, 실내 발생원 없음, 시간당 입자 제거율 0.6을 가정합니다. 환기 횟수를 바꾸면 표시 기간 전체를 다시 계산합니다. 최신 관측까지 24시간을 표시합니다. 지연은 관측부터 제공자의 갱신까지이며 최초 수신 시각을 쓰지 않습니다. 60분 기준은 데모용입니다. 결측·지연 모의는 저장 자료에서 08시를 지우고 16시의 갱신 지연을 90분으로 설정합니다. 원본에는 두 문제 모두 없습니다. 안전이나 실제 건물 성능을 평가하지 않습니다.",
   "For duplicate hours, the latest valid update timestamp wins. Conflicting values at the same latest timestamp are excluded from every scenario. The indoor model starts at 6 µg/m³. Each outdoor reading represents the preceding hour, held constant for a one-hour mass balance. The room is well mixed, with full outdoor penetration, no indoor sources and particle removal of 0.6/h. Changing air exchange recomputes the entire displayed window. The 24 slots end at the latest observation. Delay is measured from observation to the provider’s update timestamp, not first delivery. The 60-minute cutoff is a demo assumption. Simulate gaps removes 08:00 and assigns a 90-minute update lag to 16:00 on the saved day. Neither issue occurred in the original archive. No assessment of safety or actual building performance.",
   "同じ時間帯では有効な最新更新を優先し、最新時刻が同じで値が異なる場合は全シナリオから除外します。室内初期値は6 µg/m³です。外気観測値は直前1時間を代表し、1時間の物質収支計算中は一定とします。室内は完全混合、外気粒子は全量流入、室内発生源はなく、粒子除去率は毎時0.6と仮定します。換気回数を変えると表示期間全体を再計算します。最新観測までの24時間を表示します。遅延は観測から提供元の更新までで、初回受信時刻は使いません。60分の基準はデモ用です。欠測・遅延の再現では保存日の8時を削除し、16時の更新遅延を90分に設定します。元の記録にはどちらの問題もありません。安全性や実際の建物性能は評価しません。"
- ],
- "Synthetic only. No real permissions or equipment control. 100 floors · 1,800 zones · 75 air handlers. Readings older than 5 minutes or missing either pollutant are excluded. Each unit supplies six zones per floor across four floors. Each 100 m² zone has a 3 m ceiling. Counts and measurement ages are deterministic synthetic examples. Fresh observations are used as starting values. Means weight each included zone equally. A reduced unit supplies 0.3 air changes/h. Recovery assumes 3 air changes/h, constant occupancy, 0.005 L/s CO₂ per person and no new particle release. PM₂.₅ deposition is 0.01/min. These projections are not measured results or health ratings. Rollback restores the scenario state in this tab. Reload resets all actions.": [
-  "합성 자료 전용이며 실제 권한이나 설비 제어는 없습니다. 100층 · 1,800구역 · 공조기 75대입니다. 5분이 지난 값이나 오염물질 하나라도 빠진 값은 제외합니다. 공조기 한 대는 4개 층에 걸쳐 층마다 6구역에 급기합니다. 구역당 면적은 100 m², 천장 높이는 3 m입니다. 인원과 관측 경과 시간은 고정 규칙으로 생성한 예시입니다. 최신 관측값을 초기값으로 쓰고 각 구역에 같은 가중치를 줍니다. 저하 시 시간당 0.3회 환기합니다. 복구 시 시간당 3회 환기, 일정한 인원, 1인당 CO₂ 발생량 0.005 L/s, 추가 입자 발생 없음으로 가정합니다. PM₂.₅ 침착률은 분당 0.01입니다. 예측은 실측이나 건강 평가가 아닙니다. 되돌리기는 이 탭의 시나리오 상태를 복원합니다. 새로고침하면 모든 조치가 초기화됩니다.",
-  "Synthetic only. No real permissions or equipment control. 100 floors · 1,800 zones · 75 air handlers. Readings older than 5 minutes or missing either pollutant are excluded. Each unit supplies six zones per floor across four floors. Each 100 m² zone has a 3 m ceiling. Counts and measurement ages are deterministic synthetic examples. Fresh observations are used as starting values. Means weight each included zone equally. A reduced unit supplies 0.3 air changes/h. Recovery assumes 3 air changes/h, constant occupancy, 0.005 L/s CO₂ per person and no new particle release. PM₂.₅ deposition is 0.01/min. These projections are not measured results or health ratings. Rollback restores the scenario state in this tab. Reload resets all actions.",
-  "合成データのみで、実際の権限や設備操作はありません。100フロア、1,800区画、空調機75台です。5分を超えた値や一方の汚染物質が欠測の記録は除外します。空調機1台が4フロアにわたり各階6区画に給気します。各区画は100 m²、天井高3 mです。人数と観測からの経過時間は固定規則による模擬例です。新しい観測を初期値とし、対象区画は等しい重みで平均します。低下時の換気は毎時0.3回です。復旧時は毎時3回換気、在室人数一定、1人当たりCO₂発生量0.005 L/s、粒子の追加発生なしと仮定します。PM₂.₅の沈着率は毎分0.01です。予測値は実測結果や健康評価ではありません。元に戻すとこのタブの状態を復元し、再読み込みで全操作をリセットします。"
  ],
  "Shading marks particle release from minute 10 to 35. The hood captures 75% of particles at the source. Ventilation dilutes both pollutants. The log samples every five minutes and stays fixed when you change the simulation. Late readings appear at their sample time only after receipt. Missing readings are never filled. Repeat deliveries are ignored. The chart header shows the newest sample by collection time. Notes compare the last available sample at confirmation with the first later sample received. Differences do not establish cause. No equipment connection or safety assessment.": [
   "음영은 10~35분 입자 발생 구간입니다. 후드는 발생원에서 입자의 75%를 포집하고 환기는 두 오염물질을 희석합니다. 기록은 5분마다 수집하며 모의 조건을 바꿔도 유지됩니다. 지연 기록은 수신한 뒤 원래 관측 시각에 표시합니다. 결측은 채우지 않고 중복 수신은 무시합니다. 그래프 상단에는 관측 시각 기준 최신값이 표시됩니다. 메모는 확인 당시 마지막으로 이용 가능한 기록과 이후 처음 수신한 후속 기록을 비교합니다. 차이만으로 원인을 확인할 수 없습니다. 설비 연결이나 안전 평가는 하지 않습니다.",
@@ -2934,15 +2839,15 @@ const entries={
   "Daily",
   "日別"
  ],
- "Fetching public readings… Showing": [
-  "공개 관측 조회 중… 현재 표시 자료",
-  "Fetching public readings… Showing",
-  "公開観測値を取得中… 表示中のデータ"
+ "Fetching public readings…": [
+  "공개 관측 조회 중…",
+  "Fetching public readings…",
+  "公開観測値を取得中…"
  ],
  "API snapshot": [
-  "API 조회 기록",
+  "새로 받은 관측 기록",
   "API snapshot",
-  "API取得記録"
+  "新しく取得した観測記録"
  ],
  "Fetch failed · Still showing": [
   "조회 실패 · 기존 표시 유지",
@@ -3375,49 +3280,14 @@ const entries={
   "汚染物質"
  ],
  "Snapshot": [
-  "현재 관측값",
+  "현재 · 합성값",
   "Snapshot",
-  "現在の観測値"
- ],
- "Reduced · +15 min": [
-  "환기 저하 · 15분 후",
-  "Reduced · +15 min",
-  "換気低下 · 15分後"
- ],
- "Normal · +15 min": [
-  "정상 · 15분 후",
-  "Normal · +15 min",
-  "正常 · 15分後"
- ],
- "Recovered · +15 min": [
-  "복구 · 15분 후",
-  "Recovered · +15 min",
-  "復旧 · 15分後"
- ],
- "Preview · +15 min": [
-  "예측 · 15분 후",
-  "Preview · +15 min",
-  "予測 · 15分後"
- ],
- "No current readings. Comparison unavailable. Check data coverage.": [
-  "최신 관측값이 없어 비교할 수 없습니다. 자료 수집 범위를 확인하세요.",
-  "No current readings. Comparison unavailable. Check data coverage.",
-  "最新の観測値がなく比較できません。データの取得範囲を確認してください。"
+  "現在・合成値"
  ],
  "Prior state restored.": [
   "이전 상태로 복원했습니다.",
   "Prior state restored.",
   "前の状態に戻しました。"
- ],
- "Model updated only. No command sent.": [
-  "모형만 갱신했습니다. 제어 명령은 보내지 않았습니다.",
-  "Model updated only. No command sent.",
-  "モデルのみ更新しました。制御指令は送信していません。"
- ],
- "Modeled recovery": [
-  "모의 복구",
-  "Modeled recovery",
-  "復旧試算"
  ],
  "meeting room": [
   "회의실",
@@ -3433,11 +3303,6 @@ const entries={
   "동일",
   "Same",
   "同一"
- ],
- "zones · +15 min modeled": [
-  "개 구역 · 15분 후 모의값",
-  "zones · +15 min modeled",
-  "区画 · 15分後の試算"
  ],
  "Explore all 100 floors": [
   "100개 층 전체 보기",
@@ -3455,7 +3320,7 @@ const entries={
   "スタジオ、ホール、資料室、実験室、オフィス、展示室"
  ],
  "Supply lost in Lab, Office, Gallery.": [
-  "실험실, 사무실, 전시실 급기 중단.",
+  "실험실, 사무실, 전시실에 공기가 끊겼습니다.",
   "Supply lost in Lab, Office, Gallery.",
   "実験室、オフィス、展示室で給気停止。"
  ],
@@ -3465,12 +3330,12 @@ const entries={
   "換気オン · 在室人数と発生条件は同一（10～35分） · 両方ともフード使用"
  ],
  "Standby fan · Serving North": [
-  "예비 팬 · 북측 급기 중",
+  "예비 팬 · 북측에 공급 중",
   "Standby fan · Serving North",
   "予備ファン · 北側給気中"
  ],
  "Standby fan · Serving South": [
-  "예비 팬 · 남측 급기 중",
+  "예비 팬 · 남측에 공급 중",
   "Standby fan · Serving South",
   "予備ファン · 南側給気中"
  ],
@@ -3525,7 +3390,7 @@ const entries={
   "受信 3/4 · 遅延 0 · 待機 1 · 欠測 0 · 重複 0"
  ],
  "3 offline · 32 affected · 2220 ppm max · 0.6750 kWh": [
-  "급기 중단 3곳 · 영향 32명 · 최고 2220 ppm · 0.6750 kWh",
+  "공기 끊긴 방 3곳 · 영향 32명 · 최고 2220 ppm · 0.6750 kWh",
   "3 offline · 32 affected · 2220 ppm max · 0.6750 kWh",
   "給気停止3室 · 影響32人 · 最大2220 ppm · 0.6750 kWh"
  ],
@@ -3534,15 +3399,80 @@ const entries={
   "Normal · Update +45.5 min · Indoor Δ +2.52 µg/m³",
   "正常 · 更新 +45.5分 · 室内変化量 +2.52 µg/m³"
  ],
- "6 open faults · 144 affected zones · 39 excluded": [
-  "미해결 장애 6건 · 영향 구역 144개 · 제외 39개",
-  "6 open faults · 144 affected zones · 39 excluded",
-  "未解決障害6件 · 影響144区画 · 除外39区画"
- ],
  "240 m³ · 5 air changes/h · 18 mg/min source": [
   "240 m³ · 시간당 5회 환기 · 발생량 18 mg/분",
   "240 m³ · 5 air changes/h · 18 mg/min source",
   "240 m³ · 毎時5回換気 · 発生量18 mg/分"
+ ],
+ "Reading history · 1 candidate · Missing": [
+  "관측 이력 · 후보 1건 · 결측",
+  "Reading history · 1 candidate · Missing",
+  "観測履歴 · 候補1件 · 欠測"
+ ],
+ "Reading history · 1 candidate · Conflict": [
+  "관측 이력 · 후보 1건 · 값 충돌",
+  "Reading history · 1 candidate · Conflict",
+  "観測履歴 · 候補1件 · 値の不一致"
+ ],
+ "Reading history · 1 candidate · Unknown": [
+  "관측 이력 · 후보 1건 · 미상",
+  "Reading history · 1 candidate · Unknown",
+  "観測履歴 · 候補1件 · 不明"
+ ],
+ "Reading history · 1 candidate · Delayed": [
+  "관측 이력 · 후보 1건 · 갱신 지연",
+  "Reading history · 1 candidate · Delayed",
+  "観測履歴 · 候補1件 · 更新遅延"
+ ],
+ "Reading history · 2 candidates · Normal": [
+  "관측 이력 · 후보 2건 · 정상",
+  "Reading history · 2 candidates · Normal",
+  "観測履歴 · 候補2件 · 正常"
+ ],
+ "Reading history · 2 candidates · Missing": [
+  "관측 이력 · 후보 2건 · 결측",
+  "Reading history · 2 candidates · Missing",
+  "観測履歴 · 候補2件 · 欠測"
+ ],
+ "Reading history · 2 candidates · Conflict": [
+  "관측 이력 · 후보 2건 · 값 충돌",
+  "Reading history · 2 candidates · Conflict",
+  "観測履歴 · 候補2件 · 値の不一致"
+ ],
+ "Reading history · 2 candidates · Unknown": [
+  "관측 이력 · 후보 2건 · 미상",
+  "Reading history · 2 candidates · Unknown",
+  "観測履歴 · 候補2件 · 不明"
+ ],
+ "Reading history · 2 candidates · Delayed": [
+  "관측 이력 · 후보 2건 · 갱신 지연",
+  "Reading history · 2 candidates · Delayed",
+  "観測履歴 · 候補2件 · 更新遅延"
+ ],
+ "24 hourly slots · Last observation 2026-12-20 23:00 SGT · Retrieved 2026-12-21 09:00 SGT": [
+  "24시간대 · 최종 관측 2026-12-20 23:00 SGT · 조회 2026-12-21 09:00 SGT",
+  "24 hourly slots · Last observation 2026-12-20 23:00 SGT · Retrieved 2026-12-21 09:00 SGT",
+  "24時間帯 · 最終観測 2026-12-20 23:00 SGT · 取得 2026-12-21 09:00 SGT"
+ ],
+ "API snapshot · stale (>2 h)": [
+  "새로 받은 관측 기록 · 2시간 넘게 지남",
+  "API snapshot · stale (>2 h)",
+  "新しく取得した観測記録 · 2時間以上経過"
+ ],
+ "3 changed of 24 shared hours since 2026-12-21 09:00 SGT · 0 new slots": [
+  "변경 3건 / 공통 24시간 · 기준 2026-12-21 09:00 SGT · 새 시간대 0개",
+  "3 changed of 24 shared hours since 2026-12-21 09:00 SGT · 0 new slots",
+  "変更3件 / 共通24時間 · 基準 2026-12-21 09:00 SGT · 新しい時間帯 0件"
+ ],
+ "4 hrs with different modes · 2 normal hours to restart. Both runs start in Run before the first shared hour.": [
+  "모드가 달라진 시간 4시간 · 정상 2시간이 이어지면 재개합니다. 두 경우 모두 첫 공통 시간 직전에는 가동 중으로 봅니다.",
+  "4 hrs with different modes · 2 normal hours to restart. Both runs start in Run before the first shared hour.",
+  "モードが変わった時間 4時間 · 正常が2時間続くと再開します。どちらも最初の共通時間の直前は稼働中とします。"
+ ],
+ "Simulated Run · 0 h gained · 4 h lost · net -4 h. Hold ↔ Wait only · 0 h.": [
+  "모의 가동 · 0시간 늘고 4시간 줄어 합계 -4시간. 보류 ↔ 대기만 바뀐 시간 0시간.",
+  "Simulated Run · 0 h gained · 4 h lost · net -4 h. Hold ↔ Wait only · 0 h.",
+  "模擬稼働 · 0時間増、4時間減、差し引き-4時間。保留 ↔ 待機だけの変化は0時間。"
  ],
  "Reading history · 1 candidate · Normal": [
   "관측 이력 · 후보 1건 · 정상",
@@ -3563,21 +3493,6 @@ const entries={
   "A · 미해결 2건 / B · 미해결 2건 / C · 미해결 2건",
   "A · 2 open / B · 2 open / C · 2 open",
   "A · 未解決2件 / B · 未解決2件 / C · 未解決2件"
- ],
- "Floors 1–4 · 24 zones · 8 meeting": [
-  "1~4층 · 24구역 · 회의실 8개",
-  "Floors 1–4 · 24 zones · 8 meeting",
-  "1～4階 · 24区画 · 会議室8室"
- ],
- "21 current · 2 stale · 1 missing": [
-  "유효 21개 · 유효시간 초과 2개 · 결측 1개",
-  "21 current · 2 stale · 1 missing",
-  "有効21件 · 期限切れ2件 · 欠測1件"
- ],
- "Same 21 zones · +15 min modeled": [
-  "동일한 21구역 · 15분 후 예측",
-  "Same 21 zones · +15 min modeled",
-  "同じ21区画 · 15分後の試算"
  ],
  "Time in minutes · 15′ pending": [
   "시간(분) · 15분 기록 수신 대기",
@@ -3643,11 +3558,6 @@ const entries={
   "17 / 60분",
   "17 / 60 min",
   "17 / 60分"
- ],
- "75 matches": [
-  "일치 75건",
-  "75 matches",
-  "75件該当"
  ],
  "Met · 1 h": [
   "도달 · 1시간",
@@ -4246,8 +4156,8 @@ const entries={
  ],
  "시간 평균": [
   "시간 평균",
-  "Peak",
-  "時間平均"
+  "Hourly mean",
+  "1時間平均"
  ],
  "지연": [
   "지연",
@@ -4413,11 +4323,6 @@ const entries={
   "0명 · 420",
   "0 ppl · 420",
   "0人 · 420"
- ],
- "A-AHU-01": [
-  "A-AHU-01",
-  "A-AHU-01",
-  "A-AHU-01"
  ],
  "1180 ppm": [
   "1180 ppm",
@@ -4723,6 +4628,11 @@ const entries={
   "주황 화살표는 햇빛 방향, 창 색은 모의 조명 출력입니다. 드래그 회전 · 휠/두 손가락 확대 · Shift+드래그 이동",
   "Orange shows sunlight direction. Window colors show simulated light output. Drag to rotate, scroll or pinch to zoom, and Shift-drag to pan.",
   "オレンジの矢印は日光の方向、窓の色は模擬照明出力です。ドラッグで回転、ホイールやピンチで拡大、Shift＋ドラッグで移動。"
+ ],
+ "Kitchen hood replay · Aetherion": [
+  "조리실 후드 비교 · Aetherion",
+  "Kitchen hood replay · Aetherion",
+  "調理室のフード比較 · Aetherion"
  ],
  "Kitchen": [
   "조리실",

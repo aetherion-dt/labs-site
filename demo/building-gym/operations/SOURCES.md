@@ -80,6 +80,35 @@ python3 check_clients.py portugal.zip >> validation-data.js
 python3 test_forecast.py
 ```
 
+## Meter check
+
+[Model versus meter](https://labs.atrn.ai/demo/building-gym/operations/?role=year#meterCheck) uses the normal-operation hours of the two rooftop units described under [Field units](#field-units), in the same units.js file.
+
+- Tuning and scored weeks never overlap. Colchester is tuned on 31 July – 30 September 2020 and scored on June–September 2021 (2,856 of 2,928 hours). Milford is tuned on 10–24 August 2021 and scored on 25 August – 29 September 2021 (845 of 864 hours).
+- `simulateMeter` calls the one-minute `heatStep` of model.js. Inputs are the hourly outdoor temperature, interpolated within the hour, and whether the unit runs. The zone starts from the logged indoor temperature after every gap. Cooling only, COP 3.5, 0.5 air changes per hour while off. Sunlight, humidity and occupancy are not inputs.
+- Six effective values are fitted by least squares on the tuning weeks with a coordinate search. They are area, heat gains while on and off, air changes, setpoint and fan power. `node fit_meter_check.cjs` prints them. They are not survey data and some sit at the edge of the allowed range, so read them as curve-fitting constants.
+- The unit counts as running above a tenth of its 95th percentile power. The learned schedule marks each hour of a weekday, Saturday or Sunday that ran at least half the time in the tuning weeks. The run-log case takes the same on/off state from the scored meter itself. It is the best case for a separate log.
+- Hourly error is the sum of absolute differences divided by the metered sum. Four-week totals use every 28-day window with at least 90% of its hours, 95 windows at Colchester and nine at Milford. The windows overlap. “Usual” is the median absolute error.
+- Repeating the average of the same hour and day type, without a heat balance, gives an hourly error of 47.8% at Colchester and 88.3% at Milford. The heat balance adds little hour by hour.
+- From September 2021 the Milford unit also ran at night (16% of the hours between 00:00 and 06:00 in the tuning weeks, 60% in the scored weeks). The dataset labels these weeks normal and gives no reason.
+- For the winter comparison, weekdays from January to 26 June 2025 are grouped by daytime mean temperature at Tallinn-Harku. The model covers 37 days below 2 °C and 34 above 12 °C. TalTech meter A has 19 and 24 such days, meter B 20 and 19.
+
+### Your own meter file
+
+The third tab, also at [?role=year&meter=own#meterCheck](https://labs.atrn.ai/demo/building-gym/operations/?role=year&meter=own#meterCheck), reads a CSV that a visitor chooses. `own-meter.js` parses and scores it in the browser and makes no request.
+
+- The file needs a time and a power column. Commas, semicolons and tabs, decimal commas, separate date and clock columns, AM/PM, UTF-8, EUC-KR, Shift_JIS and UTF-16 are recognized. A column in kWh becomes kW through the interval, and W, MW, Wh and MWh are converted. A column without a unit is read as kW, and the page says so. Title rows above the heading and lines starting with `#` are skipped.
+- Limits, forecasts, peaks, reactive power and running totals are passed over when the file also has the load. In a semicolon file, 366 beside 1,905 means thousands. Times from 01:00 to 24:00 name the end of a reading and move back by one interval.
+- A day or more of zeros counts as no use, and the page names it because a file cannot tell an idle building from a meter that was cut off.
+- Readings become hourly means. Hours with under 75% of their readings, blank or unreadable lines and negative values are left out and counted on the page. Clock times are used as written, without a time zone.
+- The file has no temperature, so the heat balance is not used. The average of the same hour on weekdays, Saturdays and Sundays in the first half of the recorded hours is repeated over the second half. The error measures are the ones above. At least 28 days are needed, 14 for each half.
+- Workbooks, missing or ambiguous dates, hours side by side in columns, two possible power columns, a column with one constant value, a comma that could be a thousand or a decimal, readings more than an hour apart, running totals, several meters in one list and files over 40 MB are refused with the reason.
+- The sample is the Colchester record for June–September 2021 from the Field RTU dataset (CC BY 4.0). It is a single cooling unit, so weather explains much of its error.
+
+`node own-meter.test.cjs` checks the formats, the refusals in three languages and the arithmetic against a separate calculation.
+
+`node meter-check.test.cjs` recomputes the published errors, checks that the scored meter does not leak into the model and confirms that the constants sit at a minimum of the tuning weeks.
+
 ## Office load review
 
 [Compare buildings](https://labs.atrn.ai/demo/building-gym/operations/?role=portfolio) uses every office column in BDG2 (296), including incomplete records. The separate forecast evaluation above requires 180 paired days and retains 277 offices. Office IDs follow office column order. The [BDG2 attribution](https://doi.org/10.1038/s41597-020-00712-x) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) apply to the derived office tables, charts and exports. No customer or device relationship to the lighting simulation is implied.

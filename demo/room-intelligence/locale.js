@@ -9,6 +9,41 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "합성 단지 · 3개 동 · 100개 층 · 600실. 실제 예약·접근 권한과 연결되지 않은 모의 화면입니다. 이 탭의 상태는 새로고침하면 사라집니다.": [
+  "합성 단지 · 3개 동 · 100개 층 · 600실. 실제 예약·접근 권한과 연결되지 않은 모의 화면입니다. 이 탭의 상태는 새로고침하면 사라집니다.",
+  "Simulated campus with 3 buildings, 100 floors and 600 rooms. It is not connected to real bookings or access rights. Reloading clears this tab's changes.",
+  "3棟、100フロア、600室の模擬キャンパスです。実際の予約や入退室権限とは連動しません。再読み込みするとこのタブの変更は消えます。"
+ ],
+ "내 예약 0건": [
+  "내 예약 0건",
+  "My bookings (0)",
+  "自分の予約（0件）"
+ ],
+ "09:00 시작 가능 4실": [
+  "09:00 시작 가능 4실",
+  "09:00 · 4 rooms free",
+  "09:00から 4室"
+ ],
+ "C동 1층": [
+  "C동 1층",
+  "Building C, 1F",
+  "C棟 1階"
+ ],
+ "B동 1층": [
+  "B동 1층",
+  "Building B, 1F",
+  "B棟 1階"
+ ],
+ "A동 1층": [
+  "A동 1층",
+  "Building A, 1F",
+  "A棟 1階"
+ ],
+ "회의실 6개로 예약부터 체크인까지 해 보기": [
+  "회의실 6개로 예약부터 체크인까지 해 보기",
+  "Go from booking to check-in with six rooms",
+  "6室で予約からチェックインまで試す"
+ ],
  "합성 실험": [
   "합성 실험",
   "Synthetic scenario",
@@ -1073,6 +1108,11 @@ const entries={
   "남은 시간 없음",
   "No time left",
   "残り時間なし"
+ ],
+ "내 예약과 겹침": [
+  "내 예약과 겹침",
+  "Overlaps your booking",
+  "自分の予約と重複"
  ],
  "예약 중복": [
   "예약 중복",
@@ -2569,10 +2609,10 @@ const entries={
   "Choose a time that ends by 18:00.",
   "18時までに終了するよう時間を変更してください。"
  ],
- "가능한 방이 없습니다. 빈 방만 필터를 끄면 대체 시간을 볼 수 있습니다.": [
-  "가능한 방이 없습니다. 빈 방만 필터를 끄면 대체 시간을 볼 수 있습니다.",
-  "No rooms available. Turn off Available only to see other times.",
-  "空室なし。空室のみを解除すると代替時間が表示されます。"
+ "이 시간에는 가능한 방이 없습니다.": [
+  "이 시간에는 가능한 방이 없습니다.",
+  "No room is free at this time.",
+  "この時間に空いている部屋はありません。"
  ],
  "검색어 또는 인원·설비 조건을 변경하세요.": [
   "검색어 또는 인원·설비 조건을 변경하세요.",

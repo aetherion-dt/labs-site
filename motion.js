@@ -93,6 +93,38 @@
      for(let path of [pts,legs]){line(path,col,4);for(let [u,v] of path)dot(u,v,5,col)}
     }
    }
+  }else if(k==='occupancy-engine'){
+   const hatch=(x,y,w,h,col)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let i=-h;i<w;i+=11)line([[x+i,y+h],[x+i+h,y]],col,3);c.restore()}
+   rect(38,34,524,196,'#1f4351',6)
+   const zones=[[46,42,150,84],[204,42,168,84],[380,42,174,84],[46,152,238,70],[292,152,262,70]]
+   zones.forEach(([x,y,w,h],i)=>{
+    rect(x,y,w,h,'#102f3c',3)
+    if(i===2){hatch(x,y,w,h,'#7a5334');line([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],amber,2);return}
+    const pulse=(t*.5+i*.23)%1
+    c.beginPath();c.arc(x+w/2,y+h/2,8+34*pulse,0,tau);c.strokeStyle='rgba(117,246,209,'+(.55*(1-pulse))+')';c.lineWidth=2;c.stroke()
+    for(let n=0;n<[4,3,0,6,2][i];n++)dot(x+20+(w-40)*(.5+.46*sin(t*.31+n*2.1+i)),y+16+(h-32)*(.5+.44*cos(t*.27+n*1.7+i)),5,i===4?blue:mint)
+   })
+   const now=Math.floor(t*2.2)%34
+   for(let i=0;i<34;i++){
+    const x=40+i*15.4,h=18+34*Math.abs(sin(i*.31+.5))*(i<4||i>29?.35:1)
+    if(i>18&&i<25)hatch(x,268,11,60,'#7a5334')
+    else rect(x,328-h,11,h,i===now?amber:'#2f8f80',2)
+   }
+  }else if(k==='room-intelligence'){
+   const at=132+((t*21)%400)
+   for(let r=0;r<6;r++){
+    const y=38+r*48
+    rect(38,y,72,36,'#1f4351',6)
+    for(let n=0;n<[2,3,4,2,3,5][r];n++)dot(52+n*11,y+18,3.6,blue)
+    rect(124,y,440,36,'#102f3c',6)
+   }
+   const booked=[[0,0,96],[0,250,74],[1,60,140],[2,130,84],[2,300,130],[3,30,70],[3,210,96],[4,0,60],[4,330,90],[5,90,110]]
+   for(const [r,x,w] of booked)rect(128+x,42+r*48,w,28,'#3b6473',5)
+   const y=42+48,late=at>248
+   c.save();c.setLineDash([7,5]);c.beginPath();c.roundRect(346,y,132,28,5);c.strokeStyle=late?mint:amber;c.lineWidth=2.5;c.stroke();c.restore()
+   if(late)rect(346,y,132,28,'rgba(117,246,209,.26)',5);else rect(346,y,132,28,'rgba(255,216,128,.28)',5)
+   rect(128+214,42+5*48,150,28,'rgba(117,246,209,.9)',5)
+   line([[at,26],[at,326]],'#dff8f1',2);dot(at,26,6,'#dff8f1')
   }else{
    const img=canvas.previousElementSibling
    if(!img.naturalWidth)return
@@ -120,7 +152,7 @@
   start()
  })
  for(const img of document.querySelectorAll('img[data-kind]')){
-  if(['room-intelligence','occupancy-engine','hood'].includes(img.dataset.kind))continue
+  if(img.dataset.kind==='hood')continue
   const wrap=document.createElement('span'),canvas=document.createElement('canvas')
   wrap.className='plate';canvas.dataset.kind=img.dataset.kind;canvas.width=900;canvas.height=540
   canvas.setAttribute('aria-hidden','true')

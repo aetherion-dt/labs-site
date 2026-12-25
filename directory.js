@@ -9,14 +9,25 @@
  const close=panel.querySelector('#dirClose')
  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
  const index=sections.map(s=>[s,[...s.querySelectorAll('a')].map(a=>
-  [a,norm(a.dataset.tags+' '+a.textContent+' '+a.pathname)])])
+  [a,norm(a.dataset.tags+' '+a.textContent+' '+a.pathname),a.dataset.tags.split(/\s+/)])])
+ // A word of one Korean syllable is part of many others, so 비 (rain) must stand alone where some demo has it alone.
+ const alone=t=>/^\p{sc=Hang}$/u.test(t)&&index.some(([,links])=>links.some(([,,words])=>words.includes(t)))
+ const match=t=>{
+  if(alone(t))return ([,,words])=>words.includes(t)
+  const forms=[t]
+  if(/^[a-z]{4,}s$/.test(t))forms.push(t.slice(0,-1))
+  if(/^[a-z]+(s|x|z|ch|sh)es$/.test(t))forms.push(t.slice(0,-2))
+  if(/^[a-z]{3,}ies$/.test(t))forms.push(t.slice(0,-3)+'y')
+  return ([,text])=>forms.some(form=>text.includes(form))
+ }
  function filter(){
-  const terms=input.value.trim().split(/\s+/).map(norm).filter(Boolean)
+  const terms=input.value.trim().split(/\s+/).map(norm).filter(Boolean).map(match)
   let count=0
   for(const [section,links] of index){
    const before=count
-   for(const [a,description] of links){
-    a.hidden=!!(topic.value&&topic.value!==section.dataset.group)||!terms.every(t=>description.includes(t))
+   for(const link of links){
+    const a=link[0]
+    a.hidden=!!(topic.value&&topic.value!==section.dataset.group)||!terms.every(fits=>fits(link))
     if(!a.hidden)count++
    }
    section.hidden=before===count
@@ -43,11 +54,14 @@
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)input.focus()
   else close.focus()
  }
- opener.onclick=()=>show()
+ let leaving=false
+ // The open finder has its own history entry, so Back closes it.
+ opener.onclick=()=>{history.pushState({...history.state,finder:true},'');show()}
  close.onclick=()=>panel.close()
  panel.onclose=()=>{
   const {demoSearch,...other}=history.state||{}
-  history.replaceState(other,'',location.hash==='#demos'?location.pathname+location.search:location.href)
+  if(other.finder){leaving=true;history.back()}
+  else history.replaceState(other,'',location.hash==='#demos'?location.pathname+location.search:location.href)
   opener.focus({preventScroll:true})
  }
  panel.onclick=e=>{
@@ -69,7 +83,13 @@
  }
  topic.onchange=filter
  addEventListener('pageshow',()=>{
-  if(history.state?.demoSearch||location.hash==='#demos')show(history.state?.demoSearch)
+  if(history.state?.finder||history.state?.demoSearch||location.hash==='#demos')show(history.state?.demoSearch)
+ })
+ addEventListener('popstate',()=>{
+  if(history.state?.finder)show(history.state.demoSearch)
+  else if(panel.open&&location.hash!=='#demos')panel.close()
+  else if(leaving)setTimeout(()=>opener.focus({preventScroll:true}))
+  leaving=false
  })
  addEventListener('hashchange',()=>{if(location.hash==='#demos')show()})
 })()

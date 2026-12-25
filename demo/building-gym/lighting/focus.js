@@ -3,7 +3,7 @@ document.querySelectorAll('.ls a').forEach((el,i)=>el.onclick=e=>{e.preventDefau
 document.querySelectorAll('.ls-note a[href="studio.html"]').forEach(el=>el.hidden=true)
 
 ;(()=>{
-const el=id=>document.getElementById(id),twin=!!el('room'),visual=twin?document.querySelector('.stage'):el('zones'),marker=document.createComment('view')
+const el=id=>document.getElementById(id),twin=!!el('room'),visual=twin?document.querySelector('.stage'):el('floorPlan'),marker=document.createComment('view')
 visual.before(marker)
 let toggle=document.createElement('button');toggle.id='toggleQuick';toggle.innerText='← 한 화면에서 조작하기';document.querySelector('main').prepend(toggle)
 const pairs=twin?[['room','공간'],['sky','날씨'],['presence','재실'],['season','계절']]:[['floors','규모'],['floor','층'],['mode','정책'],['weather','날씨']]
@@ -11,22 +11,26 @@ const refs=[]
 for(let [id,l] of pairs){let lab=document.createElement('label'),c=document.createElement('select');c.id='q'+id;lab.textContent=l;lab.append(c);el('selectors').append(lab);let o=el(id);refs.push([c,o]);c.onchange=()=>{o.value=c.value;o.dispatchEvent(new Event('change'));refresh()}}
 const time=document.createElement('input');time.type='range';time.min=0;time.max=23;time.className='qfull';time.id='qtime';time.setAttribute('aria-label','시각');el('selectors').before(time)
 time.oninput=()=>{el('hour').value=time.value;el('hour').dispatchEvent(new Event(twin?'input':'change'));refresh()}
+const options=o=>o.tagName==='SELECT'?o.innerHTML:Array.from(o.querySelectorAll('label'),l=>'<option value="'+l.querySelector('input').value+'">'+l.querySelector('b').textContent+'</option>').join('')
 function refresh(){
  if(!document.body.classList.contains('quick'))return
- for(let [c,o] of refs){if(c.innerHTML!==o.innerHTML)c.innerHTML=o.innerHTML;c.value=o.value;c.disabled=o.disabled}
+ for(let [c,o] of refs){
+  // The closed list has room for the name. The area stays in the full settings.
+  const list=options(o).replace(/　[\d.,]+ m²/g,'');if(c.dataset.list!==list){c.innerHTML=list;c.dataset.list=list}c.value=o.value;c.disabled=!!o.disabled}
  time.value=el('hour').value;time.disabled=el('hour').disabled
- el('qname').textContent=twin?'탈린공대 · 3D':'조명 운영실'
+ el('qname').textContent=twin?'탈린공대 · 3D':'조명 정책 비교'
  el('qnum').textContent=(+time.value)+'시  ·  '+el(twin?'total':'kw').textContent
- el('qsub').textContent=twin?el('value').textContent:el('diff').textContent+' / 일'
- el('qhelp').textContent=twin?'모의 조명 · 층 버튼으로 내부를 보고, 방을 선택해 출력 변화를 확인하세요.':el('zoneName').textContent+' · '+el('reason').textContent+' · 모의 전력'
+ el('qsub').textContent=twin?el('value').textContent:el('diff').textContent
+ el('qhelp').textContent=twin?'모의 조명 · 층 버튼으로 내부를 보고, 방을 선택해 출력 변화를 확인하세요.':el('zoneName').textContent+' · '+el('because').textContent
+ el('qhelp').translate=twin
  if(twin){
-el('qbuttons').firstChild.innerText=el('mapMode').innerText
+;[...el('qbuttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',[el('mapMode'),document.querySelector('[data-view=stack]'),document.querySelector('[data-view=plan]')][i].getAttribute('aria-pressed')))
 el('applyPreview').disabled=el('level').disabled
 el('qsub').textContent=el('detail').textContent.split(' · ').pop()
 el('revertPreview').disabled=el('undo').disabled
 }else [...el('qbuttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',el(['unknown','outage'][i]).checked))
 }
-const actions=twin?[['mapMode','자연광'],['[data-view=stack]','층 분해'],['[data-view=plan]','평면도']]:[['unknown','재실 미상'],['outage','통신 장애']]
+const actions=twin?[['mapMode','자연광 분포'],['[data-view=stack]','건물 전체'],['[data-view=plan]','평면도']]:[['unknown','재실 미상'],['outage','통신 장애']]
 for(let [s,label] of actions){let b=document.createElement('button');b.textContent=label;el('qbuttons').append(b);let target=s[0]==='['?document.querySelector(s):el(s);b.onclick=()=>{target.click();if(!twin)b.setAttribute('aria-pressed',target.checked);refresh()}}
 if(twin){
  const compare=document.createElement('button')
@@ -50,7 +54,7 @@ if(twin){
 }
 function quick(v){
  document.body.classList.toggle('quick',v)
- if(v){if(document.body.classList.contains('user'))el('role').click();el('workViz').append(visual);el('workspace').scrollTop=0}
+ if(v){el('workViz').append(visual);el('workspace').scrollTop=0}
  else marker.after(visual)
  window.scrollTo(0,0);refresh();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
 }

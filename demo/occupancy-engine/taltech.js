@@ -7,6 +7,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  panel.innerHTML='<div class="bimTools"><select aria-label="BIM 층" id="bLevel"><option value="-1">전체 4개 층</option>'+names.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select><select id="bRoom" aria-label="BIM 공간"></select><button id="bZoom">공간 확대</button></div><div id="bRead"></div><small>실제 IFC 경계 · 선택 공간에 실험값을 대입한 예시입니다. 현장 실측이나 기류 해석이 아닙니다. <a href="BIM-NOTICE.md" target="_blank" rel="noopener">TalTech · CC BY 4.0</a></small>'
  const lang=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang).split('-')[0]
  const text=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
+ const planFloor=i=>text('도면 '+names[i],'Plan '+names[i],'図面 '+names[i])
  const plan=document.createElement('button')
  plan.type='button';plan.id='bPlan';plan.setAttribute('translate','no')
  panel.querySelector('.bimTools').append(plan)
@@ -25,8 +26,10 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   if(idx<0)overhead=false
   plan.textContent=overhead?text('입체 보기','3D view','立体表示'):text('위에서 보기','Top view','真上から見る')
   plan.setAttribute('aria-pressed',String(overhead))
+  // The floors of the drawing are not the simulated floors, so each one is named as part of the drawing.
+  for(const o of level.options)if(+o.value>=0)o.text=planFloor(o.value)
   level.value=idx
-  room.replaceChildren(...floors.flatMap((l,i)=>i===idx||idx<0?l.rooms.map(r=>new Option(names[i]+' · R'+r.id+' · '+Math.round(r.area)+'㎡',r.id)):[]))
+  room.replaceChildren(...floors.flatMap((l,i)=>i===idx||idx<0?l.rooms.map(r=>new Option((idx<0?planFloor(i)+' · ':'')+'R'+r.id+' · '+Math.round(r.area)+'㎡',r.id)):[]))
   room.value=selected.id
   zoom.textContent=close?'층 전체':'공간 확대'
  }
@@ -38,57 +41,13 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  read.setAttribute("translate","no")
  read.setAttribute("role","status")
  sync()
- const strip=document.createElement('div')
- strip.setAttribute('translate','no')
- strip.style.cssText='margin:6px 0;background:#f2f7f8;border-radius:9px;padding:5px 9px;color:#214456;font:600 12px/1.4 system-ui'
- strip.innerHTML='<div style="display:flex;align-items:center;gap:6px;justify-content:space-between"><span></span><button id="bPeak" type="button" style="font-size:12px;min-height:36px;padding:4px 8px"></button></div><svg id="bTrace" viewBox="0 0 480 50" preserveAspectRatio="none" style="display:block;width:100%;height:46px;cursor:crosshair;touch-action:pan-y" aria-hidden="true"></svg><div style="display:flex;justify-content:space-between;font-weight:500"><span></span><span></span><span></span></div>'
- panel.prepend(strip)
- const [title,start,hint,end]=strip.querySelectorAll('span'),peakButton=strip.querySelector('button'),trace=strip.querySelector('svg')
- let lastTrend='',peakIndex=0,lastStep=0,control
- function seek(index){
-  control.value=index
-  control.dispatchEvent(new Event('input',{bubbles:true}))
- }
- peakButton.onclick=()=>seek(peakIndex)
- function scrub(e){
-  const box=trace.getBoundingClientRect()
-  seek(Math.round(Math.min(1,Math.max(0,((e.clientX-box.left)*480/box.width-6)/468))*lastStep))
- }
- trace.onpointerdown=e=>{trace.setPointerCapture(e.pointerId);scrub(e)}
- trace.onpointermove=e=>{if(trace.hasPointerCapture(e.pointerId))scrub(e)}
- function trend(state,air){
-  const {series,baseline,t}=state
-  if(!series)return
-  const signature=[t,series,baseline].join('|')
-  if(signature===lastTrend)return
-  lastTrend=signature
-  control=document.getElementById(air?'stMin':'stTick')
-  lastStep=series.length-1
-  const top=Math.max(-1,...series.filter(Number.isFinite))
-  peakIndex=series.indexOf(top)
-  const max=Math.max(1,top,...(baseline||[]))
-  const x=i=>6+468*i/lastStep,y=v=>43-36*v/max
-  const ink=air?'#b74619':'#00796b'
-  const line=(values,stroke,dash)=>'<path fill="none" stroke="'+stroke+'" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="'+dash+'" d="'+values.map((v,i)=>v==null?'':(values[i-1]==null?'M':'L')+x(i)+' '+y(v)).join(' ')+'"/>'
-  const bars=series.map((v,i)=>v==null?'<rect x="'+(x(i)-4)+'" y="5" width="8" height="39" fill="#c5d1d9"/>':'<path stroke="'+ink+'" opacity=".14" stroke-width="6" d="M'+x(i)+' 44V'+y(v)+'"/>').join('')
-  const dot=series[t]==null?'':'<circle cx="'+x(t)+'" cy="'+y(series[t])+'" r="5" fill="'+ink+'" stroke="white" stroke-width="2"/>'
-  const samples=air?'':series.map((v,i)=>v==null?'':'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2.5" fill="'+ink+'"/>').join('')
-  trace.innerHTML=bars+samples+line(series,ink,'none')+(baseline?line(baseline,'#516d80','5 4'):'')+'<path stroke="#16364b" stroke-width="1.6" d="M'+x(t)+' 0V49"/>'+dot
-  title.textContent=air?text('모의 PM₂.₅ · µg/m³','Simulated PM₂.₅ · µg/m³','模擬PM₂.₅ · µg/m³'):text('가상 층 재실 추정','Simulated floor count','仮想階の推定人数')
-  hint.textContent=air?text('점선은 후드 즉시 가동','Dashed line: immediate hood start','破線はフード即時起動'):text('회색은 인원 미상','Gray bands: count unknown','灰色は人数不明')
-  start.textContent=air?text('0분','0 min','0分'):state.first
-  end.textContent=air?lastStep+text('분',' min','分'):state.last
-  peakButton.disabled=peakIndex<0
-  peakButton.textContent=peakIndex<0?text('추정 불가','No estimate','推定不可'):text('최고값 ','Peak ','最大 ')+(air?top.toFixed(1):top)+' →'
-
- }
  let fit
  function render(c,state,f){
   const air=state.pm!=null,val=air?state.pm:state.count
-  trend(state,air)
   const color=val==null?'#6a7788':air?'hsl('+Math.max(8,43-Math.floor(val/8))+' 76% 38%)':'#087a72'
   const v=view(),angle=1.31+v.azimuth
-  const key=[idx,selected.id,angle,close,overhead,color,v.scale,v.dx,v.dy,v.elevation].join('/')
+  const night=document.documentElement.dataset.theme==='dark',ink=night?'#e4eff3':'#173c50'
+  const key=[idx,selected.id,angle,close,overhead,color,night,v.scale,v.dx,v.dy,v.elevation].join('/')
   if(key!==cache){
    cache=key;hits=[]
    const ls=idx<0?[0,1,2,3]:[idx]
@@ -129,7 +88,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
     }
     shape(a,top,edge)
    }
-   const bg=g.createLinearGradient(0,0,0,306);bg.addColorStop(0,'#f5f9fa');bg.addColorStop(1,'#d9e6eb');g.fillStyle=bg;g.fillRect(0,0,520,306)
+   const bg=g.createLinearGradient(0,0,0,306);bg.addColorStop(0,night?'#16303d':'#f5f9fa');bg.addColorStop(1,night?'#0f222d':'#d9e6eb');g.fillStyle=bg;g.fillRect(0,0,520,306)
    g.save()
    g.strokeStyle='#65899b20';g.lineWidth=.6
    for(let n=-80;n<=80;n+=5){
@@ -140,7 +99,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
    g.restore()
    for(const i of ls){
     const l=floors[i],h=z(i)
-    g.save();g.shadowColor='#20364b55';g.shadowBlur=24;g.shadowOffsetY=14
+    g.save();g.shadowColor=night?'#0009':'#20364b55';g.shadowBlur=24;g.shadowOffsetY=14
     l.base.forEach(p=>shape(p.map(v=>map(v,h-.8)),'#889eae'));g.restore()
     l.base.forEach(p=>solid(p,h-.65,.65,'#d4dfe5','#90a5b6','#627e91'))
     for(const r of l.rooms){
@@ -194,15 +153,26 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   const side=x>260?-1:1,tx=x+side*44,ty=Math.max(50,Math.min(286,y-34))
   c.save();c.strokeStyle=color;c.lineWidth=1.5
   c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()
-  c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill()
+  c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill();if(night){c.lineWidth=1;c.strokeStyle='#8fb3c4';c.stroke()}
   c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText('R'+selected.id,tx,ty+5);c.restore()
   const info=air?val.toFixed(1)+' µg/m³':val==null?text('미상','Unknown','不明'):text(val+'명 추정','Est. '+val+(val===1?' person':' people'),'推定'+val+'人')
   const floor=air?'':state.label.split(' · ').pop().replace(/[^0-9]/g,'')
   const scenario=text('모의 '+floor+'층','Sim. '+floor+'F','仮想'+floor+'階')
   const label=air?state.t+text('분',' min','分')+' · PM₂.₅':scenario+'  ·  '+state.label.split(' · ')[0]
-  c.fillStyle='#f5f9faf5';c.fillRect(0,0,520,33)
-  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText((air?'TalTech  /  ':'BIM  ·  ')+roomFloor+'  R'+selected.id,12,22,178)
-  c.fillStyle=color;c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
+  c.fillStyle=night?'#16303df5':'#f5f9faf5';c.fillRect(0,0,520,33)
+  c.font='bold 16px system-ui';c.fillStyle=ink;c.fillText(air?'TalTech  /  '+roomFloor+'  R'+selected.id:text('예시 도면','Sample plan','見本の図面')+'  ·  R'+selected.id,12,22,178)
+  c.fillStyle=!night?color:val==null?'#c3d0d8':'#6fdcc9';c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
+  if(!air){
+   // Written at the size of the page text, whatever the width of the drawing.
+   const size=Math.min(20,13*520/(canvas.clientWidth||520))
+   c.font='600 '+size+'px system-ui'
+   let at=12
+   for(const [paint,name] of [['#087a72',text('인원 추정 (점 1개 = 1명)','Estimated (1 dot = 1 person)','推定あり（点1つ＝1人）')],['#6a7788',text('인원 미상','Unknown','人数不明')]]){
+    c.fillStyle=paint;c.fillRect(at,295-size*.8,size*.8,size*.8)
+    c.fillStyle=ink;c.fillText(name,at+size*1.1,295)
+    at+=size*2.4+c.measureText(name).width
+   }
+  }
   const on=v=>v?text('가동','on','稼働中'):text('정지','off','停止中')
   const area=selected.area.toFixed(1)+' m²'
   const density=(selected.area/Math.max(1,val)).toFixed(1)
@@ -210,7 +180,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
    val===0?text('0명 추정 · 빈 공간인지 확인하세요','Estimated zero · Check that the room is empty','推定0人 · 無人か確認してください'):
    text('모두 이 방에 있으면 1인당 '+density+' m²',density+' m² per person if everyone is in this room','全員がこの部屋にいる場合、1人あたり'+density+' m²')
   const next=area+' · '+(air?text('후드 ','Hood ','フード')+on(state.active)+' · '+text('환기 ','Ventilation ','換気')+on(state.ventOn):
-   text('가상 '+floor+'층 → 도면 '+roomFloor,'Simulated floor '+floor+' → BIM '+roomFloor,'仮想'+floor+'階 → 図面 '+roomFloor)+' · '+assessment)
+   text('모의 '+floor+'층 → 도면 '+roomFloor,'Simulated floor '+floor+' → Plan '+roomFloor,'仮想'+floor+'階 → 図面 '+roomFloor)+' · '+assessment)
   if(read.textContent!==next)read.textContent=next
  }
  function pickAt(x,y){

@@ -6,11 +6,13 @@ const campus=(()=>{
  const zones=Object.entries(buildings).flatMap(([building,n],b)=>Array.from({length:n},(_,j)=>
    Array.from({length:18},(_,k)=>({building,floor:j+1,id:building+'-'+(j+1)+'-'+(k+1),
      label:k<12?'업무 '+(k+1):'회의실 '+(k-11),capacity:k<12?10:8,seed:b*10000+j*18+k})))).flat()
+ // People placed in each zone by the simulation. Sensors see this only through their readings.
+ const present=(z,slot)=>Math.floor(((z.seed+slot*17)*13%101)/101*(z.capacity+1))
  function generate(slot){
    const events=[]
    for(const z of zones){
      const s=z.seed+slot*17
-     const count=Math.floor((s*13%101)/101*(z.capacity+1))
+     const count=present(z,slot)
      const outage=(z.floor+slot)%19===0 && z.building==='C'
      for(const [j,source] of sources.entries()){
        const key=s+j*23
@@ -62,9 +64,33 @@ const campus=(()=>{
      f.upper+=value??z.capacity
      if(value===null)f.unknown++
      else if(issues.length)f.partial++
-     f.zones.push({label:z.label,capacity:z.capacity,value,issues})
+     f.zones.push({id:z.id,label:z.label,capacity:z.capacity,value,issues})
    }
    return {floors:[...floors.values()].sort((a,b)=>b.unknown-a.unknown||b.partial-a.partial||b.known-a.known),duplicates,late,rejected}
+ }
+ // One lost link explains a whole floor better than eighteen separate faults.
+ function diagnose(floor){
+   const blind=floor.zones.filter(z=>z.value===null)
+   const lost=['출입','CCTV'].every(source=>floor.zones.every(z=>z.issues.some(i=>i===source+' 누락'||i===source+' 지연')))
+   const causes=new Map()
+   for(const z of blind){
+     const reason=z.issues[z.issues.length-1]
+     causes.set(reason,(causes.get(reason)||0)+1)
+   }
+   return {scope:!blind.length?'none':lost?'floor':'zones',
+     causes:[...causes].map(([reason,count])=>({reason,count})).sort((a,b)=>b.count-a.count)}
+ }
+ // Counts entered on site narrow the range. Zones left blank stay unknown.
+ function reconcile(floor,entered){
+   let low=floor.known,high=floor.upper,left=0
+   for(const z of floor.zones){
+     if(z.value!==null)continue
+     const n=entered.get(z.id)
+     if(!Number.isInteger(n)||n<0||n>z.capacity){left++;continue}
+     low+=n
+     high+=n-z.capacity
+   }
+   return {low,high,left}
  }
  // Keep only floor totals for replay. The detailed view still uses the full snapshot.
  const history=new Map()
@@ -76,6 +102,17 @@ const campus=(()=>{
    }
    return history.get(slot)
  }
- return {generate,aggregate,zones,buildings,totals}
+ // Entries survive a reload or a visit to another page as plain text. Anything unreadable starts empty.
+ function pack({t,chosen,entered,marks}){
+   return JSON.stringify({t,chosen,entered:[...entered].filter(([,zones])=>zones.size).map(([key,zones])=>[key,[...zones]]),marks:[...marks]})
+ }
+ function unpack(text){
+   try{
+     const {t,chosen,entered,marks}=JSON.parse(text)
+     if(!Number.isInteger(t)||t<0||t>47)throw Error()
+     return {t,chosen:typeof chosen==='string'?chosen:null,entered:new Map(entered.map(([key,zones])=>[key,new Map(zones)])),marks:new Set(marks)}
+   }catch{return {t:null,chosen:null,entered:new Map(),marks:new Set()}}
+ }
+ return {generate,aggregate,zones,buildings,totals,present,diagnose,reconcile,pack,unpack}
 })()
 if(typeof module!=='undefined')module.exports=campus

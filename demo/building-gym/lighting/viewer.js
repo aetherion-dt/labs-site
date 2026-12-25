@@ -3858,7 +3858,7 @@ northButton.id='northView'
 northButton.type='button'
 const solarLabels={
  ko:['북쪽을 위로 정렬','일출 전 · 직사광 없음','일몰 후 · 직사광 없음','태양이 머리 위에 있습니다','현지 태양시'],
- en:['Turn north up','Before sunrise · No direct sunlight','After sunset · No direct sunlight','Sun directly overhead','Local solar time'],
+ en:['Turn north up','Before sunrise, no direct sun','After sunset, no direct sun','Sun directly overhead','Local solar time'],
  ja:['北を上に戻す','日の出前 · 直射日光なし','日没後 · 直射日光なし','太陽は真上にあります','現地太陽時']
 }
 const labels=solarLabels[document.documentElement.lang]||solarLabels.ko
@@ -3927,7 +3927,7 @@ for(const b of document.querySelectorAll('[data-solar]'))b.onclick=()=>{pauseDay
 range.addEventListener('input',pauseDay)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseDay()})
 Kt('#city').addEventListener('change',()=>{pauseDay();controls.reset();offsetX=offsetY=0})
-Kt("#floor").onchange=i=>{Wa=+i.target.value,Ml()};for(let i of["hour","weather","season","presence"])Kt("#"+i).oninput=Ml;Kt("#city").onchange=i=>{Ih(+i.target.value),history.replaceState(null,"","?site="+Bs[an]),parent!==window&&parent.postMessage({site:Bs[an]},location.origin)};new ResizeObserver(zs).observe(Se);Ih(Math.max(0,Bs.indexOf(new URLSearchParams(location.search).get("site"))));})();
+Kt("#floor").onchange=i=>{Wa=+i.target.value,Ml()};for(let i of["hour","weather","season","presence"])Kt("#"+i).oninput=Ml;Kt("#city").onchange=i=>{Ih(+i.target.value),history.replaceState(null,"",(()=>{let i=new URL(location.href);return i.searchParams.set("site",Bs[an]),i})()),parent!==window&&parent.postMessage({site:Bs[an]},location.origin)};new ResizeObserver(zs).observe(Se);Ih(Math.max(0,Bs.indexOf(new URLSearchParams(location.search).get("site"))));})();
 /*! Bundled license information:
 
 three/build/three.core.js:

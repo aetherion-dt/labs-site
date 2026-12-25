@@ -7,18 +7,22 @@ const rooms=[
 function newDay(){
  return {now:540,grace:10,closed:0,signals:['비어 있음','비어 있음','재실','비어 있음','미상','비어 있음'],
   bookings:[[0,585,615],[1,540,600],[2,540,600],[4,540,600]].map(([room,start,end])=>({room,start,end,people:3,status:'예약',mine:false})),
-  tickets:[],events:[]}
+  tickets:[],events:[],requested:[],checked:[],seen:{},told:{},visit:-1,step:0}
 }
 const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
 const live=b=>['예약','체크인'].includes(b.status)
 const active=(s,b)=>live(b)&&b.start<=s.now&&s.now<b.end
-const overlap=(s,r,a,z,except)=>s.bookings.some(b=>b!==except&&live(b)&&(b.room===r||b.mine)&&a<b.end&&z>b.start)
+const meets=(b,a,z)=>live(b)&&a<b.end&&z>b.start
+const overlap=(s,r,a,z,except)=>s.bookings.some(b=>b!==except&&(b.room===r||b.mine)&&meets(b,a,z))
+// The room is free, but the same person already has another one at that time.
+const ownTime='내 예약과 겹침'
 function availability(s,r,a,d,n,gear){
- const room=rooms[r]
+ const room=(s.inventory||rooms)[r]
  if(!room||![a,d,n].every(Number.isInteger)||a<s.now||d<=0||a+d>1080||n<1)return '시간·인원 확인'
  if(n>room.size||!room.gear.includes(gear))return '조건 불일치'
- if(overlap(s,r,a,a+d))return '예약 중복'
+ if(s.bookings.some(b=>b.room===r&&meets(b,a,a+d)))return '예약 중복'
  if(r===0&&s.closed===2)return '입구 차단'
+ if(overlap(s,r,a,a+d))return ownTime
  return ''
 }
 // Room vacancy is independent of the visitor's own reservations elsewhere.
@@ -59,8 +63,8 @@ function logEvent(s,text){s.events.unshift(clock(s.now)+'　'+text);return text}
 function reserve(s,r,a,d,n,gear){
  const error=availability(s,r,a,d,n,gear)
  if(error)return error
- s.bookings.push({room:r,start:a,end:a+d,people:n,status:'예약',mine:true})
- return logEvent(s,rooms[r].id+'실 '+clock(a)+' 예약 완료')
+ s.bookings.push({room:r,start:a,end:a+d,people:n,gear,status:'예약',mine:true})
+ return logEvent(s,(s.inventory||rooms)[r].id+'실 '+clock(a)+' 예약 완료')
 }
 function advance(s,minutes){
  s.now=Math.min(1080,s.now+minutes)
@@ -74,17 +78,34 @@ function changeBooking(s,b,action){
  const r=b.room
  if(action==='확인 해제'){
   if(!active(s,b)||diagnosis(s,r)!=='노쇼 확인 필요')return '해제 조건 미충족'
-  b.status='노쇼 해제'
+  b.status='노쇼 해제';b.releasedAt=s.now
+ }else if(action==='현장 체크인'){
+  if(!active(s,b)||diagnosis(s,r)!=='재실 · 체크인 누락')return '현재 상태에서 변경할 수 없습니다'
+  b.status='체크인';b.checkedAt=s.now
  }else if(!b.mine)return '내 예약만 변경 가능합니다'
- else if(action==='취소'&&b.status==='예약')b.status='취소'
+ else if(action==='취소'&&b.status==='예약'){b.status='취소';b.cancelledAt=s.now}
  else if(!active(s,b))return '예약 시간에 이용하세요'
- else if(action==='체크인'&&b.status==='예약')b.status='체크인'
+ else if(action==='체크인'&&b.status==='예약'){b.status='체크인';b.checkedAt=s.now}
  else if(action==='퇴실'&&b.status==='체크인')b.status='퇴실'
  else if(action==='15분 연장'&&b.status==='체크인'){
   if(b.end+15>1080||overlap(s,r,b.end,b.end+15,b))return '연장 불가 · 다음 예약 충돌 또는 운영 종료'
   b.end+=15
  }else return '현재 상태에서 변경할 수 없습니다'
  return logEvent(s,rooms[r].id+'실 '+action+' · '+clock(b.start)+'–'+clock(b.end))
+}
+// Move one booking to another room or start. The old slot is free for its own replacement.
+function moveBooking(s,b,r,start){
+ if(!b?.mine||b.status!=='예약')return '현재 상태에서 변경할 수 없습니다'
+ const length=b.end-b.start
+ const error=availability({...s,bookings:s.bookings.filter(x=>x!==b)},r,start,length,b.people,b.gear||'')
+ if(error)return error
+ Object.assign(b,{room:r,start,end:start+length})
+ return logEvent(s,rooms[r].id+'실 '+clock(start)+' 변경 완료')
+}
+// What someone saw at the door replaces the sensor reading until the next change.
+function inspectRoom(s,r,occupied){
+ s.signals[r]=occupied?'재실':'비어 있음'
+ return logEvent(s,rooms[r].id+'실 현장 확인 · '+s.signals[r])
 }
 
 // All coordinates are metres. Room doors are terminal destinations.
@@ -106,4 +127,23 @@ function directions(r,closed,n){
  const alternatives=all.filter(a=>a.seat.id>6)
  return {nodes,edges,door,paths:door?[door]:alternatives.length>=n?alternatives.slice(0,n):[]}
 }
-if(typeof module!=='undefined')module.exports={freeWindows,alternatives,newDay,reserve,advance,changeBooking,diagnosis,directions}
+if(typeof module!=='undefined')module.exports={availability,freeWindows,alternatives,newDay,reserve,advance,changeBooking,diagnosis,directions}
+
+function operations(s){
+ const releases=s.bookings.filter(b=>b.status==='노쇼 해제')
+ const checks=s.bookings.filter(b=>Number.isInteger(b.checkedAt))
+ const impact=[5,10,15,20].map(grace=>{
+  const candidates=s.bookings.filter(b=>active(s,b)&&diagnosis({...s,grace},b.room)==='노쇼 확인 필요')
+  return {grace,count:candidates.length,minutes:candidates.reduce((m,b)=>m+b.end-s.now,0)}
+ })
+ return {releases:releases.length,turnover:checks.length/rooms.length,checks:checks.length,impact}
+}
+function undoCancel(s,b){
+ if(!b?.mine||b.status!=='취소'||s.now!==b.cancelledAt)return '취소한 시각에만 복원할 수 있습니다.'
+ const error=availability(s,b.room,Math.max(s.now,b.start),b.end-Math.max(s.now,b.start),b.people,'')
+ if(error)return '복원 불가 · '+error
+ b.status='예약'
+ delete b.cancelledAt
+ return logEvent(s,rooms[b.room].id+'실 예약 복원')
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{operations,undoCancel,moveBooking,inspectRoom})

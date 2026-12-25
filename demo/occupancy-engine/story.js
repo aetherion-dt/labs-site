@@ -4,14 +4,15 @@
  const spec=['재실','사람이 없는 층과 신호가 끊긴 층을 구별해 보세요.','만하임대 도서관 · 좌석 점유율','https://www.bib.uni-mannheim.de/en/locations/available-seats/','도서관이 게시한 좌석 점유율입니다. 실제 인원과 다를 수 있으며 원본 관측 시각은 미제공입니다.']
  root.innerHTML=` <div class="st-nav"><b id="stStep"></b><span id="stHint" role="status"></span><button id="stBack">이전</button><button id="stNext" class="live">0명 오판 확인</button><button id="stAuto">자동 시연</button></div>
 <div id="stSensor" class="st-strip"></div><div class="st-main"><div><canvas id="stCanvas" width="1040" height="612" role="img" aria-label="${spec[0]} 모의 시각화"></canvas><div id="stControls" class="st-line"></div></div>
- <div class="st-guide"><div class="st-label">${spec[0]}　/　가상 체험</div><div class="st-title">${spec[1]}</div>
- <div id="stRead" class="st-kpi"></div><div id="stWhy" class="st-note"></div><div class="st-line" id="stActions"></div></div></div>
+ <div class="st-guide"><div id="stWhy" class="st-note"></div><div class="st-line" id="stActions"></div></div></div>
  <details id="stData"><summary><span>${spec[2]}</span><span id="stState">외부 자료</span></summary>
  <div class="st-fine" id="stStamp"></div><div id="stPlot"></div><div class="st-fine">${spec[4]}</div>
  <div class="st-line"><a target="_blank" rel="noopener" href="${spec[3]}">원본 출처 ↗</a><button id="stRefresh">다시 확인</button></div></details>`
  const canvas=get('stCanvas'),c=canvas.getContext('2d')
  c.scale(2,2)
- const ink='#143647',teal='#00796e',rust='#ad5425',gray='#637880',pale='#e9f2f2',blue='#286aa0'
+ const light={ink:'#143647',teal:'#00796e',rust:'#ad5425',gray:'#637880',back:'#eef5f5',row:'#cde5e3',gap:'#f1d0b1',track:'#fff',sky:['#f4f8fa','#dbe8ed'],shade:'#25455e33',body:'#00796e',head:'#143647'}
+ const dark={ink:'#e4eff3',teal:'#6fdcc9',rust:'#f3a56c',gray:'#a9bcc7',back:'#10242f',row:'#20414c',gap:'#5b3c27',track:'#2b4553',sky:['#16303d','#0f222d'],shade:'#0007',body:'#1f9c8c',head:'#e4eff3'}
+ let {ink,teal,rust,gray}=light,tones=light
  function rect(x,y,w,h,fill,r=4){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
  function dot(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill()}
  function text(s,x,y,size=18,color=ink,bold=600,align='left'){
@@ -87,8 +88,8 @@
    const [u,v,d]=project(x,y,z)
    sceneFaces.push([d,()=>{c.fillStyle=col;c.beginPath();c.arc(u,v,r*zoom,0,Math.PI*2);c.fill()}])
   }
-  const grad=c.createLinearGradient(0,0,0,306);grad.addColorStop(0,'#f4f8fa');grad.addColorStop(1,'#dbe8ed');c.fillStyle=grad;c.fillRect(0,0,520,306)
-  c.save();c.translate(260+v.dx,151+v.dy+(air?59:98)*zoom);c.scale(zoom,.27*zoom);c.filter='blur(12px)';c.fillStyle='#25455e33';c.beginPath();c.arc(0,0,air?150:122,0,Math.PI*2);c.fill();c.restore()
+  const grad=c.createLinearGradient(0,0,0,306);tones.sky.forEach((s,i)=>grad.addColorStop(i,s));c.fillStyle=grad;c.fillRect(0,0,520,306)
+  c.save();c.translate(260+v.dx,151+v.dy+(air?59:98)*zoom);c.scale(zoom,.27*zoom);c.filter='blur(12px)';c.fillStyle=tones.shade;c.beginPath();c.arc(0,0,air?150:122,0,Math.PI*2);c.fill();c.restore()
   if(air){
    const {active,source,pm,ventOn,t}=state
    box(0,-1.57,0,9,.3,5.8,'#d0dee4')
@@ -125,7 +126,7 @@
     for(const x of [-3.3,3.3])for(const z of [-1.55,1.55])box(x,y+.77,z,.08,1.42,.08,'#9bb0ba')
     for(let k=0;k<Math.min(v??0,40);k++){
      const x=(k%10-4.5)*.59,z=(Math.floor(k/10)-1.5)*.7
-     box(x,y+.34,z,.21,.46,.2,teal);dot(x,y+.7,z,3.4,ink)
+     box(x,y+.34,z,.21,.46,.2,tones.body);dot(x,y+.7,z,3.4,tones.head)
     }
     text((i+1)+'F',14,170-y*27.56,16,i===floor?teal:ink)
     text(v===null?'미상':v+'명',505,170-y*27.56,16,v===null?rust:ink,600,'right')
@@ -138,7 +139,8 @@
 
  const set=(id,val)=>get(id).textContent=val
  function repaint(){
-  rect(0,0,520,306,'#eef5f5',0);scene.paint(frame)
+  tones=document.documentElement.dataset.theme==='dark'?dark:light;({ink,teal,rust,gray}=tones)
+  rect(0,0,520,306,tones.back,0);scene.paint(frame)
  }
  function update(){
   root.hidden=scene.hidden?.()||false
@@ -153,6 +155,9 @@
  }
  const start=()=>{if(!anim)anim=requestAnimationFrame(animate)}
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;start()}).observe(canvas)
+ // On a phone the drawing starts below the first screen, so the demo runs while any part of this block is in sight.
+ let inSight=true
+ new IntersectionObserver(([e])=>{inSight=e.isIntersecting}).observe(root)
  document.addEventListener('visibilitychange',start);reduce.addEventListener('change',start)
  function halt(){clearInterval(interval);interval=null;set('stAuto','자동 시연')}
  function take(i){
@@ -164,14 +169,14 @@
  }
  function advanceTour(){take((step+1)%scene.steps.length)}
  get('stBack').disabled=true;set('stStep','가이드')
- set('stHint','3층에서 센서가 놓친 사람이 몇 명인지 확인하세요.')
+ set('stHint','붉은 막대는 사람이 있는데 센서가 0명으로 읽은 시간입니다. 버튼을 눌러 11시 3층부터 확인하세요.')
  get('stNext').onclick=()=>{halt();advanceTour()}
  get('stBack').onclick=()=>{halt();take(Math.max(0,step-1))}
  get('stAuto').onclick=()=>{
   if(interval)return halt()
   take(0);set('stAuto','시연 정지')
   interval=setInterval(()=>{
-   if(document.hidden||!visible)return halt()
+   if(document.hidden||!inSight)return halt()
    advanceTour();if(step===scene.steps.length-1)halt()
   },3300)
  }
@@ -182,6 +187,7 @@
  }
  for(const ev of ['input','click','change'])document.addEventListener(ev,manual,true)
  window.refreshStory=update
+ new MutationObserver(repaint).observe(document.documentElement,{attributeFilter:['data-theme']})
  update()
  switchView(!!bim,!!bim)
  const dataPanel=get('stData')
@@ -226,10 +232,6 @@ function create(){
   get('stLost').disabled=data.every(a=>a.every(v=>v.value!==null))
   get('stPeak').disabled=peak(floor)<0
   Array.from(get('stRanks').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===floor)))
-  const v=currentRows[floor],prior=data[t-1]?.[floor].value,delta=v-prior
-  const diff=prior==null||v==null?'직전과 비교 보류':delta===0?'직전과 동일':'15분 전보다 '+Math.abs(delta)+'명 '+(delta>0?'증가':'감소')
-  set('stRead',report.time(t)+' · '+(floor+1)+'층 · '+(v===null?'미상':v+'명 추정'))
-  set('stWhy',diff+'. '+(v===null?'신호가 불완전합니다. 빈 층으로 처리하지 않습니다.':v===0?'0명 추정만으로 공실을 확정할 수 없습니다.':'짙은 칸일수록 추정 인원이 많습니다.')+' 층별 시간표를 누르면 해당 시각으로 이동합니다.')
  }
  function paint(f){
   if(showingBim)return bim.render(c,{t,series:data.map(row=>row[floor].value),first:report.time(0),last:report.time(data.length-1),count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
@@ -237,18 +239,18 @@ function create(){
   text('층별 추정',15,27,18);text('08시',131,27,16,gray);text('12시',242,27,16,gray);text('16시',355,27,16,gray);text('20시',470,27,16,gray,500,'right')
   for(let i=0;i<5;i++){
    const y=42+(4-i)*44,n=currentRows[i]
-   if(floor===i)rect(6,y-3,508,43,'#cde5e3',8)
+   if(floor===i)rect(6,y-3,508,43,tones.row,8)
    text((i+1)+'F',17,y+25,20)
    text(n===null?'미상':n+'명',115,y+25,19,n===null?rust:teal,700,'right')
    for(let j=0;j<48;j++){
     const x=131+j*7.02,v=data[j][i].value
-    rect(x,y+3,6.4,30,v===null?'#f1d0b1':v===0?'#fff':'hsl(174 47% '+(84-52*v/40)+'%)',1)
+    rect(x,y+3,6.4,30,v===null?tones.gap:v===0?'#fff':'hsl(174 47% '+(84-52*v/40)+'%)',1)
     if(v===null)for(let k=0;k<3;k++)line(x,y+12+9*k,x+6,y+5+9*k,rust,1.3)
    }
    const start=previous[i]??n
    const ratio=reduce.matches?1:Math.min(1,(f-movedAt)*3)
    const amount=n===null?0:start+(n-start)*ratio
-   rect(482,y+3,19,30,'#fff');rect(482,y+33-30*amount/40,19,30*amount/40,teal)
+   rect(482,y+3,19,30,tones.track);rect(482,y+33-30*amount/40,19,30*amount/40,teal)
   }
   line(134+t*7.02,36,134+t*7.02,263,ink,2)
   dot(134+t*7.02,36,4,ink)
@@ -263,7 +265,7 @@ function create(){
  return {motion:true,paint,update:values,steps:[
  ['11시 3층 · 모의 인원 9명, 계수기는 0명입니다. 움직임 정보도 끊겼습니다. 이대로 소등하면 9명이 불편해집니다.',()=>example(false)],
  ['같은 시각 · 0명 대신 미상으로 표시합니다. 미상은 빈 공간이 아니라 추가 확인이 필요한 곳입니다.',()=>example(true)],
- [`5개 층 하루 비교 · 잘못된 0명 판정 ${baseline.misses}건 → ${guarded.misses}건. 미상은 ${baseline.unknown}건 → ${guarded.unknown}건입니다. 아래에서 다른 층을 선택해 보세요.`,()=>example(true)]
+ [`5개 층 하루 비교 · 잘못된 0명 ${baseline.misses}건 → ${guarded.misses}건, 미상 ${baseline.unknown}건 → ${guarded.unknown}건. 다른 층도 눌러 보세요.`,()=>example(true)]
  ]}
 }
 

@@ -24,7 +24,7 @@ body .orbitBar .orbitKeys button:not([data-orbit="home"]){font-size:18px;width:3
 body .orbitBar .orbitKeys button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
 body .orbitBar .orbitKeys button:is([aria-pressed=true],:hover){color:var(--orb-key);border-color:var(--orb-key);background:var(--orb-active)}
 .orbitBar :focus-visible,.spatialView :focus-visible,.orbitActive:focus-visible{outline:3px solid var(--orb-key,#007466);outline-offset:1px}
-.orbitActive,.spatialStage{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.orbitActive,.spatialStage{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .orbitActive[data-drag],.spatialStage[data-drag]{cursor:grabbing}
 .orbitActive[data-drag=pan],.spatialStage[data-drag=pan]{cursor:move}
 body .spatialView{background:var(--orb-plane);border:1px solid var(--orb-line);border-radius:12px;padding:4px 5px;container-type:inline-size}
@@ -57,4 +57,15 @@ body .spatialView .spatialMagnification{position:absolute;right:5px;top:5px;colo
  body .orbitBar .orbitKeys{gap:3px}
  body .orbitBar .orbitKeys button:not([data-orbit="home"]){width:29px}
  body .orbitBar .orbitKeys select{max-width:89px}
+}
+@media(max-width:420px){
+ body .orbitBar .orbitKeys{gap:3px}
+ body .orbitBar .orbitKeys :is(select,[data-orbit=home]){padding-inline:4px}
+ body .orbitBar .orbitKeys select{max-width:104px;letter-spacing:-.02em}
+}
+/* Five controls and a list do not fit in one row here: the list and Reset above, the keys below. */
+@media(max-width:389px){
+ body .orbitBar .orbitKeys:has(select){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ body .orbitBar .orbitKeys:has(select)>button:not([data-orbit=home]){width:auto;order:1}
+ body .orbitBar .orbitKeys:has(select)>:is(select,[data-orbit=home]){width:auto;max-width:none;grid-column:span 2}
 }

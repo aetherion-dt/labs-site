@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | Aetherion Open Source</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{--bg:#f6f9f7;--ink:#09232c;--muted:#415962}:root[data-theme=dark]{--bg:#07151d;--ink:#f1f5f4;--muted:#b3c5cd}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+section:lang(ja){word-break:normal}section{width:min(520px,88vw)}[hidden]{display:none}h1{margin:0 0 10px;font-size:clamp(26px,5vw,36px);line-height:1.25;letter-spacing:-.02em}
+p{margin:0 0 24px;color:var(--muted)}a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #da962d;outline-offset:3px}</style></head><body><main><section lang="en"><h1>Page not found</h1><p>The demo may have a new address. You can find all demos on the home page.</p><a href="/?lang=en">Go to the home page</a></section><section lang="ko" hidden><h1>페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 없는 페이지입니다. 홈에서 모든 데모를 찾을 수 있습니다.</p><a href="/ko/">홈으로 가기</a></section><section lang="ja" hidden><h1>ページが見つかりません</h1><p>アドレスが変わったか、存在しないページです。すべてのデモはホームから探せます。</p><a href="/ja/">ホームへ</a></section></main>
+<script>const read=k=>{try{return localStorage.getItem(k)}catch{return null}},known=['en','ko','ja'];
+const lang=[new URLSearchParams(location.search).get('lang'),location.pathname.split('/')[1],read('labs-language'),...(navigator.languages||[navigator.language]).map(l=>l.toLowerCase().split('-')[0])].find(l=>known.includes(l))||'en';
+document.documentElement.lang=lang;const theme=read('labs-theme');if(theme==='dark'||(theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';
+for(const s of document.querySelectorAll('section'))s.hidden=s.lang!==lang;document.title=document.querySelector('section:not([hidden]) h1').textContent+' | Aetherion'</script></body></html>

@@ -354,8 +354,8 @@ const entries={
   "Compare virtual buildings →",
   "仮想施設群の比較 →"
  ],
- "가상 3개 동 · 2만 등": [
-  "가상 3개 동 · 2만 등",
+ "가상 3개 동 · 조명 2만 개": [
+  "가상 3개 동 · 조명 2만 개",
   "3 virtual buildings · 20,000 lights",
   "仮想3棟 · 2万灯"
  ],
@@ -529,8 +529,8 @@ const entries={
   "Zone",
   "区画"
  ],
- "48등 / 구역": [
-  "48등 / 구역",
+ "구역마다 조명 48개": [
+  "구역마다 조명 48개",
   "48 lights per zone",
   "1区画48灯"
  ],
@@ -679,13 +679,13 @@ const entries={
   "Assumptions and control scope",
   "実験の前提と制御範囲"
  ],
- "한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.": [
-  "한 층에 20구역, 960등을 배치했습니다. 등당 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.",
+ "한 층에 20구역, 조명 960개를 배치했습니다. 조명 하나의 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.": [
+  "한 층에 20구역, 조명 960개를 배치했습니다. 조명 하나의 정격은 30W이며 밝기에 비례하는 전력으로 가정합니다. 구역마다 독립 고정등 1개는 명령에서 제외합니다. 시간 예약은 매일 07시부터 22시까지입니다. 비교 기준은 모든 제어 대상이 정상인 예약 운전입니다.",
   "Each floor has 20 zones and 960 lights rated at 30 W each. Power scales with brightness. One fixed light per zone ignores commands. The schedule runs daily from 07:00 to 22:00. The baseline assumes all scheduled lights operate normally.",
   "各階20区画、960灯です。1灯30 Wで明るさに比例して電力を消費すると仮定します。各区画の固定灯1灯は制御対象外です。毎日7〜22時の時間指定運転で制御対象がすべて正常な場合を基準とします。"
  ],
- "일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.": [
-  "일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 등은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.",
+ "일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 조명은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.": [
+  "일광 보정값은 모의 출력 감소분이며 실측 조도가 아닙니다. 자동 정책에서 인원 미상 시 일괄 소등을 보류합니다. 장애 주입은 각 층 A1에서 발생합니다. 통신이 끊긴 조명은 선택 시각부터 직전 출력을 유지하며, 이때의 전력 감소는 제어 성과로 볼 수 없습니다. 집중·회의·발표는 밝기 선호 예시입니다. 생산성이나 건강 개선을 측정하지 않습니다.",
   "Daylight correction simulates output reduction, not measured illuminance. Automatic control avoids switching all lights off when occupancy is unknown. Faults occur in A1 on every floor. Disconnected lights hold their previous output from the selected time. Any resulting power drop cannot be credited to control. Focus, meeting and presentation are example preferences. Productivity and health effects are not measured.",
   "昼光補正は出力低減の模擬値で、実測照度ではありません。在室不明時は自動一括消灯を保留します。障害は各階A1で発生します。通信断の灯具は選択時刻から直前の出力を保持し、その際の電力低下は制御効果に含められません。集中・会議・プレゼンは好みの例で、生産性や健康への効果は測定しません。"
  ],
@@ -849,8 +849,8 @@ const entries={
   "Lighting control room",
   "照明管理室"
  ],
- "가상 건물 · 최대 48,000등": [
-  "가상 건물 · 최대 48,000등",
+ "가상 조명 최대 48,000개": [
+  "가상 조명 최대 48,000개",
   "Virtual building · Up to 48,000 lights",
   "仮想建物 · 最大48,000灯"
  ],
@@ -1161,13 +1161,13 @@ const entries={
  ],
  "세계 9곳 3D": [
   "세계 9곳 3D",
-  "9 sites worldwide in 3D",
-  "世界9か所の3D"
+  "9 sites in 3D",
+  "世界9か所 3D"
  ],
  "BLE 센서망": [
   "BLE 센서망",
-  "BLE sensor network",
-  "BLEセンサー網"
+  "BLE sensors",
+  "BLEセンサー"
  ],
  "Aetherion · TalTech 조명 디지털 트윈": [
   "Aetherion · TalTech 조명 디지털 트윈",
@@ -1321,7 +1321,7 @@ const entries={
  ],
  "IFC 창 방향": [
   "IFC 창 방향",
-  "IFC window orientation",
+  "From the IFC file",
   "IFCの窓方位"
  ],
  "동향 가정": [
@@ -2214,8 +2214,8 @@ const entries={
   "Solar elevation and azimuth use Tallinn latitude 59.4° and solar time. Assuming IFC +Y is north, orientation is estimated from long edges of nearby windows and light positions. The simplified illuminance model uses window width, distance (inverse square and exponential decay), incidence angle, cloud cover, 0.65 transmittance and blinds. Window misclassification and omitted external shading, reflections, glare and lighting interactions preclude actual illuminance measurement or design certification. Assumed work target 500 lx and rated output 600 lx. Unknown states hold 80%. Color temperature is visual only and implies no power or focus benefit. Weather uses scenarios or uploaded CSV. Scenario time is separate from recorded timestamps.",
   "タリンの緯度59.4°と太陽時から太陽高度・方位を概算します。IFCの+Yを北とし、空間境界付近の窓の長辺と灯具位置から方向を推定します。窓幅・距離（逆二乗と指数減衰）・入射角・雲量・透過率0.65・ブラインドを用いた簡易照度モデルです。内窓と外窓の誤分類があり、外部遮蔽・反射・まぶしさ・人工照明の相互作用を含まないため、実測や設計認証には使えません。執務目標500 lx、定格600 lxを仮定し、不明時は例として80%を維持します。色温度は表示用で、電力や集中力の改善には換算しません。天候はシナリオまたは利用者のCSVで、シナリオ時刻と実測記録の時計は別です。"
  ],
- "공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 등당 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.": [
-  "공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 등당 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.",
+ "공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 하나에 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.": [
+  "공간과 벽체의 수평 투영을 사용해 층을 분해했습니다. 실내 경계에서 멀리 떨어진 외벽은 잘라냈습니다. 벽과 기둥 높이, 층 간격은 시인성을 위해 과장 또는 축소했습니다. 문·창은 위치 기호입니다. 원본에 IfcLightFixture 한 개만 있어 각 공간에 약 2.45m 간격의 가상 등기구를 배치했습니다. 하나에 30W와 출력 비례 전력을 가정합니다. 표시 번호는 IFC 공간 이름이며 예약용 회의실 번호와 별개입니다. 원본의 상세 설비 속성과 장치 ID는 포함하지 않았습니다.",
   "Floors are separated using horizontal projections of spaces and walls. Distant exterior walls are clipped. Wall and column heights and floor spacing are scaled for visibility. Doors and windows are symbols. The source contains only one IfcLightFixture, so virtual lights are spaced about 2.45 m apart in each space. Each draws 30 W at full output with proportional power. Labels are IFC space names, independent of booking numbers. Detailed equipment properties and device IDs are omitted.",
   "空間と壁の水平投影で階を分離し、室内境界から遠い外壁を切り取りました。壁・柱の高さと階間隔は見やすく調整しています。扉・窓は位置記号です。原本にIfcLightFixtureが1件しかないため、各空間に約2.45 m間隔で仮想照明を配置しました。1灯30 Wで出力に比例する電力を仮定します。番号はIFC空間名で予約用の会議室番号とは別です。詳細な設備属性と機器IDは含みません。"
  ],
@@ -3056,7 +3056,7 @@ const entries={
  ],
  "상세 설정": [
   "상세 설정",
-  "Advanced settings",
+  "All settings",
   "詳細設定"
  ],
  "한 화면에서 조작하기": [
@@ -4131,7 +4131,7 @@ const entries={
  ],
  "태양 방위각": [
   "태양 방위각",
-  "Solar azimuth",
+  "Azimuth",
   "太陽方位角"
  ],
  "일시정지": [
@@ -4841,7 +4841,7 @@ const entries={
  ],
  "태양 방위각 131° · 맑음": [
   "태양 방위각 131° · 맑음",
-  "Solar azimuth 131° · Sunny",
+  "Azimuth 131° · Sunny",
   "太陽方位角131° · 晴れ"
  ],
  "태양시 14시 · 운량 93%": [
@@ -5856,7 +5856,7 @@ const entries={
  ],
  "Solar azimuth": [
   "태양 방위각",
-  "Solar azimuth",
+  "Azimuth",
   "太陽方位角"
  ],
  "Night · No direct sun": [
@@ -6483,6 +6483,381 @@ const entries={
   "조건을 충족하는 가장 완만한 방식 · 분당 1%p 감소 · 10분 초과",
   "Slowest qualifying rate · Dimming rate (percentage points per minute) 1 · Above limit for 10 min",
   "条件を満たす最も緩やかな方式 · 毎分1ポイント低下 · 上限超過10分"
+ ],
+ "탈린공대 업무·실험동 · 지하 1층 – 지상 3층": [
+  "탈린공대 업무·실험동 · 지하 1층 – 지상 3층",
+  "TalTech offices and laboratories · basement to level 3",
+  "タリン工科大学 事務・実験棟 · 地下1階～地上3階"
+ ],
+ "창가와 안쪽 조명은 왜 다를까요? 5단계 안내, 약 1분": [
+  "창가와 안쪽 조명은 왜 다를까요? 5단계 안내, 약 1분",
+  "Why do lights near the window differ from those deeper inside? Five steps, about a minute",
+  "窓側と奥の照明はなぜ違うのでしょうか？5ステップ、約1分"
+ ],
+ "한 층": [
+  "한 층",
+  "One floor",
+  "1フロア"
+ ],
+ "자연광 0 → 500 lx 이상": [
+  "자연광 0 → 500 lx 이상",
+  "Daylight 0 → 500 lx or more",
+  "昼光 0 → 500 lx以上"
+ ],
+ "자연광 분포": [
+  "자연광 분포",
+  "Daylight map",
+  "昼光の分布"
+ ],
+ "훈련 중에는 절전 제어를 멈추고 마지막 밝기를 유지합니다. 비상 조명과 유도등은 별도 설비이며 여기서 상태를 확인하지 않습니다. 실제 피난 안내에 쓸 수 없습니다.": [
+  "훈련 중에는 절전 제어를 멈추고 마지막 밝기를 유지합니다. 비상 조명과 유도등은 별도 설비이며 여기서 상태를 확인하지 않습니다. 실제 피난 안내에 쓸 수 없습니다.",
+  "Dimming control stops during the drill and the last brightness is held. Emergency and exit lights are separate systems whose status is not checked here. Not for real evacuations.",
+  "訓練中は節電制御を止め、直前の明るさを保ちます。非常灯と誘導灯は別設備で、ここでは状態を確認していません。実際の避難誘導には使えません。"
+ ],
+ "훈련 종료": [
+  "훈련 종료",
+  "End drill",
+  "訓練を終了"
+ ],
+ "연동 전": [
+  "연동 전",
+  "Without daylight control",
+  "連動前"
+ ],
+ "자연광 연동 후": [
+  "자연광 연동 후",
+  "With daylight control",
+  "昼光連動後"
+ ],
+ "이 공간의 시간별 평균 출력": [
+  "이 공간의 시간별 평균 출력",
+  "Average output of this room, hour by hour",
+  "この部屋の時間別平均出力"
+ ],
+ "햇빛이 드는 만큼 창가 조명을 줄입니다.": [
+  "햇빛이 드는 만큼 창가 조명을 줄입니다.",
+  "Dims lights near windows as daylight comes in.",
+  "日差しに合わせて窓側の照明を暗くします。"
+ ],
+ "이 공간": [
+  "이 공간",
+  "This room",
+  "この部屋"
+ ],
+ "날씨·재실 조건": [
+  "날씨·재실 조건",
+  "Weather and occupancy",
+  "天気と在室の条件"
+ ],
+ "밝기 직접 조절": [
+  "밝기 직접 조절",
+  "Set brightness by hand",
+  "明るさを手動で調整"
+ ],
+ "자동 조절": [
+  "자동 조절",
+  "Automatic",
+  "自動に戻す"
+ ],
+ "건물 전체를 자동으로": [
+  "건물 전체를 자동으로",
+  "Whole building back to automatic",
+  "建物全体を自動に戻す"
+ ],
+ "기본 조건": [
+  "기본 조건",
+  "Default",
+  "初期条件"
+ ],
+ "창 방향": [
+  "창 방향",
+  "Window direction",
+  "窓の向き"
+ ],
+ "운량 예보 CSV 불러오기": [
+  "운량 예보 CSV 불러오기",
+  "Load a cloud forecast (CSV)",
+  "雲量予報CSVを読み込む"
+ ],
+ "CSV 파일 선택": [
+  "CSV 파일 선택",
+  "Choose a CSV file",
+  "CSVファイルを選ぶ"
+ ],
+ "청록선은 가장 가까운 창의 방향, 주황 점은 태양이 지나는 길입니다.": [
+  "청록선은 가장 가까운 창의 방향, 주황 점은 태양이 지나는 길입니다.",
+  "The teal line points towards the nearest window. Orange dots trace the sun.",
+  "緑の線は最も近い窓の向き、橙の点は太陽の通り道です。"
+ ],
+ "MET Norway 예보는 버튼을 눌렀을 때만 가져옵니다.": [
+  "MET Norway 예보는 버튼을 눌렀을 때만 가져옵니다.",
+  "The MET Norway forecast is requested only when you press the button.",
+  "MET Norwayの予報はボタンを押したときだけ取得します。"
+ ],
+ "선택 공간을 같은 재실 조건에서 자연광 연동 전과 비교한 모의 계산입니다.": [
+  "선택 공간을 같은 재실 조건에서 자연광 연동 전과 비교한 모의 계산입니다.",
+  "A simulated comparison of the selected room with and without daylight control, under the same occupancy.",
+  "選択した部屋を同じ在室条件で、昼光連動の前後で比べた模擬計算です。"
+ ],
+ "조건을 바꿔 비교하기": [
+  "조건을 바꿔 비교하기",
+  "Compare two settings",
+  "条件を変えて比較"
+ ],
+ "비용은 단일 단가 기준입니다. L70은 처음 밝기의 70%까지 어두워지는 시점이며, 밝기와 무관하게 점등 시간을 더한 참고치라 고장 시점을 예측하지 않습니다. 배출량은 배출권 발급량이 아닙니다.": [
+  "비용은 단일 단가 기준입니다. L70은 처음 밝기의 70%까지 어두워지는 시점이며, 밝기와 무관하게 점등 시간을 더한 참고치라 고장 시점을 예측하지 않습니다. 배출량은 배출권 발급량이 아닙니다.",
+  "Costs use one flat price. L70 is the point where a lamp falls to 70% of its first brightness. It adds up hours lit at any brightness, so it does not predict failure. Avoided emissions are not carbon credits.",
+  "料金は単一単価で計算します。L70は初期の明るさの70%まで低下する時点です。明るさに関係なく点灯時間を合計した参考値で、故障時期は予測しません。排出量は排出権の発行量ではありません。"
+ ],
+ "Aetherion · 무선 조명 정책 비교": [
+  "Aetherion · 무선 조명 정책 비교",
+  "Aetherion · Compare wireless lighting policies",
+  "Aetherion · 無線照明の制御方式を比較"
+ ],
+ "조명 정책 비교": [
+  "조명 정책 비교",
+  "Compare lighting policies",
+  "照明の制御方式を比較"
+ ],
+ "세계 건물 9곳": [
+  "세계 건물 9곳",
+  "Nine buildings worldwide",
+  "世界の建物9か所"
+ ],
+ "실제 외곽선 · 모의 제어": [
+  "실제 외곽선 · 모의 제어",
+  "Real outlines · simulated control",
+  "実際の外形 · 模擬制御"
+ ],
+ "무선 감지 범위": [
+  "무선 감지 범위",
+  "Wireless detection range",
+  "無線検知の範囲"
+ ],
+ "어느 방의 신호가 잡히나요?": [
+  "어느 방의 신호가 잡히나요?",
+  "Which rooms can the receivers hear?",
+  "どの部屋の信号が届く？"
+ ],
+ "네 화면을 한곳에서 보기 →": [
+  "네 화면을 한곳에서 보기 →",
+  "See all four in one place →",
+  "4画面をまとめて見る →"
+ ],
+ "조명 2만 개 단지 운영 →": [
+  "조명 2만 개 단지 운영 →",
+  "Run a campus of 20,000 lights →",
+  "2万灯の施設群を運用 →"
+ ],
+ "건물 모형": [
+  "건물 모형",
+  "Building model",
+  "建物モデル"
+ ],
+ "보기 방식": [
+  "보기 방식",
+  "View",
+  "表示方法"
+ ],
+ "IFC에서 재구성한 건물 단면. 방을 누르거나 목록에서 선택하세요.": [
+  "IFC에서 재구성한 건물 단면. 방을 누르거나 목록에서 선택하세요.",
+  "Cutaway model rebuilt from the IFC file. Select a room here or in the list.",
+  "IFCから再構成した建物の断面。部屋を押すか一覧から選択してください。"
+ ],
+ "시각과 하루 조명 출력": [
+  "시각과 하루 조명 출력",
+  "Time and light output through the day",
+  "時刻と1日の照明出力"
+ ],
+ "밝기 예시": [
+  "밝기 예시",
+  "Brightness presets",
+  "明るさの例"
+ ],
+ "예시 상황": [
+  "예시 상황",
+  "Example situations",
+  "状況の例"
+ ],
+ "‘자연광 분포’를 눌러 햇빛이 닿는 곳을 찾으세요.": [
+  "‘자연광 분포’를 눌러 햇빛이 닿는 곳을 찾으세요.",
+  "Press ‘Daylight map’ to see where sunlight reaches.",
+  "「昼光の分布」を押して日差しが届く場所を確認してください。"
+ ],
+ "조명 정책": [
+  "조명 정책",
+  "Lighting policy",
+  "照明の制御方式"
+ ],
+ "이 구역만 잠시 바꾸기": [
+  "이 구역만 잠시 바꾸기",
+  "Change this zone for a while",
+  "この区画だけ一時変更"
+ ],
+ "운영비와 밝기 요청 →": [
+  "운영비와 밝기 요청 →",
+  "Running cost and brightness requests →",
+  "運用費と明るさの依頼 →"
+ ],
+ "조명 운영비와 밝기 요청": [
+  "조명 운영비와 밝기 요청",
+  "Lighting cost and brightness requests",
+  "照明の運用費と明るさの依頼"
+ ],
+ "장비별 하루 전기요금": [
+  "장비별 하루 전기요금",
+  "Daily electricity cost by equipment",
+  "機器別の1日の電気料金"
+ ],
+ "화면 선택": [
+  "화면 선택",
+  "Choose a view",
+  "画面を選択"
+ ],
+ "모의 단지 비교": [
+  "모의 단지 비교",
+  "Compare a simulated campus",
+  "模擬の施設群を比較"
+ ],
+ "통합 3D 운영실": [
+  "통합 3D 운영실",
+  "3D operations room",
+  "3D統合管理室"
+ ],
+ "재실 · 냉난방 · 조명": [
+  "재실 · 냉난방 · 조명",
+  "Occupancy · HVAC · lighting",
+  "在室 · 空調 · 照明"
+ ],
+ "방문객 화면 →": [
+  "방문객 화면 →",
+  "Visitor view →",
+  "来訪者の画面 →"
+ ],
+ "직원 화면 →": [
+  "직원 화면 →",
+  "Employee view →",
+  "社員の画面 →"
+ ],
+ "건물주 화면 →": [
+  "건물주 화면 →",
+  "Owner view →",
+  "ビルオーナーの画面 →"
+ ],
+ "현장 점검 화면 →": [
+  "현장 점검 화면 →",
+  "Field check view →",
+  "現場点検の画面 →"
+ ],
+ "가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다. 화면 구분은 실제 접근 권한이 아닙니다.": [
+  "가상 입력 전용 · 조명 장치나 건물 제어망으로 명령을 전송하지 않습니다. 화면 구분은 실제 접근 권한이 아닙니다.",
+  "Simulated inputs only · No commands are sent to lights or building networks. The views do not represent real access rights.",
+  "仮想入力専用 · 照明機器や建物制御網には指令を送りません。画面の区分は実際のアクセス権ではありません。"
+ ],
+ "요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.": [
+  "요금은 단일 단가 기준이며 기본요금과 시간대별 요금은 넣지 않았습니다.",
+  "Costs use a single unit price. Demand charges and time-of-use rates are not included.",
+  "料金は単一単価で計算し、基本料金や時間帯別料金は含みません。"
+ ],
+ "비용은 단일 단가 기준입니다. 배출권 발급량은 미확인 상태이며 별도 인증과 발급 기록이 필요합니다. L70은 초기 광속 70% 기준입니다. 밝기와 무관하게 점등 시간을 합산한 참고치로 고장 시점을 예측할 수 없습니다.": [
+  "비용은 단일 단가 기준입니다. 배출권 발급량은 미확인 상태이며 별도 인증과 발급 기록이 필요합니다. L70은 초기 광속 70% 기준입니다. 밝기와 무관하게 점등 시간을 합산한 참고치로 고장 시점을 예측할 수 없습니다.",
+  "Costs use a single unit price. Carbon credits are unverified and would need separate certification and issuance records. L70 means 70% of initial light output. It adds up lit hours regardless of brightness, so treat it as a reference; it cannot predict when a light will fail.",
+  "費用は単一単価で計算します。排出権の発行量は未確認で、別途の認証と発行記録が必要です。L70は初期光束の70%を基準とします。明るさに関係なく点灯時間を合計した参考値で、故障時期は予測できません。"
+ ],
+ "조명 모델을 불러오지 못했습니다. lighting.js와 floor.js 파일을 확인한 뒤 새로고침하세요.": [
+  "조명 모델을 불러오지 못했습니다. lighting.js와 floor.js 파일을 확인한 뒤 새로고침하세요.",
+  "The lighting model did not load. Check lighting.js and floor.js, then refresh.",
+  "照明モデルを読み込めませんでした。lighting.jsとfloor.jsを確認して再読み込みしてください。"
+ ],
+ "체험 완료 · 설정을 A로 저장해 비교해 보세요.": [
+  "체험 완료 · 설정을 A로 저장해 비교해 보세요.",
+  "Tour complete · Save a setting as A and compare.",
+  "体験完了 · 設定をAとして保存し、比べてみましょう。"
+ ],
+ "이제 조건을 직접 바꿔 보세요.": [
+  "이제 조건을 직접 바꿔 보세요.",
+  "Now change the conditions yourself.",
+  "次は自分で条件を変えてみましょう。"
+ ],
+ "층수": [
+  "층수",
+  "Floors",
+  "階数"
+ ],
+ "2층 · 1,920개": [
+  "2층 · 1,920개",
+  "2 floors · 1,920 lights",
+  "2階 · 1,920台"
+ ],
+ "20층 · 19,200개": [
+  "20층 · 19,200개",
+  "20 floors · 19,200 lights",
+  "20階 · 19,200台"
+ ],
+ "50층 · 48,000개": [
+  "50층 · 48,000개",
+  "50 floors · 48,000 lights",
+  "50階 · 48,000台"
+ ],
+ "해의 위치와 창가 조명": [
+  "해의 위치와 창가 조명",
+  "Sunlight and window lights",
+  "太陽の位置と窓側の照明"
+ ],
+ "건물은 공개 자료 · 조명은 모의": [
+  "건물은 공개 자료 · 조명은 모의",
+  "Public building shapes · simulated lights",
+  "建物の形は公開データ · 照明は模擬"
+ ],
+ "높을수록 창가가 밝음": [
+  "높을수록 창가가 밝음",
+  "higher is brighter",
+  "高いほど窓側が明るい"
+ ],
+ "주황 화살표는 햇빛 방향, 창 색은 모의 조명 출력입니다.": [
+  "주황 화살표는 햇빛 방향, 창 색은 모의 조명 출력입니다.",
+  "The orange arrow shows the sun's direction. Window colors show simulated light output.",
+  "オレンジの矢印は日光の向き、窓の色は模擬の照明出力です。"
+ ],
+ "햇빛 기록 끊김": [
+  "햇빛 기록 끊김",
+  "Sunlight data gap",
+  "日射記録の途切れ"
+ ],
+ "조명을 되돌리는 속도": [
+  "조명을 되돌리는 속도",
+  "How fast to dim again",
+  "照明を戻す速さ"
+ ],
+ "3개 동 조명 점검": [
+  "3개 동 조명 점검",
+  "Three buildings to check",
+  "3棟の照明点検"
+ ],
+ "조명 2만 개 · 급한 순": [
+  "조명 2만 개 · 급한 순",
+  "20,000 lights in order of effect",
+  "2万灯を影響の大きい順に"
+ ],
+ "조명 화면 네 가지": [
+  "조명 화면 네 가지",
+  "Four lighting views",
+  "照明の4つの画面"
+ ],
+ "정책 비교": [
+  "정책 비교",
+  "Policies",
+  "方式の比較"
+ ],
+ "해의 위치와 창가 조명 · Aetherion": [
+  "해의 위치와 창가 조명 · Aetherion",
+  "Sunlight and window lights · Aetherion",
+  "太陽の位置と窓側の照明 · Aetherion"
+ ],
+ "조명 화면 네 가지 · Aetherion": [
+  "조명 화면 네 가지 · Aetherion",
+  "Four lighting views · Aetherion",
+  "照明の4つの画面 · Aetherion"
  ]
 }
 const original=new WeakMap(),known=new Map(),memo=new Map()

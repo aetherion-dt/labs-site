@@ -1,0 +1,150 @@
+/* Shared frame for the five pages. Every rule carries two ids so an embedding site's theme cannot repaint it. */
+:root{
+ --bg:#f1f5f8;--card:#fff;--soft:#edf3f7;--line:#d5e1ea;--ink:#13293d;--sub:#4d6478;
+ --fifo:#1f63d6;--zone:#00836b;--service:#bd4e10;--on:#fff;--good:#e4f1ec;--warn:#a13f12;--ring:#1f63d6
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --bg:#0b1723;--card:#142639;--soft:#1c3249;--line:#334f68;--ink:#eff6ff;--sub:#b3c8dc;
+ --fifo:#4f93f5;--zone:#12ad8f;--service:#e97c35;--on:#0b1723;--good:#1b3f40;--warn:#ffb587;--ring:#90c7ff
+}
+body#lift{margin:0;padding:0;max-width:none;background:var(--bg);color:var(--ink)}
+#lift .lb-frame{max-width:1240px;margin:0 auto;padding:14px clamp(12px,3vw,36px) 36px}
+#lift #lab{background:none;border:0;color:var(--ink);font:500 15px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+#lift #lab *,#lift #lab *:before,#lift #lab *:after{box-sizing:border-box}
+#lift #lab [hidden]{display:none!important}
+
+/* Title, page menu, theme */
+#lift #lab .lb-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 0;margin:0 0 6px;padding:0;background:none;border:0}
+#lift #lab .lb-title{font-size:24px;line-height:1.25;font-weight:720;letter-spacing:-.03em;margin:0;color:var(--ink)}
+#lift #lab .lb-pages{display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--line) 62%,var(--bg));border:0;margin:0 0 0 16px}
+#lift #lab .lb-page{display:grid;place-items:center;min-height:40px;padding:0 12px;border-radius:9px;color:var(--sub);background:none;font-size:14px;font-weight:620;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}
+#lift #lab .lb-page:hover{color:var(--ink)}
+#lift #lab .lb-page[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #10264426}
+#lift #lab .lb-short{display:none}
+#lift #lab .lb-btn.lb-theme{width:46px;height:46px;margin-left:16px;padding:0;font-size:18px}
+html[data-labs-skin] #lift #lab .lb-btn.lb-theme{display:none}
+#lift #lab .lb-lead{margin:0 0 14px;color:var(--sub);font-size:15px;max-width:78ch}
+
+/* Controls */
+#lift #lab .lb-btn,#lift #lab .lb-select{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px/1.25 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:0 14px;cursor:pointer;margin:0;box-shadow:none}
+#lift #lab .lb-select{padding:0 32px 0 12px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2371879b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E") no-repeat right 12px center;max-width:100%;text-overflow:ellipsis}
+#lift #lab .lb-btn:hover:enabled,#lift #lab .lb-select:hover:enabled,#lift #lab a.lb-btn:hover{border-color:var(--sub);filter:none}
+#lift #lab .lb-btn:disabled,#lift #lab .lb-select:disabled{opacity:.5;cursor:default}
+#lift #lab .lb-btn.main{background:var(--ink);border-color:var(--ink);color:var(--card)}
+#lift #lab a.lb-btn{display:inline-flex;align-items:center;text-decoration:none}
+#lift #lab .lb-field{display:grid;gap:4px;min-width:0;color:var(--sub);background:none;font-size:14px;font-weight:600;line-height:1.3;margin:0}
+#lift #lab .lb-check{display:inline-flex;align-items:center;gap:8px;min-height:42px;color:var(--ink);background:none;font-size:15px;font-weight:600;cursor:pointer;margin:0}
+#lift #lab .lb-check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink)}
+#lift #lab .lb-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--soft);border:0;margin:0}
+#lift #lab .lb-seg>.lb-tab{flex:1 1 0;min-width:0;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--sub);font:620 15px/1.25 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#lift #lab .lb-seg>.lb-tab:is([aria-pressed=true],[aria-current]){background:var(--card);color:var(--ink);box-shadow:0 1px 3px #10264426}
+#lift #lab .lb-range{appearance:auto;width:100%;height:32px;min-height:32px;margin:0;padding:0;background:none;accent-color:var(--ink);cursor:ew-resize}
+#lift #lab :is(a,button,select,input,summary,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+
+/* Surfaces and text */
+#lift #lab .lb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;color:var(--ink);min-width:0}
+#lift #lab .lb-h{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:-.015em;margin:0;color:var(--ink)}
+#lift #lab .lb-p{margin:0;color:var(--sub);font-size:15px;line-height:1.55}
+#lift #lab .lb-dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:3px;background:var(--c,var(--sub))}
+#lift #lab .is-fifo{--c:var(--fifo)}
+#lift #lab .is-zone{--c:var(--zone)}
+#lift #lab .is-service{--c:var(--service)}
+#lift #lab .lb-more{color:var(--ink)}
+#lift #lab .lb-more:not(.lb-card){border:0;margin:0;padding:0;background:none}
+#lift #lab .lb-more.lb-more.lb-more>summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:620}
+#lift #lab .lb-more>summary::-webkit-details-marker{display:none}
+#lift #lab .lb-more>summary:before{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px;transition:transform .15s}
+#lift #lab .lb-more[open]>summary:before{transform:rotate(45deg)}
+#lift #lab .lb-list{margin:0;padding:0 0 0 20px;color:var(--sub);font-size:15px;line-height:1.6}
+#lift #lab .lb-list li+li{margin-top:6px}
+#lift #lab .lb-table{width:100%;border-collapse:collapse;font-size:15px;background:none;color:var(--ink)}
+#lift #lab .lb-table :is(th,td){padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:15px;line-height:1.35;text-align:left;font-weight:500;vertical-align:baseline}
+#lift #lab .lb-table :is(thead,tbody,tr){background:none}
+#lift #lab .lb-table thead :is(th,td){border-top:0;padding-top:0}
+#lift #lab .lb-table :is(th,td):first-child{padding-left:0}
+#lift #lab .lb-table :is(th,td):last-child{padding-right:0}
+#lift #lab .lb-table tbody th{color:var(--sub)}
+
+#lift #lab .lb-name{display:inline-flex;align-items:center;gap:7px;font-weight:660}
+
+/* Floors of a building as horizontal bars, top floor first */
+#lift #lab .lb-floors{--gutter:34px;--edge:0px;position:relative;padding:24px var(--edge) 0 var(--gutter);color:var(--ink);cursor:pointer;background:none;touch-action:manipulation}
+#lift #lab .lb-floors.grouped{--edge:76px}
+#lift #lab .lb-grid{position:absolute;inset:0 var(--edge) 0 var(--gutter);pointer-events:none}
+#lift #lab .lb-grid>span{position:absolute;top:20px;bottom:0;border-left:1px solid var(--line)}
+#lift #lab .lb-grid>span:first-child{border-color:var(--sub)}
+#lift #lab .lb-grid b{position:absolute;top:-20px;left:0;transform:translateX(-50%);font-size:13px;font-weight:560;line-height:18px;color:var(--sub);white-space:nowrap}
+#lift #lab .lb-grid>span:first-child b{transform:none}
+#lift #lab .lb-grid>span.end b{transform:translateX(-100%)}
+#lift #lab .lb-rows{position:relative;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));height:var(--tall,432px)}
+#lift #lab .lb-floor{position:relative;min-height:0;display:grid;align-items:center;background:none}
+#lift #lab .lb-floor>span{position:absolute;right:100%;margin-right:9px;font-size:13px;line-height:1;color:var(--sub);white-space:nowrap}
+#lift #lab .lb-floor>span.quiet,#lift #lab .lb-floor.near>span{visibility:hidden}
+#lift #lab .lb-floor>div{position:relative;display:grid;gap:1px;height:100%;padding:1px 0;background:none}
+#lift #lab .lb-floor i{display:block;min-height:0;width:var(--w);border-radius:0 3px 3px 0;background:var(--c)}
+#lift #lab .lb-floor>div.stack{display:flex;gap:2px;padding:2px 0}
+#lift #lab .lb-floor>div.stack i:not(:last-of-type){border-radius:0}
+#lift #lab .lb-floor>div>b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}
+#lift #lab .lb-group{position:absolute;left:100%;margin-left:6px;display:grid;align-items:center;padding-left:6px;border-left:2px solid var(--sub);font-size:13px;font-weight:620;line-height:1.3;color:var(--ink);white-space:nowrap;background:none}
+#lift #lab .lb-group i{font-style:normal}
+#lift #lab .lb-floor:is(.over,.now){background:var(--soft)}
+#lift #lab .lb-floor.now{box-shadow:0 0 0 1.5px var(--ink);z-index:1}
+#lift #lab .lb-floor.now>span{visibility:visible;color:var(--ink);font-size:15px;font-weight:720;background:var(--card);box-shadow:0 0 0 4px var(--card)}
+#lift #lab .lb-tip{position:absolute;right:8px;z-index:3;display:grid;gap:1px;padding:8px 12px;border-radius:9px;background:var(--ink);color:var(--card);font-size:14px;line-height:1.4;pointer-events:none;white-space:nowrap}
+#lift #lab .lb-tip>*{position:static;color:inherit;font-size:14px}
+
+/* Replay: transport, queue trace over the slider, steps of one event */
+#lift #lab .transport{display:grid;grid-template-columns:96px minmax(0,1fr) 96px 104px 74px;gap:8px;align-items:center;background:none}
+#lift #lab #play{padding:0 8px;white-space:nowrap}
+#lift #lab #clock{font-size:25px;font-weight:720;letter-spacing:.01em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:6px}
+#lift #lab .transport .lb-select{width:100%;padding:0 24px 0 10px;background-position:right 9px center;font-size:14px}
+#lift #lab .scrub{position:relative;height:58px;margin-top:10px}
+#lift #lab .ends span:not(:nth-child(2)){white-space:nowrap}
+#lift #lab .ends span:nth-child(2){text-align:center}
+#lift #lab .ends{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:14px;line-height:1.35;color:var(--sub);background:none}
+#lift #lab .scrub svg{position:absolute;left:8px;top:0;width:calc(100% - 16px);height:42px;pointer-events:none;overflow:visible}
+#lift #lab .scrub polyline{fill:none;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#lift #lab .scrub polyline.is-zone{stroke-dasharray:5 3}
+#lift #lab .scrub line{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#lift #lab .scrub .marks rect{fill:var(--service)}
+#lift #lab .scrub .marks .due{opacity:.3}
+#lift #lab .scrub .lb-range{position:absolute;left:0;bottom:-10px;height:40px}
+#lift #lab .route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#lift #lab .step{display:grid;gap:1px;align-content:center;min-height:48px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:520 14px/1.35 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+#lift #lab .step:hover:enabled{border-color:var(--sub);filter:none}
+#lift #lab .step:disabled{color:var(--sub);cursor:default}
+#lift #lab .step span{color:var(--sub)}
+#lift #lab .step b{position:static;font-size:15px;font-weight:680;color:inherit}
+#lift #lab .step.now{border-color:var(--service);box-shadow:inset 0 0 0 1px var(--service)}
+
+/* Japanese breaks between phrases where the browser supports it. */
+html:lang(ja) #lift #lab :is(h1,h2,h3,p,span,b,th,td,li,summary,button,label,a,div){word-break:normal;word-break:auto-phrase;line-break:strict}
+
+@media(max-width:1080px){
+ #lift #lab .lb-top{grid-template-columns:minmax(0,1fr) auto}
+ #lift #lab .lb-pages{grid-row:2;grid-column:1/-1;margin:0}
+ #lift #lab .lb-page{flex:1 1 auto}
+}
+@media(max-width:620px){
+ #lift #lab .transport{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lift #lab .transport .lb-select{padding:0 20px 0 9px;background-position:right 7px center}
+ #lift #lab #clock{font-size:25px;grid-column:2/-1;padding-left:4px}
+ #lift #lab .route{gap:6px}
+ #lift #lab .step{padding:5px 9px}
+ #lift .lb-frame{padding-top:10px}
+ #lift #lab .lb-title{font-size:21px}
+ #lift #lab .lb-page{padding:0 2px;letter-spacing:-.03em}
+ #lift #lab .lb-short{display:inline}
+ #lift #lab .lb-full{display:none}
+ #lift #lab .lb-btn.lb-theme{width:42px;height:42px}
+ #lift #lab .lb-card{padding:14px 12px;border-radius:14px}
+ #lift #lab .lb-lead{margin-bottom:12px}
+}
+@media(max-width:350px){
+ #lift #lab .step{padding:5px 7px}
+ #lift #lab .step b{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #lift #lab *{transition:none!important;scroll-behavior:auto!important}
+}

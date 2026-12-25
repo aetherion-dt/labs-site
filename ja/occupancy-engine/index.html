@@ -1,19 +1,23 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Occupancy Engine | エテリオンのオープンソース</title>
 <meta name="robots" content="index,follow"><meta name="description" content="5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。"><link rel="canonical" href="https://labs.atrn.ai/ja/occupancy-engine/"><link rel="alternate" hreflang="en" href="https://labs.atrn.ai/occupancy-engine/"><link rel="alternate" hreflang="ko" href="https://labs.atrn.ai/ko/occupancy-engine/"><link rel="alternate" hreflang="ja" href="https://labs.atrn.ai/ja/occupancy-engine/"><link rel="alternate" hreflang="x-default" href="https://labs.atrn.ai/occupancy-engine/">
-<meta property="og:title" content="Occupancy Engine | エテリオンのオープンソース"><meta property="og:description" content="5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。"><meta property="og:image" content="https://labs.atrn.ai/occupancy-engine.png"><meta property="og:url" content="https://labs.atrn.ai/ja/occupancy-engine/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="エテリオンのオープンソース"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:title" content="Occupancy Engine | エテリオンのオープンソース"><meta property="og:description" content="5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。"><meta property="og:url" content="https://labs.atrn.ai/ja/occupancy-engine/"><meta property="og:image" content="https://labs.atrn.ai/cards/occupancy-engine-ja.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Occupancy Engine | エテリオンのオープンソース"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Occupancy Engine | エテリオンのオープンソース", "url": "https://labs.atrn.ai/ja/occupancy-engine/", "inLanguage": "ja", "description": "5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。", "publisher": {"@type": "Organization", "name": "Aetherion", "url": "https://atrn.ai/"}, "relatedLink": ["https://labs.atrn.ai/demo/occupancy-engine/", "https://github.com/aetherion-dt/occupancy-engine"]}</script><script>
 const root=document.documentElement;
 function save(k,v){try{localStorage.setItem(k,v)}catch{}}
 function read(k){try{return localStorage.getItem(k)}catch{return null}}
-root.dataset.theme=read('labs-theme')==='dark'?'dark':'light';
+const system=matchMedia('(prefers-color-scheme: dark)');
+function theme(){const saved=read('labs-theme');return saved==='dark'||saved==='light'?saved:system.matches?'dark':'light'}
+root.dataset.theme=theme();
 const explicit=new URLSearchParams(location.search).get('lang');
 const valid=['ko','ja','en'];
 if(valid.includes(explicit))save('labs-language',explicit);
-if(location.protocol!=='file:' && location.pathname==='/' && !explicit){
+// Back returns to the English page that was open before, whatever language was chosen since.
+const returned=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+if(location.protocol!=='file:' && location.pathname==='/' && !explicit && !returned){
  const choice=read('labs-language') || (navigator.languages||[navigator.language]).map(x=>x.toLowerCase().split('-')[0]).find(x=>valid.includes(x));
  if(choice==='ko'||choice==='ja')location.replace('/'+choice+'/'+location.search+location.hash);
 }
-</script><style>*{box-sizing:border-box}body{margin:0;background:#07151d;color:#f1f5f4;font:17px/1.6 Arial,sans-serif;word-break:keep-all}main{width:min(1220px,90%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}nav,footer{padding:22px 0;border-bottom:1px solid #31434b}footer{border-top:1px solid #31434b;margin-top:68px;font-size:14px;flex-wrap:wrap}a{color:inherit;text-decoration:none}a:hover{color:#deff74}.brand{white-space:normal;line-height:1.3;font-size:21px;letter-spacing:-1px;font-weight:bold}.brand:before{content:'◩';color:#deff74;margin-right:10px}small,b{font:13px monospace;letter-spacing:.06em;color:#98e5d6}header{display:grid;grid-template-columns:43% 57%;align-items:center;margin:42px 0 65px}h1,h2,h3,p{margin:0}h1{font-size:clamp(44px,5.4vw,82px);letter-spacing:-.055em;line-height:1.04;margin:22px 0}h1 span{color:#deff74}p{color:#b3c5cd;max-width:43ch}header article{padding:18px 6% 18px 0}.btn{display:inline-block;background:#deff74;color:#07151d;padding:12px 21px;border-radius:30px;margin:25px 15px 0 0;font-size:15px;font-weight:bold}.btn:hover{background:white;color:#07151d}figure{margin:0;position:relative}img{width:100%;display:block;border-radius:12px}figcaption{position:absolute;bottom:12px;left:12px;padding:5px 10px;background:#07151de6;color:white;font:12px monospace;border-radius:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}.card{border-top:1px solid #41515a;padding:18px 0}.card img{margin-bottom:18px}.card h3{font-size:25px;letter-spacing:-.04em;margin:10px 0}.card p{font-size:16px}.row h2{letter-spacing:-.05em}section>p{max-width:72ch;margin:14px 0}.links{display:flex;gap:20px;flex-wrap:wrap}.links a{border-bottom:1px solid #83f8df}html:lang(ko) h1{font-size:clamp(40px,4.55vw,70px);line-height:1.16}@media(max-width:780px){header,.grid{grid-template-columns:1fr}header{margin:12px 0 34px;gap:12px}header article{padding-right:0}.brand{font-size:18px}nav{padding:14px 0}.grid{gap:12px}.row h2{font-size:23px}small,b{font-size:11px}}
+</script><style>*{box-sizing:border-box}body{margin:0;background:#07151d;color:#f1f5f4;font:17px/1.6 Arial,sans-serif;word-break:keep-all}main{width:min(1240px,100% - clamp(40px,6vw,72px));margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}nav,footer{padding:22px 0;border-bottom:1px solid #31434b}footer{border-top:1px solid #31434b;margin-top:68px;font-size:14px;flex-wrap:wrap}a{color:inherit;text-decoration:none}a:hover{color:#deff74}.brand{white-space:normal;line-height:1.3;font-size:21px;letter-spacing:-1px;font-weight:bold}.brand:before{content:'◩';color:#deff74;margin-right:10px}small,b{font:13px monospace;letter-spacing:.06em;color:#98e5d6}header{display:grid;grid-template-columns:43% 57%;align-items:center;margin:42px 0 65px}h1,h2,h3,p{margin:0}h1{font-size:clamp(44px,5.4vw,82px);letter-spacing:-.055em;line-height:1.04;margin:22px 0}h1 span{color:#deff74}p{color:#b3c5cd;max-width:43ch}header article{padding:18px 6% 18px 0}.btn{display:inline-block;background:#deff74;color:#07151d;padding:12px 21px;border-radius:30px;margin:25px 15px 0 0;font-size:15px;font-weight:bold}.btn:hover{background:white;color:#07151d}figure{margin:0;position:relative}img{width:100%;display:block;border-radius:12px}figcaption{position:absolute;bottom:12px;left:12px;padding:5px 10px;background:#07151de6;color:white;font:12px monospace;border-radius:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}.card{border-top:1px solid #41515a;padding:18px 0}.card img{margin-bottom:18px}.card h3{font-size:25px;letter-spacing:-.04em;margin:10px 0}.card p{font-size:16px}.row h2{letter-spacing:-.05em}section>p{max-width:72ch;margin:14px 0}.links{display:flex;gap:20px;flex-wrap:wrap}.links a{border-bottom:1px solid #83f8df}html:lang(ko) h1{font-size:clamp(40px,4.55vw,70px);line-height:1.16}@media(max-width:780px){header,.grid{grid-template-columns:1fr}header{margin:12px 0 34px;gap:12px}header article{padding-right:0}.brand{font-size:18px}nav{padding:14px 0}.grid{gap:12px}.row h2{font-size:23px}small,b{font-size:11px}}
 :root{--bg:#f6f9f7;--ink:#09232c;--muted:#415962;--accent:#007264;--line:#cbdad6}
 :root[data-theme=dark]{--bg:#07151d;--ink:#f1f5f4;--muted:#b3c5cd;--accent:#b6f486;--line:#31434b}
 body{background:var(--bg);color:var(--ink);font-family:Arial,'Apple SD Gothic Neo',sans-serif;overflow-wrap:anywhere}
@@ -36,24 +40,144 @@ h1{line-height:1.12}html:lang(ja){word-break:normal;line-break:strict}html:lang(
 #motion{font:600 13px system-ui;color:var(--accent);background:transparent;border:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .modes #motion{margin-left:auto;align-self:center;padding:6px 9px;border-radius:9px}
 @media(max-width:550px){.modes{flex-wrap:wrap;gap:4px 12px}.modes #motion{margin:0 0 6px auto}}
-.card img{aspect-ratio:5/3;object-fit:contain;background:#0b1820}figure img{object-fit:contain}</style></head>
-<body><main><nav><a class="brand" href="../">エテリオンのオープンソース</a><div class="tools"><a lang="en" href="../../occupancy-engine/?lang=en" >English</a><a lang="ko" href="../../ko/occupancy-engine/?lang=ko" >한국어</a><a lang="ja" href="../../ja/occupancy-engine/?lang=ja" aria-current="page">日本語</a><button id="motion" type="button"></button><button id="theme" type="button"></button></div></nav>
+.card img{aspect-ratio:5/3;object-fit:contain;background:#0b1820}figure img{object-fit:contain}/* Japanese wraps at phrase or character boundaries, never before closing punctuation. */
+html:lang(ja) body{word-break:normal;line-break:strict;overflow-wrap:break-word}
+html:lang(ja) :is(h1,h2,h3,strong,summary,.setup){word-break:auto-phrase}
+
+/* Tiles for recorded data and building-scale studies, shared by the home and project pages. */
+.tiles{padding:0;margin:44px 0 0}
+.tiles h2{font-size:clamp(21px,2vw,28px);line-height:1.3;letter-spacing:-.03em;margin:0 0 4px}
+.tiles>p{font-size:15px;line-height:1.55;margin:0 0 16px;max-width:72ch}
+.tiles>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:14px;padding:0 0 16px;overflow:hidden;color:var(--ink)}
+.tile img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:color-mix(in srgb,var(--accent) 7%,var(--bg));border-bottom:1px solid var(--line)}
+.tile>:is(small,strong,span){margin-inline:16px}
+.tile small{font:600 13px/1.4 system-ui;letter-spacing:0;color:var(--accent);margin-top:13px}
+.tile strong{font-size:17px;line-height:1.42;margin-top:3px;text-wrap:pretty}
+.tile>span{font-size:14px;line-height:1.55;color:var(--muted);margin-top:6px}
+.tile:is(:hover,:focus-visible){color:var(--ink);outline:2px solid var(--accent);outline-offset:-1px}
+.tile.more{justify-content:center;padding:18px 0;background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.tile.more .count{font:700 38px/1.1 system-ui;color:var(--accent);font-variant-numeric:tabular-nums}
+b.ui{font:inherit;font-weight:650;letter-spacing:0;color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--bg));border-radius:5px;padding:1px 5px;white-space:nowrap}
+
+/* Project pages: text beside two starting points, then every demo in the project. */
+.project-hero{grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:clamp(24px,4vw,56px);margin:36px 0 40px}
+.project-hero article{padding:0}
+.project-hero small{font:650 14px/1.4 system-ui;letter-spacing:0;color:var(--accent)}
+html[lang] .project-hero h1{font-size:clamp(28px,3.4vw,50px);line-height:1.2;letter-spacing:-.045em;margin:10px 0 16px;text-wrap:balance}
+.project-hero p{font-size:17px;line-height:1.65;max-width:46ch}
+.project-hero .btn{margin:22px 0 0;border-radius:11px;min-height:46px;box-sizing:border-box}
+.project-hero img{height:auto;aspect-ratio:5/3;object-fit:cover;border:1px solid var(--line);border-radius:14px;background:#0b1820;box-sizing:border-box}
+.project-hero figcaption{position:static;background:none;color:var(--muted);font:500 13px/1.4 system-ui;padding:8px 2px 0}
+.project{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:28px clamp(24px,4vw,56px);align-items:start}
+.project .about,.demo-list{padding:0;margin:0}
+.about h2,.demo-list h2,#projectsView h2{font-size:clamp(20px,1.8vw,25px);line-height:1.35;letter-spacing:-.03em;margin:0 0 6px}
+.about>div+div{margin-top:24px}
+.about p{font-size:16px;line-height:1.7;max-width:64ch;margin:0}
+.project.wide-text{grid-template-columns:minmax(0,1fr)}
+.wide-text .about{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,4vw,56px)}
+.wide-text .about>div+div{margin-top:0}
+.wide-text .about .links{grid-column:1/-1;margin-top:20px}
+.project .picks{margin:0}
+.picks>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.picks #replays{display:contents}
+.demo-list{margin-top:44px}
+.demo-list h2 span{color:var(--accent);padding-left:4px}
+.demo-list>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px);border-top:1px solid var(--line)}
+.demo-list a{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:12px;align-items:center;min-height:52px;padding:10px 4px;box-sizing:border-box;border-bottom:1px solid var(--line);font:600 16px/1.45 system-ui;letter-spacing:-.01em}
+.demo-list small{color:var(--muted);font:550 13px/1.35 system-ui;letter-spacing:0}
+.demo-list i{font:500 18px system-ui;color:var(--accent)}
+.demo-list a:hover{color:var(--accent)}
+
+#projectsView .row{margin-top:44px;border:0}
+#projectsView .row #motion{flex:none;min-height:40px;padding:6px 13px;border-radius:9px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.card{padding:0 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.card>a{display:block;color:var(--ink)}
+.card .plate,.card img{border-radius:0;margin:0}
+.card>a>div{padding:13px 16px 0}
+.card small{font:600 13px/1.4 system-ui;letter-spacing:0;color:var(--muted)}
+.card h3{font-size:19px;letter-spacing:-.03em;line-height:1.35;margin:2px 0 6px}
+.card p{font-size:14px;line-height:1.55;margin:0}
+.card>a:hover h3{color:var(--accent)}
+.card .links{gap:0 18px;margin-top:auto;padding:4px 16px 0}
+.card .links a{border:0;min-height:44px;display:inline-flex;align-items:center;font:650 14px system-ui;color:var(--accent)}
+.card.more{align-items:flex-start;justify-content:center;gap:6px;padding:18px 16px;color:var(--ink);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.card.more:is(:hover,:focus-visible),.card:has(>a:focus-visible){outline:2px solid var(--accent);outline-offset:-1px}
+.card.more .count{font:700 38px/1.1 system-ui;color:var(--accent);font-variant-numeric:tabular-nums}
+.card.more strong{font-size:17px}
+.card.more span:last-child{font-size:14px;color:var(--muted)}
+
+/* Scenario heading and its reset button share one row. */
+.guide h2{margin:30px 0 0;min-height:44px;display:flex;align-items:center;gap:8px;padding-right:110px}
+.guide .topics{margin-top:12px}
+.guide .topics button[value=all]{top:-54px;min-height:40px;padding:6px 14px;justify-content:center}
+body .guide .paths a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;box-sizing:border-box}
+.guide .paths a:after{float:none;flex:none}
+:is(.tile>span,.tiles>p,.card p,.about p,.project-hero p){text-wrap:pretty}
+.narrow{display:none}
+.lab-intro .opening :is(a.opsStart,#browseDemos){vertical-align:middle;min-height:46px;box-sizing:border-box}
+body>main>footer{border-bottom:0}
+
+@media(max-width:1000px){
+  .tiles>div,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:780px){
+  .project-hero{grid-template-columns:minmax(0,1fr);gap:22px;margin:22px 0 32px}
+  .demo-list>div,.wide-text .about{grid-template-columns:minmax(0,1fr)}
+  .wide-text .about>div+div{margin-top:24px}
+}
+@media(max-width:600px){
+  .tiles{margin-top:36px}
+  .tiles>div,.grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .card>a{display:grid;grid-template-columns:104px minmax(0,1fr)}
+  .card .plate,.card>a>img{aspect-ratio:auto;height:100%;min-height:84px}
+  .card>a>div{padding:11px 12px 0}
+  .card h3{font-size:17px;margin:0 0 3px}
+  .card .links{padding:0 12px 0 116px}
+  .tile{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:12px;align-content:center;padding:0;min-height:78px}
+  .tile img{grid-row:1/3;height:100%;min-height:78px;aspect-ratio:auto;border:0;border-right:1px solid var(--line)}
+  .tile>:is(small,strong,span){margin-inline:0 12px}
+  .tile small{align-self:end;margin-top:9px}
+  .tile strong{font-size:16px;margin:1px 12px 10px 0}
+  .tile:not(.more)>span{display:none}
+  .picks .tile>span{display:block;grid-column:1/-1;border-top:1px solid var(--line);padding:10px 12px 12px;margin:0}
+  .tile.more{padding:12px 0}
+  .tile.more .count{grid-row:1/3;margin:0;text-align:center;align-self:center}
+  .tile.more>span:last-child{margin-top:0}
+  body>main>nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:14px 0}
+  body>main>nav .brand{display:flex;align-items:center;flex:1 1 0;min-width:0;font-size:17px;line-height:1.18;word-break:keep-all;text-wrap:balance}
+  .brand:before{margin-right:7px}
+  .tools{flex:none;flex-wrap:nowrap;gap:3px}
+  .tools :is(a,button){min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:6px;font-size:14px}
+  .wide{display:none}.narrow{display:inline}
+  #motion{min-width:0}
+}
+@media(max-width:350px){body>main>nav .brand{font-size:14px}}
+.evidence .measures{align-items:end}
+
+/* Readable labels and comfortable targets across the catalogue. */
+.guide .signalCases b{color:#0b2d35;font:750 21px/1.2 system-ui;letter-spacing:-.02em}
+.guide .tour small{font:600 13px/1.4 system-ui;letter-spacing:0}
+.about .links a{display:inline-flex;align-items:center;min-height:44px;border:0;color:var(--accent)}
+body>main>footer a{display:inline-flex;align-items:center;min-height:44px}
+body>main>footer{padding:12px 0}
+body>main>nav .brand{display:flex;align-items:center;min-height:40px}
+.tools :is(a,button){display:inline-flex;align-items:center;min-height:40px;gap:5px}
+.modes #motion{min-height:40px}
+.tour .launch{margin-bottom:22px}
+</style></head>
+<body><main><nav><a class="brand" href="../">エテリオンの<wbr>オープンソース</a><div class="tools"><a lang="en" href="../../occupancy-engine/?lang=en"  aria-label="English"><span class="wide">English</span><span class="narrow" aria-hidden="true">EN</span></a><a lang="ko" href="../../ko/occupancy-engine/?lang=ko"  aria-label="한국어"><span class="wide">한국어</span><span class="narrow" aria-hidden="true">한</span></a><a lang="ja" href="../../ja/occupancy-engine/?lang=ja" aria-current="page" aria-label="日本語"><span class="wide">日本語</span><span class="narrow" aria-hidden="true">日</span></a><button id="theme" type="button"></button></div></nav>
 <script>
 const toggle=document.getElementById('theme');
-function label(){toggle.textContent=root.dataset.theme==='dark'?'ライト ☀':'ダーク ◐'}
+function label(){const dark=root.dataset.theme==='dark',name=dark?'ライト':'ダーク';toggle.innerHTML='<span class="wide">'+name+'</span> '+(dark?'☀':'◐');toggle.setAttribute('aria-label',name)}
 toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('labs-theme',root.dataset.theme);label()};label();
+function follow(){root.dataset.theme=theme();label()}
+system.addEventListener('change',follow);addEventListener('pageshow',e=>{if(e.persisted)follow()});
 </script>
-<header><article><small>OCCUPANCY ENGINE</small><h1>無人のフロアとセンサー欠測をどう見分ける？</h1><p>5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。</p><a class="btn" href="https://labs.atrn.ai/demo/occupancy-engine/">デモを開く ↗</a></article>
-<figure><img src="../../occupancy-engine.png" width="1200" height="720" style="height:auto" alt="Occupancy Engine · デモ画面"><figcaption>Occupancy Engine / デモ画面</figcaption></figure></header>
-<style>
-.replays{margin:28px 0;padding:0}
-.replays h2{font-size:clamp(21px,2vw,28px);margin:0 0 14px}
-.replays>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
-.replays a{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-wrap:anywhere}
-.replays a:is(:hover,:focus-visible){outline:2px solid var(--accent)}
-.replays strong{display:block;font-size:18px;line-height:1.45;margin:4px 0 8px}
-.replays span{display:block;font-size:15px;line-height:1.6;color:var(--muted);max-width:72ch}
-</style><section class="replays" id="replays"><h2>観測記録と告知で試す</h2><div><a href="../../demo/occupancy-engine/room.html"><small>KO ↗</small><strong>人数の推定が記録とずれるのはいつ？</strong><span>2人の行を選び、12時49分の記録と照度による推定人数を比べます。1室の1日分の評価です。</span></a></div></section><style>.scale-nav{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scale-nav a,.scale-nav summary{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #71978d88;border-radius:12px;color:inherit;box-sizing:border-box;cursor:pointer}.scale-nav>a:first-of-type{background:#006554;color:white}.scale-nav details{margin:0;padding:0;border:none}.scale-nav details[open]{flex-basis:100%}.scale-nav details div{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.scale-nav summary:before{content:"＋ "}.scale-nav details[open] summary:before{content:"− "}</style><div class="scale-nav" id="campus" aria-label="建物運用シナリオ"><a href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk">在室推定と欠測 ↗</a></div>
+<header class="project-hero"><article><small>Occupancy Engine</small><h1>無人のフロアとセンサー欠測をどう見分ける？</h1><p>5フロアの推定人数を15分ごとに比較し、信号の矛盾を探します。</p><a class="btn" href="https://labs.atrn.ai/demo/occupancy-engine/?lang=ja">デモを開く ↗</a></article>
+<figure><img src="../../tiles/demo-occupancy-engine-ja.webp" width="1200" height="720" alt="Occupancy Engine · デモ画面"><figcaption>デモ画面</figcaption></figure></header>
 
-<section><h2>仕組み</h2><p>合成した入退室数、動き、CO₂を比較します。カメラには接続しません。</p><h2>試してみよう</h2><p>韓国語デモの「미상 찾기」で欠測区間を確認します。</p><div class="links"><a href="https://github.com/aetherion-dt/occupancy-engine">GitHub · MIT ↗</a></div></section><div id="projectsView"><div class="row" id="experiments"><h2>ほかの実験</h2><small>07 / エテリオンのオープンソース</small></div><div class="grid"><article class="card"><a href="../city/"><img data-kind="city" alt="Open City" width="1200" height="720" style="height:auto" src="../../city.png"><small>01 / MIT</small><h3>Open City →</h3></a><p>バス停から店舗と公共施設までの距離を比べます。</p><div class="links"><a href="https://city.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="../vision/"><img data-kind="vision" alt="Edge Vision" width="1200" height="720" style="height:auto" src="../../vision.png"><small>02 / Apache-2.0</small><h3>Edge Vision →</h3></a><p>工事現場の同じフレームで人物の検出結果を比較します。</p><div class="links"><a href="https://vision.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="../acoustic/"><img data-kind="acoustic" alt="Acoustic Studio" width="1200" height="720" style="height:auto" src="../../acoustic.png"><small>03 / MIT</small><h3>Acoustic Studio →</h3></a><p>仮想の部屋で座席を動かし、左右の直接音の到着時間を比べます。</p><div class="links"><a href="https://acoustic.atrn.ai/">デモ ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="../elevator-lab/"><img data-kind="elevator-lab" alt="Elevator Lab" width="1200" height="720" style="height:auto" src="../../elevator-lab.png"><small>04 / MIT</small><h3>Elevator Lab →</h3></a><p>朝の利用者900人を想定し、先着順とゾーン別配車の待ち時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="../building-failure-lab/"><img data-kind="building-failure-lab" alt="Building Failure Lab" width="1200" height="720" style="height:auto" src="../../building-failure-lab.png"><small>05 / MIT</small><h3>Building Failure Lab →</h3></a><p>6室で予備ファン1台を共用し、給気が止まる部屋と復旧の順序を調べます。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="../building-gym/"><img data-kind="building-gym" alt="Building Gym" width="1200" height="720" style="height:auto" src="../../building-gym.png"><small>06 / MIT</small><h3>Building Gym →</h3></a><p>夏の1週間を想定し、空調の消費電力量と快適範囲を外れた在室時間を比較します。</p><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/">デモ ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article><article class="card"><a href="../room-intelligence/"><img data-kind="room-intelligence" alt="Room Intelligence" width="1200" height="720" style="height:auto" src="../../room-intelligence.png"><small>08 / MIT</small><h3>Room Intelligence →</h3></a><p>時刻、人数、設備に合う部屋を探し、無断キャンセル時の運用を比べます。</p><div class="links"><a href="https://labs.atrn.ai/demo/room-intelligence/">デモ ↗</a><a href="https://github.com/aetherion-dt/room-intelligence">GitHub ↗</a></div></article></div></div>
+<div class="project"><section class="about"><div><h2>試してみよう</h2><p><b class="ui">不明を探す</b>で欠測区間を確認します。</p></div><div><h2>仕組み</h2><p>合成した入退室数、動き、CO₂を比較します。カメラには接続しません。</p></div><div class="links"><a href="https://github.com/aetherion-dt/occupancy-engine">GitHub · MIT ↗</a></div></section><section class="tiles picks" aria-label="最初に試すデモ"><div><div id="replays"><a class="tile" href="../../demo/occupancy-engine/room.html?lang=ja"><img src="../../tiles/record-occupancy-engine-ja.webp" width="640" height="400" loading="lazy" alt=""><small>1室の1日分の記録</small><strong>人数の推定が記録とずれるのはいつ？</strong><span><b class="ui">人数誤差</b>で2人の行を選び、12時49分の記録と照度による推定人数を比べます。1室の1日分の評価です。</span></a></div><a class="tile" href="https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk&amp;lang=ja"><img src="../../tiles/scale-occupancy-engine-ja.webp" width="640" height="400" loading="lazy" alt=""><small>シミュレーション</small><strong>在室信号の欠測を探す</strong><span>無人のフロア？ それとも信号切れ？ 欠測は0人を意味しません。</span></a></div></section></div><section class="demo-list" id="projectDemos"><h2>このプロジェクトのデモ <span>4</span></h2><div><a href="/demo/occupancy-engine/?lang=ja"><span>在室0人と信号欠損の違い</span><small>3D</small><i aria-hidden="true">→</i></a><a href="/demo/occupancy-engine/campus/scale.html?lang=ja"><span>100フロアの欠測を探す</span><small>模擬</small><i aria-hidden="true">→</i></a><a href="/demo/occupancy-engine/room.html?lang=ja"><span>実測人数と在室推定誤差</span><small>記録</small><i aria-hidden="true">→</i></a><a href="/demo/occupancy-engine/campus/?lang=ja"><span>5フロアの在室状況と対応</span><small>模擬</small><i aria-hidden="true">→</i></a></div></section><div id="projectsView"><div class="row" id="experiments"><h2>ほかのプロジェクト</h2><button id="motion" type="button"></button></div><div class="grid"><article class="card"><a href="../city/"><img data-kind="city" alt="" width="1200" height="720" loading="lazy" src="../../city.webp"><div><small>MIT</small><h3>Open City</h3><p>街の一か所を変えて、3Dの通りと地図で前後を比べます。</p></div></a><div class="links"><a href="https://city.atrn.ai/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/open-city-oss">GitHub ↗</a></div></article><article class="card"><a href="../vision/"><img data-kind="vision" alt="" width="1200" height="720" loading="lazy" src="../../vision.webp"><div><small>Apache-2.0</small><h3>Edge Vision</h3><p>工事現場の同じフレームで人物の検出結果を比較します。</p></div></a><div class="links"><a href="https://vision.atrn.ai/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/aetherion-edge-vision">GitHub ↗</a></div></article><article class="card"><a href="../acoustic/"><img data-kind="acoustic" alt="" width="1200" height="720" loading="lazy" src="../../acoustic.webp"><div><small>MIT</small><h3>Acoustic Studio</h3><p>左の席と中央の席を押して、どちらのスピーカーの音が先に耳へ届くかをスローモーションで確かめます。</p></div></a><div class="links"><a href="https://acoustic.atrn.ai/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/acoustic-studio">GitHub ↗</a></div></article><article class="card"><a href="../elevator-lab/"><img data-kind="elevator-lab" alt="" width="1200" height="720" loading="lazy" src="../../elevator-lab.webp"><div><small>MIT</small><h3>Elevator Lab</h3><p>階数、台数、在館人数を入力すると、模擬の通勤時間帯にエレベーターが足りるか、ロボットや貨物をいつ出せば乗客の待ちが増えないかを計算します。</p></div></a><div class="links"><a href="https://labs.atrn.ai/demo/elevator-lab/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/elevator-lab">GitHub ↗</a></div></article><article class="card"><a href="../building-failure-lab/"><img data-kind="building-failure-lab" alt="" width="1200" height="720" loading="lazy" src="../../building-failure-lab.webp"><div><small>MIT</small><h3>Building Failure Lab</h3><p>6室で予備ファン1台を共用し、給気が止まる部屋と復旧の順序を調べます。</p></div></a><div class="links"><a href="https://labs.atrn.ai/demo/building-failure-lab/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/building-failure-lab">GitHub ↗</a></div></article><article class="card"><a href="../building-gym/"><img data-kind="building-gym" alt="" width="1200" height="720" loading="lazy" src="../../building-gym.webp"><div><small>MIT</small><h3>Building Gym</h3><p>夏の1週間を想定し、空調の消費電力量と快適範囲を外れた在室時間を比較します。</p></div></a><div class="links"><a href="https://labs.atrn.ai/demo/building-gym/?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/building-gym">GitHub ↗</a></div></article><article class="card"><a href="../room-intelligence/"><img data-kind="room-intelligence" alt="" width="1200" height="720" loading="lazy" src="../../room-intelligence.webp"><div><small>MIT</small><h3>Room Intelligence</h3><p>時刻、人数、設備に合う部屋を探します。未利用の予約をいつ解除するかは、模擬会議室6室と実測の1日で試します。</p></div></a><div class="links"><a href="https://labs.atrn.ai/demo/room-intelligence/visitor.html?lang=ja">デモ ↗</a><a href="https://github.com/aetherion-dt/room-intelligence">GitHub ↗</a></div></article><a class="card more" href="../index.html#demos"><span class="count">44</span><strong>すべてのデモから探す</strong><span>分野や言葉で探せます。</span></a></div></div>
 <footer><a href="https://atrn.ai/">Aetherion ↗</a><a href="https://github.com/aetherion-dt">GitHub ↗</a></footer></main><script defer src="../../motion.js"></script></body></html>

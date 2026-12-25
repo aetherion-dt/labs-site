@@ -9,6 +9,46 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "같은 순간 분석": [
+  "같은 순간 분석",
+  "Analyse this moment",
+  "この時点を分析"
+ ],
+ "선택 대안 · 연속 2회 판정, 5분 유예. 개선 후보 2개 시간대": [
+  "선택 대안 · 연속 2회 판정, 5분 유예. 개선 후보 2개 시간대",
+  "Selected option · 2 in a row, 5 min delay. 2 hours could improve",
+  "選択中 · 連続2回で判定、猶予5分。改善候補は2時間帯"
+ ],
+ "연속 2회 판정 · 유예 5분 · 100 W": [
+  "연속 2회 판정 · 유예 5분 · 100 W",
+  "2 in a row · 5 min delay · 100 W",
+  "連続2回で判定 · 猶予5分 · 100 W"
+ ],
+ "기록 3명, 표본 130건 중 오류 0건, 평균 절대오차 0.000": [
+  "기록 3명, 표본 130건 중 오류 0건, 평균 절대오차 0.000",
+  "Recorded 3 people: 130 samples, 0 wrong, mean absolute error 0.000",
+  "記録3人：標本130件中、誤り0件、平均絶対誤差0.000"
+ ],
+ "기록상 0명에서 재실로 바뀐 때가 입실, 반대가 퇴실입니다. 같은 방향의 첫 전환을 기록 후 120초까지 한 번만 연결합니다. 다음 기록 전환부터는 제외합니다. 평균은 연결된 건만 계산하며 음수는 선행입니다. 연결되지 않은 추정은 허위 전환으로 집계합니다.": [
+  "기록상 0명에서 재실로 바뀐 때가 입실, 반대가 퇴실입니다. 같은 방향의 첫 전환을 기록 후 120초까지 한 번만 연결합니다. 다음 기록 전환부터는 제외합니다. 평균은 연결된 건만 계산하며 음수는 선행입니다. 연결되지 않은 추정은 허위 전환으로 집계합니다.",
+  "An entry is a change from 0 people to occupied in the record, and an exit is the reverse. Each is matched once with the first estimated change in the same direction within 120 seconds and before the next recorded change. Averages use matched changes only, and a negative value means the estimate came early. Unmatched estimates count as false changes.",
+  "記録で0人から在室に変わった時が入室、その逆が退室です。同じ方向の最初の推定変化を、記録後120秒以内かつ次の記録変化の前に1回だけ対応付けます。平均は対応したものだけで計算し、負の値は推定が先行したことを示します。対応しない推定は誤った変化として数えます。"
+ ],
+ "나머지 8건": [
+  "나머지 8건",
+  "8 more",
+  "残り8件"
+ ],
+ "판정 규칙": [
+  "판정 규칙",
+  "Decision rule",
+  "判定規則"
+ ],
+ "붉은 막대는 사람이 있는데 센서가 0명으로 읽은 시간입니다. 버튼을 눌러 11시 3층부터 확인하세요.": [
+  "붉은 막대는 사람이 있는데 센서가 0명으로 읽은 시간입니다. 버튼을 눌러 11시 3층부터 확인하세요.",
+  "Red bars: people were there but sensors read zero. Press the button to see floor 3 at 11:00.",
+  "赤い棒は、人がいるのにセンサーが0人と読んだ時間です。ボタンを押して3階の11時から確認します。"
+ ],
  "Aetherion · 재실 관측실": [
   "Aetherion · 재실 관측실",
   "Aetherion · Occupancy monitor",
@@ -81,8 +121,8 @@ const entries={
  ],
  "현재만": [
   "현재만",
-  "Current reading only",
-  "現在の観測のみ"
+  "Now only",
+  "現在のみ"
  ],
  "15분": [
   "15분",
@@ -442,7 +482,7 @@ const entries={
  "층 검색 · C48": [
   "층 검색 · C48",
   "Find a floor · C48",
-  "階を検索 · C48"
+  "階 · C48"
  ],
  "층 검색": [
   "층 검색",
@@ -990,9 +1030,9 @@ const entries={
   "戻る"
  ],
  "0명 오판 확인": [
-  "사람이 있는데 0명으로 표시된 순간",
-  "See when sensors missed someone",
-  "人がいるのに0人と表示された場面を見る"
+  "0명 오판 확인",
+  "See who was missed",
+  "見落とされた人を見る"
  ],
  "자동 시연": [
   "자동 시연",
@@ -1076,7 +1116,7 @@ const entries={
  ],
  "판정 보류 적용": [
   "판정 보류 적용",
-  "Defer uncertain decisions",
+  "Hold the decision",
   "判定保留を適用"
  ],
  "하루 결과 비교": [
@@ -1216,8 +1256,8 @@ const entries={
  ],
  "11시 3층 · 모의 인원 9명, 계수기는 0명입니다. 움직임 정보도 끊겼습니다. 이대로 소등하면 9명이 불편해집니다.": [
   "11시 3층 · 모의 인원 9명, 계수기는 0명입니다. 움직임 정보도 끊겼습니다. 이대로 소등하면 9명이 불편해집니다.",
-  "11:00 · 3F has 9 simulated occupants, but the counters show zero and motion data is missing. Switching off would leave 9 people in the dark.",
-  "11時の3階 · 模擬人数は9人ですがカウンターは0人で、動きの情報も途切れています。消灯すると9人が暗い中に残されます。"
+  "11:00, 3F · 9 simulated people, counters read zero, no motion data. Lights off leaves 9 in the dark.",
+  "11時の3階 · 模擬9人、カウンターは0人、動きの情報もなし。消灯すると9人が暗闇に残ります。"
  ],
  "같은 시각 · 0명 대신 미상으로 표시합니다. 미상은 빈 공간이 아니라 추가 확인이 필요한 곳입니다.": [
   "같은 시각 · 0명 대신 미상으로 표시합니다. 미상은 빈 공간이 아니라 추가 확인이 필요한 곳입니다.",
@@ -1363,6 +1403,11 @@ const entries={
   "0명 추정 · 움직임이 없는 사람과 빈 층을 구분할 수 없습니다. 현장 확인이 필요합니다.",
   "Estimated zero · A still person cannot be distinguished from an empty floor. Check on site.",
   "推定0人 · 静止した人と無人階を区別できません。現場確認が必要です。"
+ ],
+ "재실 추정 · 청소 순서에 넣고 인원이 적은 층부터 방문합니다.": [
+  "재실 추정 · 청소 순서에 넣고 인원이 적은 층부터 방문합니다.",
+  "Occupied · On the cleaning route, which starts with the floors that have the fewest people.",
+  "在室と推定 · 清掃順に入れ、人数の少ない階から回ります。"
  ],
  "출입 잔여": [
   "출입 잔여",

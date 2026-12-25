@@ -16,7 +16,8 @@
  a:hover{text-decoration:underline}
  button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}
  .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}
- strong{display:block;font-size:clamp(17px,2.1cqw,22px);line-height:1.35;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+ strong,h1{display:block;margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+ @media(min-width:760px){.intro :is(strong,h1){font-size:24px}}
  p{margin:4px 0 0;color:var(--muted);line-height:1.5}
  .inner{border-bottom:1px solid var(--line)}
  #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}
@@ -28,8 +29,10 @@
  [hidden]{display:none!important}
  @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}
  @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}
-  .langtools{display:flex;gap:6px;align-items:center}select{height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 5px;cursor:pointer}
- @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.langtools select{max-width:76px}.intro{gap:6px}}
+  .langtools{display:flex;gap:6px;align-items:center}select{appearance:none;-webkit-appearance:none;height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 22px 0 9px;margin:0;cursor:pointer}
+  /* Our own arrow: Safari draws a wider one over the last letter of the language. */
+  .pick{position:relative;display:flex}.pick::after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-5px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+ @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.pick select{padding:0 19px 0 7px}.pick::after{right:7px}.intro{gap:6px}}
 
  #toggle[aria-expanded=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
  #more{border-inline-start:3px solid var(--accent);padding:10px 14px;margin-bottom:12px;border-radius:0 9px 9px 0;background:var(--wash)}
@@ -39,12 +42,9 @@
  @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}
  @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}
 
- .lead{display:flex;align-items:center;gap:12px}
- .mark{display:grid;flex:none;place-items:center;color:var(--accent);background:var(--wash);width:41px;height:41px;border-radius:12px}
  #toggle:after{transition:transform .2s}
  #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
  .actions a{min-height:36px}
- @container(max-width:600px){.lead{align-items:start;gap:8px}.mark{width:28px;height:28px;border-radius:8px}.mark svg{width:18px;height:18px}.lead p{margin-left:-36px;margin-top:6px}}
  @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
 
 /* Shared guide navigation */
@@ -69,7 +69,6 @@ nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:4
  .crumbs a{min-width:44px}
  .crumbs a svg,#toggle:after{display:none}
  .langtools{gap:4px}
- #language{padding-inline:2px;max-width:72px}
  #toggle{padding-inline:7px}
 }
 @container(max-width:320px){
@@ -89,5 +88,24 @@ nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:4
 @container(max-width:440px){
  nav{flex-wrap:nowrap;gap:6px}
  .crumbs,.crumbs a:first-child{min-width:0}
- .crumbs a:first-child{overflow-wrap:anywhere}
+ .crumbs a:first-child{overflow-wrap:break-word;word-break:keep-all}
 }
+
+/* One primary action. Links share an even grid on phones and the theme choice stays quiet. */
+#systemTheme[aria-pressed=true]{color:var(--accent);background:transparent;border-color:var(--accent)}
+.actions #systemTheme{margin-left:auto}
+@container(max-width:600px){
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+ .actions #go{grid-column:1/-1;justify-content:center}
+ .actions #systemTheme{margin-left:0;justify-content:center}
+}
+
+/* One-line bar above pages with their own title */
+#more strong{font-size:17px;margin-bottom:2px}
+#more strong~b{display:block;margin-top:8px}
+
+/* The line closes the bar on every demo. A title in the bar starts where a page's own title does. */
+.inner{border:0}
+.anchor{box-sizing:content-box;border-bottom:1px solid var(--line)}
+.intro{padding:10px 0 4px}
+#more{margin:12px 0}
