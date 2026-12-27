@@ -1,0 +1,965 @@
+import { doorValue } from "./attributes.js";
+import { network } from "./building-core.js";
+import { dispatch, place, timing } from "./fleet.js";
+import { T, onLang } from "./lang.js";
+import { roomAt, roomPoint } from "./mobility.js";
+import { kept, openSample } from "./model-file.js";
+import {
+  $,
+  address,
+  download,
+  el,
+  icon,
+  keepHeight,
+  onTheme,
+  reveal,
+  whereKept,
+} from "./shell.js";
+import { stage } from "./stage.js";
+import {
+  barrierText,
+  doorOf,
+  doorTitle,
+  floorName,
+  metres,
+  noWay,
+  roomOf,
+  roomTitle,
+} from "./wording.js";
+
+const MOST = 6;
+let g,
+  sample = true,
+  home,
+  jobs = [],
+  editing = null,
+  closed = [],
+  plan,
+  together = true, // coordinated, or shortest routes only
+  time = 0,
+  end = 1,
+  playing = null;
+
+const clock = (s) =>
+  Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const seconds = (s) => T(`${s}초`, `${s} s`, `${s}秒`);
+const rooms = () => (g.meta?.spaces ?? []).filter((r) => r.f != null);
+const name = (index) => roomTitle(roomOf(g, index));
+const colorOf = (id) => `var(--r${id + 1})`;
+const paint = (id) =>
+  getComputedStyle(document.documentElement)
+    .getPropertyValue("--r" + (id + 1))
+    .trim();
+const kinds = {
+  delivery: () => T("배송", "Delivery", "配送"),
+  cleaning: () => T("청소", "Cleaning", "清掃"),
+  patrol: () => T("순찰", "Patrol", "巡回"),
+};
+const badge = (id) => {
+  const b = el("b", { className: "badge", textContent: id + 1 });
+  b.style.setProperty("--c", colorOf(id));
+  return b;
+};
+const timetable = (r) => (together ? r.plan : (r.alone ?? r.plan));
+
+const view = stage($("stage"), {
+  onPick: pick,
+  describe: () =>
+    plan
+      ? T(
+          `로봇 ${jobs.length}대, 시각 ${clock(time)}`,
+          `${jobs.length} robots at ${clock(time)}`,
+          `ロボット ${jobs.length}台、時刻 ${clock(time)}`,
+        )
+      : "",
+});
+
+function what(job) {
+  return job.kind === "delivery"
+    ? name(job.from) + " → " + name(job.to)
+    : job.kind === "cleaning"
+      ? name(job.room)
+      : job.rooms.map(name).join(" → ");
+}
+
+function compute(keepTime) {
+  plan = dispatch(g, jobs, {
+    home,
+    width: +$("width").value,
+    outage: $("outage").checked,
+    closed,
+  });
+  end = Math.max(1, plan.end, plan.endAlone);
+  $("seek").max = end;
+  if (!keepTime) time = 0;
+  time = Math.min(time, end);
+  render();
+}
+/* Jobs, limits and closed doors go into the address by room number, but only
+   for the sample: rooms of a file someone opened stay out of it. */
+const letters = { d: "delivery", c: "cleaning", p: "patrol" };
+const number = (index) => roomOf(g, index).name;
+const written = (list) =>
+  list
+    .map(
+      (j) =>
+        j.kind[0] +
+        (j.kind === "delivery"
+          ? [j.from, j.to]
+          : j.kind === "cleaning"
+            ? [j.room]
+            : j.rooms
+        )
+          .map(number)
+          .join("-"),
+    )
+    .join("_");
+function read(text) {
+  const by = (n) => rooms().find((r) => r.name === n)?.index;
+  return text
+    .split("_")
+    .slice(0, MOST)
+    .map((part) => {
+      const kind = letters[part[0]],
+        stops = part.slice(1).split("-").map(by);
+      if (!kind || stops.includes(undefined)) return null;
+      if (kind === "cleaning") return { kind, room: stops[0] };
+      if (stops.length < 2) return null;
+      return kind === "delivery"
+        ? { kind, from: stops[0], to: stops[1] }
+        : { kind, rooms: stops };
+    })
+    .filter(Boolean);
+}
+function keep() {
+  const text = sample ? written(jobs) : "";
+  address({
+    jobs: sample && text !== written(first()) ? text : null,
+    width: sample && $("width").value !== "0.6" ? $("width").value : null,
+    lift: sample && $("outage").checked ? "off" : null,
+    closed: sample && closed.length ? closed.join("-") : null,
+    alone: sample && !together ? 1 : null,
+  });
+}
+function recall(asked) {
+  const list = read(asked.get("jobs") ?? "");
+  if (list.length) jobs = list;
+  const width = asked.get("width");
+  if ([...$("width").options].some((o) => o.value === width))
+    $("width").value = width;
+  $("outage").checked = asked.get("lift") === "off";
+  closed = (asked.get("closed") ?? "")
+    .split("-")
+    .map(Number)
+    .filter((n) => g.meta?.doors.some((d) => d.index === n && d.mapped));
+  together = !asked.has("alone");
+}
+function render() {
+  keep();
+  compare();
+  list();
+  chart();
+  waits();
+  scene();
+  tick();
+}
+function compare() {
+  const option = (on, title, met, last) =>
+    el(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": String(on === together),
+        onclick: () => {
+          together = on;
+          render();
+          $("compare").querySelector("[aria-pressed=true]").focus();
+        },
+      },
+      el("span", { textContent: title }),
+      el("b", {
+        className: met ? "bad-text" : "",
+        textContent:
+          T(
+            `마주침 ${met}회`,
+            `${met} ${met === 1 ? "meeting" : "meetings"}`,
+            `鉢合わせ ${met}回`,
+          ) +
+          " · " +
+          T(
+            `${clock(last)}에 끝남`,
+            `done at ${clock(last)}`,
+            `${clock(last)}に終了`,
+          ),
+      }),
+    );
+  $("compare").replaceChildren(
+    option(
+      false,
+      T("최단 경로만", "Shortest routes only", "最短経路のみ"),
+      plan.before.length,
+      plan.endAlone,
+    ),
+    option(
+      true,
+      T("서로 양보", "Giving way", "譲り合い"),
+      plan.after.length,
+      plan.end,
+    ),
+  );
+}
+
+function reason(r) {
+  if (r.problem === "dock")
+    return T(
+      "대기실에 자리가 없습니다.",
+      "No parking place is left in the robot bay.",
+      "待機室に空きがありません。",
+    );
+  if (r.problem === "slot")
+    return T(
+      "앞선 로봇들 때문에 빈 시간이 없습니다. 먼저 보내 보세요.",
+      "Robots ahead leave no free time. Try sending this one earlier.",
+      "先のロボットで空き時間がありません。先に通してみてください。",
+    );
+  const b = r.barriers?.[0];
+  return b ? barrierText(g, b, +$("width").value) : noWay();
+}
+function list() {
+  $("jobs").replaceChildren(
+    ...plan.robots.map((r, id) =>
+      el(
+        "li",
+        { className: "job" },
+        badge(id),
+        el(
+          "div",
+          {},
+          el("strong", { textContent: kinds[r.kind]() + " " }),
+          el("span", { textContent: what(r) }),
+        ),
+        el(
+          "div",
+          { className: "end" },
+          r.done && together && r.delay
+            ? el("small", {
+                textContent:
+                  T(
+                    `${seconds(r.delay)} 늦음`,
+                    `${seconds(r.delay)} later`,
+                    `${seconds(r.delay)}遅れ`,
+                  ) + " ",
+              })
+            : null,
+          el("b", {
+            className: r.done ? "" : "bad-text",
+            textContent: r.done
+              ? clock(together ? r.finish : r.finish - r.delay)
+              : T("못 감", "Cannot go", "行けない"),
+          }),
+        ),
+        el(
+          "div",
+          { className: "act" },
+          el("div", {
+            className: "now" + (r.done ? "" : " wait"),
+            textContent: r.done ? "" : reason(r),
+          }),
+          el(
+            "button",
+            {
+              type: "button",
+              className: "sooner",
+              title: T("먼저 보내기", "Send earlier", "先に通す"),
+              "aria-label": T(
+                `${id + 1}번 먼저 보내기`,
+                `Send robot ${id + 1} earlier`,
+                `${id + 1}番を先に通す`,
+              ),
+              disabled: id === 0,
+              onclick: () => {
+                jobs.splice(id - 1, 0, ...jobs.splice(id, 1));
+                editing = null;
+                compute(true);
+                const row = $("jobs").children[id - 1];
+                row.querySelector("button:enabled").focus();
+              },
+            },
+            icon("sooner"),
+          ),
+          el("button", {
+            type: "button",
+            textContent:
+              editing === id
+                ? T("닫기", "Done", "閉じる")
+                : T("바꾸기", "Edit", "変更"),
+            "aria-expanded": String(editing === id),
+            onclick: () => {
+              editing = editing === id ? null : id;
+              held(() => {
+                list();
+                tick();
+              });
+            },
+          }),
+        ),
+        editing === id ? editor(jobs[id], id) : null,
+      ),
+    ),
+  );
+  $("add").disabled = jobs.length >= MOST;
+}
+// Redraw the list and put the keyboard back where it was.
+function held(redraw) {
+  const spots = () => [
+    ...$("jobs").querySelectorAll("button:enabled, select:enabled"),
+  ];
+  const at = spots().indexOf(document.activeElement);
+  redraw();
+  if (at >= 0) spots()[Math.min(at, spots().length - 1)]?.focus();
+}
+function choose(label, value, change) {
+  const select = el("select", { onchange: () => change(+select.value) });
+  for (const f of g.levels.keys()) {
+    const group = el("optgroup", { label: floorName(f) });
+    group.append(
+      ...rooms()
+        .filter((r) => r.f === f)
+        .map((r) => new Option(roomTitle(r), r.index)),
+    );
+    if (group.childElementCount) select.append(group);
+  }
+  select.value = value;
+  return el(
+    "label",
+    { className: "field" },
+    el("span", { textContent: label }),
+    select,
+  );
+}
+function editor(job, id) {
+  const again = () => held(() => compute(true));
+  const kind = el("select", {
+    onchange: () => {
+      const at = job.from ?? job.room ?? job.rooms[0];
+      const other = rooms().find((r) => r.index !== at).index;
+      Object.assign(
+        job,
+        { from: undefined, to: undefined, room: undefined, rooms: undefined },
+        {
+          delivery: { from: at, to: other },
+          cleaning: { room: at },
+          patrol: { rooms: [at, other] },
+        }[kind.value],
+        { kind: kind.value },
+      );
+      again();
+    },
+  });
+  for (const [key, label] of Object.entries(kinds))
+    kind.add(new Option(label(), key));
+  kind.value = job.kind;
+  return el(
+    "div",
+    { className: "edit" },
+    el(
+      "label",
+      { className: "field" },
+      el("span", { textContent: T("하는 일", "Kind of work", "仕事の種類") }),
+      kind,
+    ),
+    ...(job.kind === "delivery"
+      ? [
+          choose(T("싣는 곳", "Load at", "積む所"), job.from, (v) => {
+            job.from = v;
+            again();
+          }),
+          choose(T("내리는 곳", "Unload at", "降ろす所"), job.to, (v) => {
+            job.to = v;
+            again();
+          }),
+        ]
+      : job.kind === "cleaning"
+        ? [
+            choose(T("청소할 곳", "Area", "清掃する所"), job.room, (v) => {
+              job.room = v;
+              again();
+            }),
+          ]
+        : [
+            ...job.rooms.map((r, i) =>
+              choose(
+                T(`${i + 1}번째 지점`, `Stop ${i + 1}`, `${i + 1}番目の地点`),
+                r,
+                (v) => {
+                  job.rooms[i] = v;
+                  again();
+                },
+              ),
+            ),
+            el(
+              "div",
+              { className: "row", style: "margin: 0" },
+              el("button", {
+                type: "button",
+                textContent: T("지점 추가", "Add a stop", "地点を追加"),
+                disabled: job.rooms.length >= 6,
+                onclick: () => {
+                  job.rooms.push(
+                    rooms().find((r) => !job.rooms.includes(r.index)).index,
+                  );
+                  again();
+                },
+              }),
+              el("button", {
+                type: "button",
+                textContent: T(
+                  "마지막 지점 빼기",
+                  "Drop the last",
+                  "最後の地点を外す",
+                ),
+                disabled: job.rooms.length < 2,
+                onclick: () => {
+                  job.rooms.pop();
+                  again();
+                },
+              }),
+            ),
+          ]),
+    el("button", {
+      type: "button",
+      className: "quiet bad-text",
+      textContent: T("이 로봇 빼기", "Remove this robot", "このロボットを外す"),
+      disabled: jobs.length < 2,
+      onclick: () => {
+        jobs.splice(id, 1);
+        editing = null;
+        compute(true);
+        $("add").focus();
+      },
+    }),
+  );
+}
+
+// One bar per robot: moving, working, riding the lift, waiting.
+function spans(r) {
+  const p = timetable(r),
+    s = plan.floor.tick,
+    found = [];
+  if (!p) return found;
+  const add = (kind, a, b) => {
+    if (b <= a) return;
+    const last = found.at(-1);
+    if (last?.kind === kind && last.to === a) last.to = b;
+    else found.push({ kind, from: a, to: b });
+  };
+  const cleaning = (v) =>
+    v?.stops.some((x) => r.stops[x.index].label === "clean");
+  p.visits.forEach((v, i) => {
+    const next = p.visits[i + 1];
+    if (!next) return;
+    let at = v.in;
+    for (const x of v.stops) {
+      add("work", x.at, x.until);
+      at = x.until;
+    }
+    add("wait", Math.max(at, v.ready), v.out);
+    const ride = p.rides.some((x) => x.depart === v.out && x.to === next.node);
+    add(
+      ride ? "ride" : cleaning(v) && cleaning(next) ? "work" : "move",
+      v.out,
+      next.in,
+    );
+  });
+  return found.map((x) => ({ ...x, from: x.from * s, to: x.to * s }));
+}
+function chart() {
+  const lanes = plan.robots.map((r, id) => {
+    const lane = el("div", { className: "lane", "data-n": id + 1 });
+    lane.style.setProperty("--c", colorOf(id));
+    for (const x of spans(r)) {
+      const bar = el("i", { className: x.kind });
+      bar.style.left = (x.from / end) * 100 + "%";
+      bar.style.width = ((x.to - x.from) / end) * 100 + "%";
+      lane.append(bar);
+    }
+    return lane;
+  });
+  $("lanes").replaceChildren(...lanes);
+  const key = (kind, text) => {
+    const mark = el("i", { className: kind });
+    mark.style.setProperty("--c", "var(--r1)");
+    return el("span", {}, mark, text);
+  };
+  $("legend").replaceChildren(
+    key("move", T("이동", "Moving", "移動")),
+    key("work", T("작업", "Working", "作業")),
+    key("ride", T("승강기", "In the lift", "エレベーター")),
+    key("wait", T("기다림", "Waiting", "待機")),
+  );
+}
+const where = (node) =>
+  roomAt(g, node) ? name(roomAt(g, node)) : floorName(g.nodes[node].f);
+const mark = (id) => T(`${id + 1}번`, `robot ${id + 1}`, `${id + 1}番`);
+function waits() {
+  const items = together
+    ? plan.robots
+        .flatMap((r, id) =>
+          (r.waits ?? []).map((w) => ({ id, t: w.at, node: w.node, w })),
+        )
+        .sort((a, b) => a.t - b.t)
+    : plan.before.map((m) => ({ t: m.t, node: m.node, m }));
+  $("waitsTitle").textContent = together
+    ? T("기다린 곳", "Where they waited", "待った場所")
+    : T("마주친 곳", "Where they met", "鉢合わせた場所");
+  $("noWaits").hidden = items.length > 0;
+  $("noWaits").textContent = T(
+    "서로 기다릴 일이 없습니다.",
+    "Nobody has to wait.",
+    "待つ必要はありません。",
+  );
+  keepHeight($("waits"));
+  $("waits").replaceChildren(
+    ...items.map(({ id, t, node, w, m }) => {
+      const text = m
+        ? m.robots.map((r) => mark(r)).join(" · ") +
+          " · " +
+          (m.kind === "lift"
+            ? T("같은 승강기", "same lift", "同じエレベーター")
+            : where(node))
+        : mark(id) +
+          " · " +
+          where(node) +
+          (w.cause
+            ? " · " +
+              (w.cause.kind === "lift"
+                ? T(
+                    `${mark(w.cause.robot)}이 승강기를 쓰는 중`,
+                    `${mark(w.cause.robot)} has the lift`,
+                    `${mark(w.cause.robot)}がエレベーターを使用中`,
+                  )
+                : T(
+                    `${mark(w.cause.robot)}이 지나갈 때까지`,
+                    `until ${mark(w.cause.robot)} has passed`,
+                    `${mark(w.cause.robot)}が通るまで`,
+                  ))
+            : "");
+      return el(
+        "li",
+        {},
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              pause();
+              go(t + (w ? Math.min(1, w.seconds / 2) : 0));
+            },
+          },
+          el("b", { textContent: clock(t) }),
+          el("span", { textContent: text }),
+          el("span", { textContent: w ? seconds(w.seconds) : "" }),
+        ),
+      );
+    }),
+  );
+}
+
+// Thin lines show each robot's way; meetings are marked when nobody gives way.
+function scene() {
+  const steps = (p) =>
+    p.visits.slice(1).map((v, i) => {
+      const from = p.visits[i].node;
+      return {
+        from,
+        to: v.node,
+        kind: g.nodes[from].f === g.nodes[v.node].f ? "walk" : "lift",
+      };
+    });
+  // Mark only the doors that matter here: closed by hand, or stopping a robot.
+  const doors = new Map(closed.map((d) => [d, "closed"]));
+  for (const r of plan.robots)
+    for (const b of r.barriers ?? [])
+      if (b.door) doors.set(b.door, /^ste/.test(b.type) ? "narrow" : b.type);
+  view.set({
+    outage: $("outage").checked,
+    doors,
+    routes: plan.robots
+      .map((r, id) => ({ r, id }))
+      .filter(({ r }) => r.done || r.alone)
+      .map(({ r, id }) => ({
+        steps: steps(timetable(r)),
+        color: paint(id),
+        width: 3,
+        thin: true,
+      })),
+    marks: together
+      ? []
+      : plan.before.map((m) => ({
+          node: m.node,
+          text: "!",
+          color: view.colors().bad,
+        })),
+  });
+}
+
+const says = {
+  move: () => T("이동 중", "Moving", "移動中"),
+  work: (r) =>
+    ({
+      load: T("싣는 중", "Loading", "積み込み中"),
+      drop: T("내리는 중", "Unloading", "荷下ろし中"),
+      look: T("살펴보는 중", "Looking around", "点検中"),
+      clean: T("청소 중", "Cleaning", "清掃中"),
+    })[r],
+  ride: () => T("승강기 타는 중", "In the lift", "エレベーターで移動中"),
+  done: () => T("대기실로 돌아옴", "Back in the bay", "待機室に戻った"),
+};
+function tick() {
+  const rows = $("jobs").querySelectorAll(".now");
+  const movers = [];
+  plan.robots.forEach((r, id) => {
+    const p = timetable(r);
+    if (!p) {
+      if (r.dock != null)
+        movers.push({
+          p: g.nodes[r.dock].p,
+          f: g.nodes[r.dock].f,
+          color: paint(id),
+          text: String(id + 1),
+        });
+      return;
+    }
+    const now = place(plan.floor, p, time);
+    const visit = p.visits[now.visit];
+    const t = time / plan.floor.tick;
+    const stop = visit.stops.find((x) => t >= x.at && t < x.until);
+    const label = stop && r.stops[stop.index].label;
+    movers.push({
+      p: now.p,
+      f: now.f,
+      color: paint(id),
+      text: String(id + 1),
+      state: now.state,
+    });
+    const pause = together
+      ? r.waits?.find((w) => time >= w.at && time < w.at + w.seconds)
+      : null;
+    const cleaning = r.stops[visit.stops[0]?.index]?.label === "clean";
+    const text =
+      now.state === "wait" && pause?.cause
+        ? T(
+            `${mark(pause.cause.robot)}을 기다리는 중`,
+            `Waiting for ${mark(pause.cause.robot)}`,
+            `${mark(pause.cause.robot)}を待っている`,
+          )
+        : now.state === "wait"
+          ? T("기다리는 중", "Waiting", "待機中")
+          : now.state === "work" || (cleaning && now.state === "move")
+            ? says.work(label ?? "clean")
+            : says[now.state]();
+    rows[id].textContent =
+      text +
+      (now.state === "ride" || now.state === "done"
+        ? ""
+        : " · " + where(visit.node));
+    rows[id].classList.toggle("wait", now.state === "wait");
+  });
+  view.set({ movers });
+  $("clock").replaceChildren(
+    clock(time),
+    el("small", { textContent: " / " + clock(end) }),
+  );
+  $("seek").value = time;
+  $("seek").setAttribute("aria-valuetext", clock(time));
+  const lane = $("chart").querySelector(".lane");
+  if (lane)
+    $("cursor").style.left =
+      `calc(30px + (100% - 30px) * ${Math.min(1, time / end)})`;
+}
+function go(t) {
+  time = Math.min(end, Math.max(0, t));
+  tick();
+}
+function face() {
+  $("play").replaceChildren(
+    icon(playing ? "pause" : "play"),
+    playing ? T("멈춤", "Pause", "停止") : T("재생", "Play", "再生"),
+  );
+}
+function pause() {
+  cancelAnimationFrame(playing);
+  playing = null;
+  face();
+}
+$("play").onclick = () => {
+  if (playing) return pause();
+  if (time >= end) time = 0;
+  let last = performance.now();
+  const step = (now) => {
+    go(time + ((now - last) / 1000) * +$("speed").value);
+    last = now;
+    if (time >= end) pause();
+    else playing = requestAnimationFrame(step);
+  };
+  playing = requestAnimationFrame(step);
+  face();
+};
+$("seek").oninput = () => {
+  pause();
+  go(+$("seek").value);
+};
+
+function pick(hit) {
+  if (hit.door) {
+    const d = hit.door,
+      { value } = doorValue(d, {}),
+      shut = closed.includes(d.index);
+    return view.say(
+      hit,
+      doorTitle(g, d),
+      [
+        value == null
+          ? T(
+              "유효 폭 기록 없음",
+              "Clear width not recorded",
+              "有効幅の記録なし",
+            )
+          : T("유효 폭 ", "Clear width ", "有効幅 ") + metres(value, 2),
+      ],
+      [
+        [
+          shut
+            ? T("이 문 열기", "Open this door", "この扉を開ける")
+            : T("이 문 닫기", "Close this door", "この扉を閉める"),
+          () => shutDoor(d.index, !shut),
+          "primary",
+        ],
+      ],
+    );
+  }
+  if (!hit.room) return;
+  view.say(
+    hit,
+    roomTitle(hit.room),
+    [],
+    jobs.length < MOST
+      ? [
+          [
+            T("여기로 배송 추가", "Add a delivery here", "ここへの配送を追加"),
+            () => {
+              const from = jobs.find((j) => j.kind === "delivery")?.from;
+              jobs.push({
+                kind: "delivery",
+                from:
+                  from != null && from !== hit.room.index
+                    ? from
+                    : rooms().find((r) => r.index !== hit.room.index).index,
+                to: hit.room.index,
+              });
+              compute(true);
+            },
+            "primary",
+          ],
+          [
+            T("여기 청소 추가", "Add cleaning here", "ここの清掃を追加"),
+            () => {
+              jobs.push({ kind: "cleaning", room: hit.room.index });
+              compute(true);
+            },
+          ],
+        ]
+      : [],
+  );
+}
+function shutDoor(index, shut) {
+  closed = shut ? [...closed, index] : closed.filter((d) => d !== index);
+  controls();
+  compute(true);
+}
+function controls() {
+  const open = (g.meta?.doors ?? []).filter(
+    (d) => d.mapped && !closed.includes(d.index),
+  );
+  $("shut").replaceChildren(
+    new Option(T("문 닫아 보기…", "Close a door…", "扉を閉めてみる…"), ""),
+    ...g.levels.map((_, f) => {
+      const group = el("optgroup", { label: floorName(f) });
+      group.append(
+        ...open
+          .filter((d) => d.f === f)
+          .map((d) => new Option(doorTitle(g, d), d.index)),
+      );
+      return group.childElementCount ? group : "";
+    }),
+  );
+  $("closed").hidden = !closed.length;
+  $("closed").replaceChildren(
+    ...closed.map((d) =>
+      el("button", {
+        type: "button",
+        textContent:
+          doorTitle(g, doorOf(g, d)) + T(" 닫음 ✕", " closed ✕", " 閉 ✕"),
+        onclick: () => shutDoor(d, false),
+      }),
+    ),
+  );
+  $("building").textContent = sample
+    ? T(
+        "예시 건물 (합성)",
+        "Sample building (synthetic)",
+        "サンプル建物（合成）",
+      )
+    : T("내 도면. ", "Your plan. ", "自分の図面。") + whereKept(true);
+  face();
+}
+$("outage").onchange = $("width").onchange = () => compute(true);
+$("shut").onchange = () => shutDoor(+$("shut").value, true);
+$("add").onclick = () => {
+  const taken = jobs.map((j) => j.to);
+  const free = rooms().filter(
+    (r) => !taken.includes(r.index) && r.index !== home && r.public !== false,
+  );
+  const from = jobs.find((j) => j.kind === "delivery")?.from ?? home;
+  jobs.push({
+    kind: "delivery",
+    from,
+    to: (free.findLast((r) => r.index !== from) ?? rooms()[0]).index,
+  });
+  editing = jobs.length - 1;
+  compute(true);
+};
+$("reset").onclick = () => {
+  jobs = first();
+  closed = recorded();
+  editing = null;
+  $("outage").checked = false;
+  $("width").value = 0.6;
+  together = true;
+  controls();
+  compute();
+};
+$("save").onclick = () => {
+  const spot = (i) => [
+    +(g.nodes[i].p[0] - g.x0).toFixed(3),
+    +(g.nodes[i].p[1] - g.z0).toFixed(3),
+    g.nodes[i].f + 1,
+  ];
+  const s = plan.floor.tick;
+  download("robots.json", {
+    schema: "wayfinding-robots/1",
+    simulated: true,
+    units: { distance: "m", time: "s" },
+    axis: "x right, z down from the plan corner, floor number",
+    assumptions: timing,
+    width: +$("width").value,
+    liftOutOfService: $("outage").checked,
+    closedDoors: closed,
+    robots: plan.robots.map((r, id) => ({
+      priority: id + 1,
+      kind: r.kind,
+      job: what(r),
+      possible: !!r.done,
+      ...(r.done
+        ? {
+            finish: r.finish,
+            delay: r.delay,
+            metres: r.metres,
+            timetable: r.plan.visits.map((v) => ({
+              at: spot(v.node),
+              arrive: v.in * s,
+              leave: Number.isFinite(v.out) ? v.out * s : null,
+            })),
+            waits: r.waits.map((w) => ({
+              at: w.at,
+              seconds: w.seconds,
+              for: w.cause ? w.cause.robot + 1 : null,
+              because: w.cause?.kind ?? null,
+            })),
+          }
+        : { reason: reason(r) }),
+    })),
+  });
+};
+
+function first() {
+  const by = (n) => rooms().find((r) => r.name === n)?.index;
+  if (sample)
+    return [
+      { kind: "delivery", from: by("114"), to: by("307") },
+      { kind: "delivery", from: by("114"), to: by("204") },
+      { kind: "patrol", rooms: [by("308"), by("310"), by("209")] },
+      { kind: "cleaning", room: by("108") },
+    ];
+  const pool = rooms()
+    .filter((r) => r.index !== home && roomPoint(g, r, 0.6) != null)
+    .map((r) => r.index);
+  return [
+    { kind: "delivery", from: pool[0], to: pool.at(-1) },
+    ...(pool.length > 2
+      ? [
+          {
+            kind: "patrol",
+            rooms: [pool[Math.floor(pool.length / 2)], pool.at(-2)],
+          },
+        ]
+      : []),
+  ];
+}
+// Doors that a drawn plan records as closed.
+const recorded = () =>
+  (g.meta?.doors ?? []).filter((d) => d.closed).map((d) => d.index);
+async function start() {
+  const asked = new URLSearchParams(location.search),
+    shared = ["jobs", "width", "lift", "closed", "alone"].some((k) =>
+      asked.has(k),
+    );
+  try {
+    // Jobs in the address belong to the sample.
+    const own = shared ? null : kept();
+    if (own) {
+      g = network(own, 1);
+      sample = false;
+    }
+    // Jobs need at least three named rooms: a bay and two stops.
+    if (!own || rooms().filter((r) => roomPoint(g, r)).length < 3) {
+      if (own) {
+        $("problem").hidden = false;
+        $("problem").textContent = T(
+          "연 파일에 이름 있는 공간이 부족해 예시 건물을 보여 줍니다.",
+          "The file you opened has too few named rooms, so this is the sample building.",
+          "開いたファイルには名前のある部屋が足りないため、サンプル建物を表示しています。",
+        );
+      }
+      g = network(await openSample(), 1);
+      sample = true;
+    }
+  } catch (e) {
+    $("problem").hidden = false;
+    $("problem").textContent = e.message;
+    return;
+  }
+  home = sample
+    ? rooms().find((r) => r.name === "113").index
+    : rooms().find((r) => roomPoint(g, r, 0.6) != null).index;
+  jobs = first();
+  closed = recorded();
+  if (shared) recall(asked);
+  view.load(g);
+  controls();
+  compute();
+  // Open on the first moment a robot waits, so the picture shows the point.
+  const [soon] = plan.robots
+    .flatMap((r) => r.waits ?? [])
+    .filter((w) => w.cause?.kind === "lift")
+    .sort((a, b) => a.at - b.at);
+  if (soon) go(soon.at + 1);
+}
+onLang(() => {
+  if (!g) return;
+  view.words();
+  controls();
+  render();
+});
+onTheme(() => g && plan && render());
+start().finally(reveal);

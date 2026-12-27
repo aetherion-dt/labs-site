@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="도착과 퇴장 · Wayfinding" data-ja="到着と退場 · Wayfinding">
+      Arrivals and departures · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Compare arrivals and exits · 입장·퇴장 흐름 비교"><meta property="og:description" content="Where do queues form? Play the scenario and follow people as they arrive and leave. 사람들이 어디서 기다릴까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/arrival.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-arrival.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Compare arrivals and exits · 입장·퇴장 흐름 비교"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Where do queues form? Play the scenario and follow people as they arrive and leave. 사람들이 어디서 기다릴까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/arrival.html">
+    <meta
+      name="description"
+      content="240 synthetic visitors park, take the lift, check in and walk to a meeting room. Compare three ways to receive them and the queue when they leave."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="arrival.js"></script>
+    <style>
+      :root {
+        --w1: #b85c00;
+        --w2: #c62b20;
+        --w3: #7a3fd0;
+      }
+      :root[data-theme="dark"] {
+        --w1: #ffb45c;
+        --w2: #ff5c4d;
+        --w3: #c9a6ff;
+      }
+      #source {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+        margin-bottom: 12px;
+      }
+      #tabs {
+        width: min(380px, 100%);
+      }
+      #tabs button {
+        flex-basis: 0;
+      }
+      #section {
+        display: block;
+        width: 100%;
+        height: clamp(300px, calc(100vh - 492px), 480px);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+      }
+      #play {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 104px;
+        padding: 0 8px;
+      }
+      .clock {
+        font-size: 20px;
+        font-weight: 750;
+        white-space: nowrap;
+      }
+      .player .legend {
+        flex: 1;
+        justify-content: center;
+      }
+      .chart {
+        position: relative;
+      }
+      .chart svg {
+        display: block;
+        width: 100%;
+        height: 112px;
+        overflow: visible;
+      }
+      #queue svg {
+        height: clamp(220px, calc(100vh - 520px), 360px);
+      }
+      .chart text {
+        fill: var(--mut);
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .chart i {
+        position: absolute;
+        top: 0;
+        bottom: 20px;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--ink);
+        pointer-events: none;
+      }
+      /* The chart is the slider: a clear range input lies on top of it. */
+      .chart input {
+        position: absolute;
+        inset: 0 -8px 0 36px;
+        width: calc(100% - 28px);
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+      }
+      .chart:has(input:focus-visible) {
+        outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+        outline-offset: 4px;
+        border-radius: 5px;
+      }
+      #pickRow {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      #cases {
+        flex: 1;
+        min-width: 0;
+      }
+      #pickRow button {
+        width: 40px;
+        padding: 0;
+      }
+      #person {
+        min-width: 46px;
+        font-weight: 750;
+        text-align: center;
+      }
+      #bars {
+        display: grid;
+        gap: 2px;
+        margin: 8px -8px 6px;
+      }
+      #bars button {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 8px;
+        border-color: transparent;
+        background: none;
+        text-align: left;
+      }
+      #bars button[aria-pressed="true"] {
+        border-color: var(--line);
+        background: var(--bg);
+      }
+      #bars .track {
+        grid-column: 1 / 3;
+        display: flex;
+        height: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      i.move {
+        background: var(--blue);
+      }
+      i.ride {
+        background: color-mix(in srgb, var(--blue) 30%, var(--card));
+        box-shadow: inset 0 0 0 2px var(--blue);
+      }
+      i.check {
+        background: repeating-linear-gradient(
+          135deg,
+          var(--blue) 0 3px,
+          color-mix(in srgb, var(--blue) 35%, var(--card)) 3px 6px
+        );
+      }
+      i.liftWait {
+        background: var(--w1);
+      }
+      i.deskWait {
+        background: var(--w2);
+      }
+      i.reply {
+        background: var(--w3);
+      }
+      #lanePick button {
+        display: grid;
+        flex-basis: 0;
+        padding: 7px 10px;
+        line-height: 1.35;
+      }
+      #lanePick b {
+        font-size: 18px;
+      }
+      #slots {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        min-height: 40px;
+      }
+      #slots i {
+        width: 15px;
+        height: 11px;
+        border: 1.5px solid var(--wall-a);
+        border-radius: 3px;
+      }
+      #slots i.on {
+        border-color: var(--blue);
+        background: var(--blue);
+      }
+      #slots strong {
+        margin-left: 6px;
+      }
+      @media (max-width: 1000px) {
+        #section {
+          height: 400px;
+        }
+      }
+      @media (max-width: 560px) {
+        #section {
+          height: 330px;
+        }
+        .player .row {
+          flex-wrap: wrap;
+        }
+        .player .legend {
+          order: 1;
+          flex-basis: 100%;
+          justify-content: space-between;
+        }
+        #speed {
+          margin-left: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1
+        data-ko="회의 시간에 맞춰 도착할 수 있을까"
+        data-ja="会議の時間に間に合うか"
+      >
+        Will everyone reach the meeting on time?
+      </h1>
+      <p
+        class="lead"
+        data-ko="주차면에서 회의실까지, 합성 방문자 240명이 어디에서 기다리는지 봅니다."
+        data-ja="駐車場から会議室まで、合成した来客240人がどこで待つかを見ます。"
+      >
+        From the parking bay to the meeting room: where 240 synthetic visitors
+        wait.
+      </p>
+      <div id="source" class="message" hidden></div>
+      <div id="tabs" class="choices" role="tablist"></div>
+      <div id="top" class="pinned">
+        <div
+          id="policies"
+          class="choices outcomes"
+          role="group"
+          data-label="방문객을 받는 방식|How visitors are received|受け入れ方"
+        ></div>
+        <div
+          id="lanePick"
+          class="choices"
+          role="group"
+          data-label="출구 차로 수|Exit lanes|出口の車線数"
+        ></div>
+      </div>
+      <div
+        id="arriving"
+        class="two"
+        role="tabpanel"
+        aria-labelledby="tab-arriving"
+      >
+        <div class="stack">
+          <svg
+            id="section"
+            role="img"
+            data-label="건물 단면. 점 하나가 방문자 한 명입니다.|Cut through the building. Each dot is one visitor.|建物の断面。点1つが来客1人です。"
+          ></svg>
+          <div class="card player">
+            <div class="row">
+              <button id="play" type="button" class="primary"></button>
+              <span id="clock" class="clock"></span>
+              <div id="legend" class="legend"></div>
+              <select id="speed" data-label="재생 속도|Playback speed|再生速度">
+                <option value="30">30×</option>
+                <option value="60" selected>60×</option>
+                <option value="180">180×</option>
+              </select>
+            </div>
+            <div id="waiting" class="chart">
+              <svg aria-hidden="true"></svg>
+              <i></i>
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                step="1"
+                data-label="첫 방문자가 주차한 뒤 지난 시간|Time since the first visitor parked|最初の来客が駐車してからの時間"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <section class="card">
+            <h2 data-ko="한 명이 쓰는 시간" data-ja="1人にかかる時間">
+              Where one trip spends its time
+            </h2>
+            <div id="pickRow">
+              <select
+                id="cases"
+                data-label="누구를 볼까요|Whom to look at|だれを見るか"
+              ></select>
+              <button
+                id="prev"
+                type="button"
+                data-icon="prev"
+                data-label="이전 방문자|Previous visitor|前の来客"
+              ></button>
+              <span id="person"></span>
+              <button
+                id="next"
+                type="button"
+                data-icon="next"
+                data-label="다음 방문자|Next visitor|次の来客"
+              ></button>
+            </div>
+            <div id="bars"></div>
+            <div id="barKey" class="legend"></div>
+            <button
+              id="exception"
+              type="button"
+              style="margin-top: 10px"
+            ></button>
+            <details>
+              <summary data-ko="세 방식의 숫자" data-ja="3つの方式の数値">
+                The numbers side by side
+              </summary>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-ko="방식" data-ja="方式">Way</th>
+                      <th data-ko="중앙값" data-ja="中央値">Median</th>
+                      <th data-ko="90%가 이 안에" data-ja="90%がこの時間内">
+                        90% within
+                      </th>
+                      <th data-ko="승강기 대기" data-ja="エレベーター待ち">
+                        Lift wait
+                      </th>
+                      <th data-ko="지각" data-ja="遅刻">Late</th>
+                      <th data-ko="거절" data-ja="拒否">Refused</th>
+                      <th data-ko="만료" data-ja="期限切れ">Expired</th>
+                    </tr>
+                  </thead>
+                  <tbody id="data"></tbody>
+                </table>
+              </div>
+              <small
+                data-ko="시간은 도착한 사람만 셉니다. 거절되거나 승인이 만료된 사람은 접수에서 돌아갑니다."
+                data-ja="時間は到着した人だけを数えます。拒否や期限切れの人は受付で引き返します。"
+                >Times count only those who arrived. Refused and expired
+                visitors turn back at reception.</small
+              >
+            </details>
+          </section>
+          <section id="inputs" class="card set">
+            <h2 data-ko="조건 바꿔 보기" data-ja="条件を変える">
+              Change the conditions
+            </h2>
+            <label class="slide wide"
+              ><span data-ko="1분에 도착하는 사람" data-ja="1分あたりの到着"
+                >Arrivals per minute</span
+              ><strong id="rateText"></strong
+              ><input id="rate" type="range" min="1" max="12" step="1"
+            /></label>
+            <label class="slide wide"
+              ><span data-ko="걷는 속도" data-ja="歩く速さ">Walking speed</span
+              ><strong id="paceText"></strong
+              ><input id="pace" type="range" min="0.6" max="1.8" step="0.1"
+            /></label>
+            <label class="slide wide"
+              ><span data-ko="정시로 보는 시간" data-ja="時間内とみなす長さ"
+                >On time means within</span
+              ><strong id="deadlineText"></strong
+              ><input id="deadline" type="range" min="5" max="25" step="1"
+            /></label>
+            <label class="field"
+              ><span
+                data-ko="주차 구역, 승강기까지"
+                data-ja="駐車区画と昇降機まで"
+                >Parking, walk to lift</span
+              ><select id="distance"></select
+            ></label>
+            <label class="field"
+              ><span data-ko="방문 승인" data-ja="来訪の承認">Approval</span
+              ><select id="access"></select
+            ></label>
+            <label class="field wide"
+              ><span
+                data-ko="한 팀이 차지하는 승강기 자리"
+                data-ja="1組が使うエレベーターの場所"
+                >Lift space per party</span
+              ><select id="units"></select
+            ></label>
+            <small id="tripNote" class="wide" hidden></small>
+            <details class="wide">
+              <summary
+                data-ko="합성 집계로 속도 맞추기"
+                data-ja="合成集計で速さを合わせる"
+              >
+                Set speeds from a synthetic total
+              </summary>
+              <p
+                class="note"
+                data-ko="걸은 거리와 시간, 창구에서 쓴 시간의 합계만 읽습니다. 개인 기록은 넣지 마세요."
+                data-ja="歩いた距離と時間、窓口の時間の合計だけを読み取ります。個人の記録は入れないでください。"
+              >
+                Reads only totals: distance and time walked, time at the desk.
+                Never put personal records in.
+              </p>
+              <div class="row" style="margin-top: 8px">
+                <button
+                  id="sampleStats"
+                  type="button"
+                  data-ko="예시 합계 쓰기"
+                  data-ja="サンプルの合計を使う"
+                >
+                  Use the example
+                </button>
+                <button
+                  id="openStats"
+                  type="button"
+                  data-ko="JSON 열기"
+                  data-ja="JSONを開く"
+                >
+                  Open a JSON
+                </button>
+                <button
+                  id="clearStats"
+                  type="button"
+                  data-ko="되돌리기"
+                  data-ja="元に戻す"
+                >
+                  Undo
+                </button>
+                <input id="stats" type="file" accept=".json" hidden />
+              </div>
+              <p id="statsNote" class="note" role="status"></p>
+            </details>
+            <div class="row wide">
+              <button
+                id="reset"
+                type="button"
+                data-ko="처음 조건으로"
+                data-ja="最初の条件に戻す"
+              >
+                Back to the first conditions
+              </button>
+              <button
+                id="save"
+                type="button"
+                data-ko="결과 JSON 받기"
+                data-ja="結果をJSONで保存"
+              >
+                Save the results (JSON)
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div
+        id="leaving"
+        class="two"
+        role="tabpanel"
+        aria-labelledby="tab-leaving"
+        hidden
+      >
+        <div class="stack">
+          <div class="card player">
+            <h2 data-ko="출구에서 기다리는 차" data-ja="出口で待つ車">
+              Cars waiting at the exit
+            </h2>
+            <div id="queue" class="chart">
+              <svg aria-hidden="true"></svg>
+              <i></i>
+              <input
+                id="probe"
+                type="range"
+                min="0"
+                max="1000"
+                step="any"
+                data-label="살펴볼 시각|Moment to look at|確認する時刻"
+              />
+            </div>
+            <div
+              id="queueKey"
+              class="legend"
+              style="justify-content: start"
+            ></div>
+            <div id="qRead" role="status"></div>
+            <div id="slots" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <section id="exitInputs" class="card set">
+            <h2 data-ko="조건 바꿔 보기" data-ja="条件を変える">
+              Change the conditions
+            </h2>
+            <label class="field wide"
+              ><span data-ko="들어온 방식" data-ja="入ったときの方式"
+                >How they came in</span
+              ><select id="way"></select
+            ></label>
+            <label class="field"
+              ><span data-ko="회의가 끝나는 때" data-ja="会議が終わる時"
+                >Meetings end after</span
+              ><select id="meeting"></select
+            ></label>
+            <label class="field"
+              ><span data-ko="끝나는 시각 차이" data-ja="終了時刻のばらつき"
+                >Spread over</span
+              ><select id="spread"></select
+            ></label>
+            <label class="field"
+              ><span data-ko="여는 차로" data-ja="開く車線">Open lanes</span
+              ><select id="lanes"></select
+            ></label>
+            <label class="field"
+              ><span data-ko="한 대 정산 시간" data-ja="1台の精算時間"
+                >Payment per car</span
+              ><select id="service"></select
+            ></label>
+            <label class="field wide"
+              ><span
+                data-ko="램프에 설 수 있는 차"
+                data-ja="スロープに並べる台数"
+                >Cars the ramp can hold</span
+              ><select id="ramp"></select
+            ></label>
+          </section>
+          <section class="card">
+            <h2 data-ko="결과" data-ja="結果">Results</h2>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-ko="차로" data-ja="車線">Lanes</th>
+                    <th data-ko="최대 대기" data-ja="最大待ち">
+                      Longest queue
+                    </th>
+                    <th data-ko="90%가 이 안에" data-ja="90%がこの時間内">
+                      90% out within
+                    </th>
+                    <th data-ko="램프가 넘친 시간" data-ja="スロープ超過の時間">
+                      Ramp full for
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="queues"></tbody>
+              </table>
+            </div>
+            <p id="returnCase" class="note" style="margin-top: 10px"></p>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <p
+          data-ko="방문자, 권한, 승강기 시간표, 정산 시간은 모두 만든 값입니다. 실제 건물의 운영 예측이나 접근성 판정에 쓸 수 없습니다."
+          data-ja="来客、権限、エレベーターの時刻、精算時間はすべて作った値です。実際の建物の運用予測やバリアフリーの判定には使えません。"
+        >
+          Visitors, approvals, lift timetables and payment times are all made
+          up. Do not use the results to run a real building or to judge its
+          accessibility.
+        </p>
+        <details>
+          <summary data-ko="쓴 가정" data-ja="使った仮定">
+            Assumptions used
+          </summary>
+          <p
+            data-ko="방문자는 고정된 난수로 한 번 만들어 세 방식에 똑같이 넣습니다. 도착 간격은 지수분포, 걷는 속도는 기준의 85~115%입니다. 주차장 승강기는 60초마다 8명을 태웁니다. 업무층 승강기는 두 대가 90초마다 함께 12명을, 번갈아 출발하면 45초마다 6명을 태웁니다. 접수 창구는 3곳이고 한 사람에 32~60초가 걸립니다. 미리 승인된 사람의 QR 확인은 8초입니다. ‘섞임’은 사전 승인 70%, 담당자 확인 24%, 거절 6%이고, 담당자의 답이 180초를 넘으면 만료됩니다."
+            data-ja="来客は固定した乱数で一度だけ作り、3つの方式に同じように使います。到着間隔は指数分布、歩く速さは基準の85～115%です。駐車場のエレベーターは60秒ごとに8人を運びます。業務階のエレベーターは2台が90秒ごとに一緒に12人、交互なら45秒ごとに6人を運びます。受付窓口は3つで、1人に32～60秒かかります。事前承認済みの人のQR確認は8秒です。「混在」は事前承認70%、担当者確認24%、拒否6%で、担当者の返事が180秒を超えると期限切れになります。"
+          >
+            Visitors are drawn once from a fixed seed and used unchanged for all
+            three ways. Gaps between arrivals are exponential; walking speeds
+            are 85–115% of the setting. The parking lift takes 8 people every 60
+            s. The two office lifts take 12 together every 90 s, or 6 every 45 s
+            when they leave in turns. Three desks need 32–60 s per person; the
+            code scan of an approved visitor takes 8 s. “Mixed” means 70%
+            approved ahead, 24% confirmed by the host and 6% refused. An answer
+            later than 180 s expires.
+          </p>
+          <p
+            data-ko="한 팀이 차 한 대로 옵니다. 회의가 끝난 시각과 도착한 시각 중 늦은 때에 출발하고, 돌려보내진 팀은 바로 돌아갑니다. 정산 중인 차는 대기에 넣지 않으며, 램프가 차면 그 밖에서 기다립니다."
+            data-ja="1組が車1台で来ます。会議の終了と到着のうち遅い時刻に出発し、引き返した組はすぐ戻ります。精算中の車は待ちに数えず、スロープが埋まるとその外で待ちます。"
+          >
+            Each party comes in one car and leaves at the end of the meeting or
+            on arrival, whichever is later. Parties turned away go back at once.
+            Cars paying are not counted as waiting; when the ramp is full the
+            rest wait outside it.
+          </p>
+        </details>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

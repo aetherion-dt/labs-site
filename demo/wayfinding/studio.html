@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="안내판을 걸 자리 · Wayfinding" data-ja="案内板を掛ける場所 · Wayfinding">
+      Where signs go · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Place signs and walk the route in 3D · 안내판 배치와 3D 보행 체험"><meta property="og:description" content="Where should the next sign go? Choose a plan and move a sign. 안내판을 어디에 두면 좋을까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/studio.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-studio.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Place signs and walk the route in 3D · 안내판 배치와 3D 보행 체험"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Where should the next sign go? Choose a plan and move a sign. 안내판을 어디에 두면 좋을까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/studio.html">
+    <meta
+      name="description"
+      content="Move a few signs on a floor plan and see how many of 100 synthetic visitors still get lost. Works with your own DXF."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="importmap">
+      { "imports": { "three": "./three.module.min.js" } }
+    </script>
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="studio.js"></script>
+    <style>
+      #setup {
+        display: grid;
+        grid-template-columns: minmax(200px, 1fr) auto minmax(220px, 1.4fr);
+        gap: 10px 16px;
+        align-items: end;
+        padding: 12px 16px;
+      }
+      #setup .slide {
+        grid-template-columns: auto 1fr auto;
+      }
+      #setup .slide input {
+        grid-column: 1 / 4;
+        height: 26px;
+      }
+      /* Visitors who arrive with 1, 2, 3 … signs, above the matching stop. */
+      #curve {
+        grid-column: 1 / 4;
+        position: relative;
+        height: 30px;
+        margin: 2px 8px 0;
+      }
+      #curve i {
+        position: absolute;
+        bottom: 0;
+        width: 14px;
+        min-height: 2px;
+        margin-left: -7px;
+        border-radius: 3px 3px 0 0;
+        background: var(--edge);
+      }
+      #curve i.on {
+        background: var(--blue);
+      }
+      #kept {
+        grid-column: 1 / -1;
+      }
+      #cad {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 200px)) minmax(0, 1fr);
+        gap: 10px;
+        align-items: end;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      #cad small {
+        align-self: center;
+      }
+      @media (min-width: 721px) {
+        .two {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .two > .stack:first-child {
+          position: static;
+        }
+      }
+      .stage {
+        height: clamp(280px, calc(100vh - 574px), 480px);
+      }
+      #map {
+        cursor: pointer;
+      }
+      #map.over {
+        cursor: grab;
+      }
+      #map.held {
+        cursor: grabbing;
+      }
+      #eye {
+        cursor: grab;
+      }
+      .stage .chip {
+        position: absolute;
+        left: 8px;
+        bottom: 8px;
+        max-width: calc(100% - 16px);
+        padding: 6px 11px;
+        border-radius: 9px;
+        background: #0b1c2ed9;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        pointer-events: none;
+      }
+      #hint,
+      #tip {
+        min-height: 22px;
+        color: var(--mut);
+        font-size: 14px;
+      }
+      #hint.bad-text {
+        color: var(--bad);
+      }
+      .player .row {
+        flex-wrap: wrap;
+      }
+      .player .row:has(#tour) {
+        flex-wrap: nowrap;
+      }
+      #walkers {
+        justify-content: center;
+      }
+      button[data-icon] {
+        width: 44px;
+        padding: 0;
+      }
+      #trial {
+        min-width: 128px;
+        font-weight: 700;
+        text-align: center;
+      }
+      #trips {
+        flex-direction: column;
+        gap: 2px;
+      }
+      #trips i {
+        width: 22px;
+        height: 4px;
+        border-radius: 2px;
+        box-shadow: none;
+      }
+      #trips .even {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--warm) 0 6px,
+          transparent 6px 9px
+        );
+      }
+      #trips .now {
+        background: var(--blue);
+      }
+      #tour {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 104px;
+        padding: 0 8px;
+      }
+      #seek {
+        flex: 1;
+      }
+      #progress {
+        min-width: 86px;
+        text-align: right;
+      }
+      #step {
+        justify-content: center;
+      }
+      #tools {
+        margin-top: 12px;
+      }
+      @media (max-width: 1000px) {
+        .stage {
+          height: 300px;
+        }
+      }
+      @media (max-width: 720px) {
+        #setup {
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding: 12px;
+        }
+        #setup .slide {
+          grid-column: 1 / -1;
+        }
+        #cad {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #cad small {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (max-width: 480px) {
+        .stage {
+          height: 268px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1
+        data-ko="안내판을 어디에 걸면 덜 헤맬까"
+        data-ja="案内板をどこに掛ければ迷わないか"
+      >
+        Where should the signs go?
+      </h1>
+      <p
+        class="lead"
+        data-ko="모의 방문자 100명이 목적지를 찾아갑니다. 안내판을 끌어 옮기면 결과가 바로 바뀝니다."
+        data-ja="模擬の来客100人が目的地を探します。案内板を動かすと結果がすぐ変わります。"
+      >
+        100 synthetic visitors look for the goal. Drag a sign and the result
+        changes at once.
+      </p>
+      <div id="setup" class="card">
+        <label class="field"
+          ><span data-ko="도면" data-ja="図面">Plan</span
+          ><select id="plan"></select
+        ></label>
+        <button
+          id="open"
+          type="button"
+          data-ko="내 도면 열기"
+          data-ja="図面を開く"
+        >
+          Open my plan
+        </button>
+        <label class="slide"
+          ><span data-ko="안내판 수" data-ja="案内板の数">Signs</span
+          ><small id="enough"></small><strong id="count"></strong
+          ><span id="curve" aria-hidden="true"></span
+          ><input id="budget" type="range" min="1" max="15" step="1" value="6"
+        /></label>
+        <input id="file" type="file" accept=".dxf,.json" hidden />
+        <div id="cad" hidden>
+          <label class="field"
+            ><span data-ko="도면 단위" data-ja="図面の単位">Unit</span
+            ><select id="units">
+              <option value="0.001">mm</option>
+              <option value="0.01">cm</option>
+              <option value="1">m</option>
+              <option value="0.0254">inch</option>
+              <option value="0.3048">feet</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-ko="벽 레이어" data-ja="壁のレイヤー">Wall layer</span
+            ><select id="layer"></select
+          ></label>
+          <label class="field"
+            ><span data-ko="격자 (m)" data-ja="格子 (m)">Grid (m)</span
+            ><input
+              id="grid"
+              type="number"
+              min="0.5"
+              max="10"
+              step="0.5"
+              value="2"
+          /></label>
+          <small id="readout"></small>
+        </div>
+        <small id="kept" hidden></small>
+      </div>
+      <p id="notice" class="message bad" role="alert" hidden></p>
+      <div class="pinned">
+        <div
+          id="ways"
+          class="choices outcomes"
+          role="group"
+          data-label="안내판 배치|Placement of the signs|案内板の配置"
+        ></div>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <div class="stage">
+            <canvas id="map" tabindex="0"></canvas>
+          </div>
+          <div id="hint" role="status"></div>
+          <div class="row">
+            <label class="check"
+              ><input id="heat" type="checkbox" /><span
+                data-ko="많이 지나간 곳 칠하기"
+                data-ja="よく通った所に色を付ける"
+                >Colour the busy spots</span
+              ></label
+            >
+            <button
+              id="undo"
+              type="button"
+              class="push"
+              data-ko="되돌리기"
+              data-ja="元に戻す"
+            >
+              Undo
+            </button>
+          </div>
+          <div class="card player">
+            <div id="walkers" class="row">
+              <button
+                id="prev"
+                type="button"
+                data-icon="prev"
+                data-label="이전 방문자|Previous visitor|前の来客"
+              ></button>
+              <span id="trial"></span>
+              <button
+                id="next"
+                type="button"
+                data-icon="next"
+                data-label="다음 방문자|Next visitor|次の来客"
+              ></button>
+            </div>
+            <div class="row">
+              <div id="trips" class="legend"></div>
+              <button id="lost" type="button" class="push"></button>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="stage">
+            <canvas
+              id="eye"
+              tabindex="0"
+              data-label="방문자의 눈높이에서 본 모습. 좌우로 끌면 둘러보고, 화살표 키로 걷습니다.|The view of a visitor. Drag sideways to look around, walk with the arrow keys.|来客の目の高さから見た様子。左右にドラッグして見回し、矢印キーで歩きます。"
+            ></canvas>
+            <div id="hud" class="chip"></div>
+          </div>
+          <div
+            id="tip"
+            data-ko="방문자의 눈높이입니다. 좌우로 끌면 둘러봅니다."
+            data-ja="来客の目の高さです。左右にドラッグすると見回せます。"
+          >
+            What the visitor sees. Drag sideways to look around.
+          </div>
+          <div class="card player">
+            <div class="row">
+              <button id="tour" type="button" class="primary"></button>
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                max="1"
+                value="0"
+                step="any"
+                data-label="방문자가 걸은 거리|Distance the visitor has walked|来客が歩いた距離"
+              />
+              <span id="progress" class="note"></span>
+            </div>
+            <div id="step" class="row">
+              <button
+                id="left"
+                type="button"
+                data-icon="left"
+                data-label="왼쪽으로 돌기|Turn left|左を向く"
+              ></button>
+              <button
+                id="up"
+                type="button"
+                data-icon="ahead"
+                data-label="앞으로|Forward|前へ"
+              ></button>
+              <button
+                id="right"
+                type="button"
+                data-icon="right"
+                data-label="오른쪽으로 돌기|Turn right|右を向く"
+              ></button>
+              <button
+                id="home"
+                type="button"
+                data-ko="출발점으로"
+                data-ja="出発点へ"
+              >
+                Back to the start
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="tools" class="row">
+        <button
+          id="save"
+          type="button"
+          data-ko="배치와 결과 저장 (JSON)"
+          data-ja="配置と結果を保存 (JSON)"
+        >
+          Save placement and results (JSON)
+        </button>
+        <button
+          id="glb"
+          type="button"
+          disabled
+          data-ko="3D 모델 저장 (GLB)"
+          data-ja="3Dモデルを保存 (GLB)"
+        >
+          Save the 3D model (GLB)
+        </button>
+        <a
+          class="button"
+          data-page="grid.html"
+          data-ko="주차장 30곳으로 시험한 결과"
+          data-ja="駐車場30か所で試した結果"
+          >Tested on 30 car parks</a
+        >
+      </div>
+      <footer>
+        <p
+          data-ko="방문자는 모두 모의입니다. 실제 사람의 반응이나 비상 대피를 예측하지 않습니다. 연 파일은 이 브라우저 안에서만 읽습니다."
+          data-ja="来客はすべて模擬です。実際の人の反応や非常時の避難は予測しません。開いたファイルはこのブラウザの中だけで読み取ります。"
+        >
+          All visitors are simulated. This does not predict how real people
+          react or how a building is evacuated. A file you open is read only
+          inside this browser.
+        </p>
+        <details>
+          <summary data-ko="계산 방식" data-ja="計算のしくみ">
+            How it is computed
+          </summary>
+          <p id="facts"></p>
+          <p
+            data-ko="안내판이 보이는 자리에서는 최단 경로를 따릅니다. 안내판 바로 아래이거나, 최단 경로에서 곧게 8 m 안에 다음 안내판이 보이는 자리입니다. 안 보이면 65%는 곧장 가고 나머지는 갈 수 있는 길 중에서 고르며, 온 길로 바로 돌아가지는 않습니다."
+            data-ja="案内板が見える所では最短経路に従います。案内板の真下か、最短経路上でまっすぐ8 m以内に次の案内板が見える所です。見えないときは65%がまっすぐ進み、残りは進める道から選びます。来た道へすぐ引き返すことはありません。"
+          >
+            Where a sign is in view, a visitor follows the shortest way. That is
+            right under a sign, or up to 8 m straight before the next one.
+            Without a sign, 65% go straight on and the rest pick any open way
+            except back.
+          </p>
+          <p
+            data-ko="‘고르게’는 걸을 수 있는 지점을 순서대로 늘어놓고 같은 간격으로 고릅니다. ‘갈림길에’는 연습용 방문자 32명이 자주 지나는 갈림길부터 하나씩 놓습니다. 결과는 연습에 쓰지 않은 방문자 100명으로 세고, 세 배치에 같은 난수를 씁니다. 출발점을 바꾸면 ‘갈림길에’가 더 나쁠 때도 있습니다."
+            data-ja="「均等に」は歩ける点を順に並べ、同じ間隔で選びます。「分かれ道に」は練習用の来客32人がよく通る分かれ道から1つずつ置きます。結果は練習に使っていない来客100人で数え、3つの配置に同じ乱数を使います。出発点によっては「分かれ道に」のほうが悪いこともあります。"
+          >
+            “Evenly” lists the walkable points in order and picks them at equal
+            steps. “At forks” places signs one by one where 32 practice visitors
+            pass most and have a choice. The result counts 100 other visitors,
+            with the same random numbers for every placement. From some starting
+            points “At forks” does worse.
+          </p>
+          <p
+            data-ko="한 층짜리 도면만 다룹니다. ASCII DXF의 LINE과 직선 LWPOLYLINE을 벽으로 읽고, 바깥은 사각형으로 닫습니다. 문 자리는 비워 두고 가구·치수·블록은 빼 주세요."
+            data-ja="1階分の図面だけを扱います。ASCII DXFのLINEと直線のLWPOLYLINEを壁として読み、外側は長方形で閉じます。ドアの所は空け、家具・寸法・ブロックは除いてください。"
+          >
+            One floor only. LINE and straight LWPOLYLINE of an ASCII DXF become
+            walls, closed by a rectangle. Leave gaps for doors and remove
+            furniture, dimensions and blocks.
+          </p>
+        </details>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

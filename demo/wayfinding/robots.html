@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="한 건물을 쓰는 로봇들 · Wayfinding" data-ja="一つの建物で働くロボット · Wayfinding">
+      Robots in one building · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Schedule delivery, cleaning and patrol robots · 배송·청소·순찰 로봇 통행 순서 조정"><meta property="og:description" content="Which robot waits in a shared passage? Start playback and pause as two routes meet. 좁은 통로에서는 어느 로봇이 기다릴까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/robots.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-robots.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schedule delivery, cleaning and patrol robots · 배송·청소·순찰 로봇 통행 순서 조정"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Which robot waits in a shared passage? Start playback and pause as two routes meet. 좁은 통로에서는 어느 로봇이 기다릴까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/robots.html">
+    <meta
+      name="description"
+      content="Plan delivery, cleaning and patrol robots that share corridors and one lift, and see who waits for whom."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="robots.js"></script>
+    <style>
+      :root {
+        --r1: #185cce;
+        --r2: #a84800;
+        --r3: #007866;
+        --r4: #7a3fd0;
+        --r5: #a3195b;
+        --r6: #59690a;
+        --stop: #c62b20;
+      }
+      :root[data-theme="dark"] {
+        --r1: #81b5ff;
+        --r2: #ffd27a;
+        --r3: #52dbc1;
+        --r4: #c9a6ff;
+        --r5: #ff9ac2;
+        --r6: #cfdc6a;
+        --stop: #ff5c4d;
+      }
+      .fleet {
+        display: grid;
+        grid-template: "see jobs" auto "see limits" 1fr / minmax(0, 1fr) minmax(
+            320px,
+            400px
+          );
+        gap: 14px;
+      }
+      /* The drawing stays beside a long list of jobs. */
+      #see {
+        grid-area: see;
+        position: sticky;
+        top: 12px;
+        align-self: start;
+      }
+      #tasks {
+        grid-area: jobs;
+      }
+      #limits {
+        grid-area: limits;
+        align-self: start;
+      }
+      .stage {
+        height: clamp(330px, calc(100vh - 414px), 640px);
+      }
+      #compare button {
+        display: grid;
+        flex-basis: 0;
+        padding: 6px 4px;
+        line-height: 1.3;
+      }
+      #compare b {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #player {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+      }
+      #player .row {
+        flex-wrap: nowrap;
+      }
+      #play {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 104px;
+        padding: 0 8px;
+      }
+      #clock {
+        font-size: 20px;
+        font-weight: 750;
+        white-space: nowrap;
+      }
+      #clock small {
+        font-weight: 500;
+      }
+      #speed {
+        margin-left: auto;
+      }
+      #chart {
+        position: relative;
+        padding-left: 30px;
+      }
+      #lanes {
+        display: grid;
+        gap: 5px;
+      }
+      #chart .lane {
+        position: relative;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--bg);
+      }
+      #chart .lane i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      #chart .lane::before {
+        content: attr(data-n);
+        position: absolute;
+        left: -30px;
+        width: 20px;
+        color: var(--c);
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 18px;
+        text-align: center;
+      }
+      i.move {
+        background: var(--c);
+      }
+      i.work {
+        background: repeating-linear-gradient(
+          135deg,
+          var(--c) 0 3px,
+          color-mix(in srgb, var(--c) 35%, var(--card)) 3px 6px
+        );
+      }
+      i.ride {
+        background: color-mix(in srgb, var(--c) 30%, var(--card));
+        box-shadow: inset 0 0 0 2px var(--c);
+      }
+      i.wait {
+        background: var(--stop);
+      }
+      #cursor {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--ink);
+        pointer-events: none;
+      }
+      /* The bars are the slider: a clear range input lies on top of them. */
+      #seek {
+        position: absolute;
+        inset: -4px -8px -4px 22px;
+        width: calc(100% - 14px);
+        height: calc(100% + 8px);
+        opacity: 0;
+        cursor: ew-resize;
+      }
+      #chart:has(#seek:focus-visible) {
+        outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+        outline-offset: 5px;
+        border-radius: 5px;
+      }
+      #player .legend {
+        flex: 1;
+        justify-content: center;
+      }
+      .job {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        gap: 2px 8px;
+        align-items: start;
+        padding: 10px 0;
+      }
+      .job + .job {
+        border-top: 1px solid var(--line);
+      }
+      .badge {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--c);
+        color: var(--card);
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .job .end {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .job .act {
+        grid-column: 2 / 4;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .job .now {
+        flex: 1;
+        min-width: 0;
+        color: var(--mut);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      .job .now.wait {
+        color: var(--bad);
+      }
+      .job .sooner {
+        width: 40px;
+        padding: 0;
+      }
+      .job .edit {
+        grid-column: 1 / 4;
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--bg);
+      }
+      #jobs {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #waits {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #waits button {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        font-weight: 500;
+        text-align: left;
+      }
+      #waits button:hover {
+        background: var(--bg);
+      }
+      #waits li + li {
+        border-top: 1px solid var(--line);
+      }
+      @media (max-width: 1000px) {
+        .fleet {
+          grid-template: "see" "jobs" "limits" / minmax(0, 1fr);
+          gap: 10px;
+        }
+        #see {
+          position: static;
+        }
+        .stage {
+          height: 460px;
+        }
+      }
+      @media (max-width: 480px) {
+        .stage {
+          height: 330px;
+        }
+        #player .row {
+          flex-wrap: wrap;
+        }
+        #player .legend {
+          order: 1;
+          flex-basis: 100%;
+          justify-content: space-between;
+        }
+        /* Play, both times and the speed share one line down to 320 px. */
+        #play {
+          width: 88px;
+        }
+        #clock {
+          font-size: 18px;
+        }
+        #speed {
+          padding: 0 24px 0 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1
+        data-ko="로봇 여러 대가 한 건물을 같이 쓸 때"
+        data-ja="複数のロボットが一つの建物を使うとき"
+      >
+        Several robots, one building
+      </h1>
+      <p
+        class="lead"
+        data-ko="임무를 정하면 누가 어디서 누구를 기다리는지 보여 줍니다."
+        data-ja="仕事を決めると、だれがどこでだれを待つかを示します。"
+      >
+        Give each robot a job and see who waits for whom, and where.
+      </p>
+      <div class="fleet">
+        <section id="see" class="stack">
+          <div
+            id="compare"
+            class="choices"
+            role="group"
+            data-label="계획 방식|How they are planned|計画のしかた"
+          ></div>
+          <div id="stage"></div>
+          <div id="player" class="card">
+            <div class="row">
+              <button id="play" type="button" class="primary"></button>
+              <span id="clock"></span>
+              <div id="legend" class="legend"></div>
+              <select id="speed" data-label="재생 속도|Playback speed|再生速度">
+                <option value="4">4×</option>
+                <option value="10" selected>10×</option>
+                <option value="20">20×</option>
+              </select>
+            </div>
+            <div id="chart">
+              <div id="lanes"></div>
+              <div id="cursor"></div>
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                step="0.5"
+                data-label="시각|Time|時刻"
+              />
+            </div>
+          </div>
+        </section>
+        <section id="tasks" class="card">
+          <div class="row">
+            <h2 data-ko="임무" data-ja="仕事">Jobs</h2>
+            <small
+              data-ko="위에 있을수록 먼저 지나갑니다"
+              data-ja="上にあるほど先に通ります"
+              >The higher, the sooner it passes</small
+            >
+          </div>
+          <ol id="jobs"></ol>
+          <div class="row">
+            <button
+              id="add"
+              type="button"
+              data-ko="로봇 추가"
+              data-ja="ロボットを追加"
+            >
+              Add a robot
+            </button>
+            <button
+              id="reset"
+              type="button"
+              class="quiet"
+              data-ko="처음 예시로"
+              data-ja="最初の例に戻す"
+            >
+              First example
+            </button>
+          </div>
+          <div id="problem" class="message bad" role="alert" hidden></div>
+        </section>
+        <section id="limits" class="stack">
+          <div class="card stack">
+            <h2 data-ko="조건 바꿔 보기" data-ja="条件を変えてみる">
+              Change the conditions
+            </h2>
+            <div class="row">
+              <label class="check"
+                ><input id="outage" type="checkbox" /><span
+                  data-ko="승강기 멈춤"
+                  data-ja="エレベーター停止"
+                  >Lift out of service</span
+                ></label
+              >
+              <label class="row push"
+                ><span class="note" data-ko="로봇 폭" data-ja="ロボットの幅"
+                  >Robot width</span
+                ><select id="width">
+                  <option value="0.6">0.60 m</option>
+                  <option value="0.9">0.90 m</option>
+                  <option value="1.2">1.20 m</option>
+                </select></label
+              >
+            </div>
+            <select
+              id="shut"
+              data-label="문 닫기|Close a door|扉を閉める"
+            ></select>
+            <div id="closed" class="row" hidden></div>
+          </div>
+          <div class="card">
+            <h2 id="waitsTitle"></h2>
+            <ol id="waits"></ol>
+            <small id="noWaits" hidden></small>
+          </div>
+          <div class="row">
+            <button
+              id="save"
+              type="button"
+              data-ko="일정 JSON 받기"
+              data-ja="日程をJSONで保存"
+            >
+              Save the timetable (JSON)
+            </button>
+            <small id="building"></small>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <p
+          data-ko="모의 계획입니다. 실제 로봇이나 승강기와 연결되어 있지 않습니다. 이동 1 m/s, 승강기 1.5 m/s와 탑승 10초, 물건 싣기 20초, 내리기 30초, 순찰 지점 5초는 가정한 값입니다."
+          data-ja="これは模擬計画で、実際のロボットやエレベーターとはつながっていません。移動 1 m/s、エレベーター 1.5 m/s と乗り降り10秒、積み込み20秒、荷下ろし30秒、巡回地点5秒は仮定の値です。"
+        >
+          This is a simulated plan with no link to a real robot or lift. Moving
+          at 1 m/s, a lift at 1.5 m/s with 10 s to board, 20 s to load, 30 s to
+          unload and 5 s at each patrol point are assumed values.
+        </p>
+        <p
+          data-ko="로봇끼리는 1 m와 1초 이상을 비우고, 승강기에는 한 번에 한 대만 탑니다. 사람은 고려하지 않습니다."
+          data-ja="ロボット同士は1 mと1秒以上をあけ、エレベーターには一度に1台だけ乗ります。人の動きは考慮していません。"
+        >
+          Robots keep 1 m and one second apart, and ride the lift one at a time.
+          People in the way are not modelled.
+        </p>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

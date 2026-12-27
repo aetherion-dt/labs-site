@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-ko="길을 막는 문 찾기 · Floorplan Engine" data-ja="道をふさぐドアを見つける · Floorplan Engine">Find the door that blocks the way · Floorplan Engine</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Compare access on a floor plan · 도면에서 이동 가능 구역 비교"><meta property="og:description" content="Which door cuts off a room? Choose a sample plan and find a door that blocks a wheelchair. 어느 문 때문에 방에 갈 수 없을까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/floorplan-engine/"><meta property="og:image" content="https://labs.atrn.ai/cards/floorplan-engine.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Compare access on a floor plan · 도면에서 이동 가능 구역 비교"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://labs.atrn.ai/demo/floorplan-engine/">
+<meta name="description" content="Trace a floor plan or start with the sample, see who can reach which room, and which door to widen. Everything stays in your browser.">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="plan.css">
+</head>
+<body>
+<header class="mast"></header>
+<main>
+<h1 id="title" data-ko="길을 막는 문 찾기" data-ja="道をふさぐドアを見つける">Find the door that blocks the way</h1>
+<p class="lead" id="lead" data-ko="도면에서 누가 어디까지 갈 수 있는지, 어느 문을 넓혀야 하는지 봅니다. 내 도면은 사진 위에 따라 그리면 됩니다." data-ja="図面の上で、だれがどこまで行けるか、どのドアを広げるべきかを調べます。自分の図面は、写真の上からなぞって描けます。">See who can get where on a floor plan, and which door to widen. Trace your own plan over a picture of it.</p>
+
+<div class="card" id="bar">
+  <label class="field"><span data-ko="도면" data-ja="図面">Plan</span><select id="plan"></select></label>
+  <button type="button" id="mine" class="primary" data-ko="내 도면으로 하기" data-ja="自分の図面を使う">Use my own plan</button>
+  <span class="group push">
+    <button type="button" class="square" id="undo" data-icon="undo" data-label="되돌리기|Undo|元に戻す"></button>
+    <button type="button" class="square" id="redo" data-icon="redo" data-label="다시 하기|Redo|やり直す"></button>
+  </span>
+  <button type="button" id="save" data-wayfinding="" data-ko="저장" data-ja="保存">Save</button>
+  <button type="button" id="share" data-ko="방문자용 링크" data-ja="来客用リンク">Link for visitors</button>
+  <p class="message" id="note" role="status" hidden></p>
+</div>
+
+<div class="work">
+  <section class="card board" data-label="도면|Floor plan|図面">
+    <div class="row tools">
+      <div class="choices" id="tools" role="group" data-label="도구|Tools|ツール">
+        <button type="button" data-tool="pick" data-ko="선택" data-ja="選ぶ">Select</button>
+        <button type="button" data-tool="room" data-ko="방" data-ja="部屋">Room</button>
+        <button type="button" data-tool="door" data-ko="문" data-ja="ドア">Door</button>
+        <button type="button" data-tool="block" data-ko="가구" data-ja="家具">Furniture</button>
+      </div>
+      <span class="group push">
+        <button type="button" class="square" id="closer" data-icon="plus" data-label="크게|Zoom in|拡大"></button>
+        <button type="button" class="square" id="farther" data-icon="minus" data-label="작게|Zoom out|縮小"></button>
+      </span>
+    </div>
+    <svg id="map" tabindex="0" role="application"></svg>
+  </section>
+  <section class="card item" id="item" data-label="고른 것|Selected item|選んだもの"></section>
+  <section class="card trip" data-label="가는 길|The way|行き方">
+    <div class="ends">
+      <label class="field"><span data-ko="출발" data-ja="出発">From</span><select id="src"></select></label>
+      <button type="button" class="square" id="swap" data-icon="swap" data-label="출발과 도착 바꾸기|Swap start and destination|出発と到着を入れ替える"></button>
+      <label class="field"><span data-ko="도착" data-ja="到着">To</span><select id="dst"></select></label>
+    </div>
+    <div id="answer" role="status"></div>
+    <div id="who" role="group" data-label="누가 가나요|Who is going|だれが行くか"></div>
+    <div class="limits" id="limits">
+      <label class="wide" for="width"><span data-ko="지나갈 폭" data-ja="通る幅">Width to get through</span></label>
+      <span class="entry"><input id="width" type="number" min="0" step="any" inputmode="decimal"> m</span>
+      <div class="strip wide"><div id="steps"></div><input type="range" id="slide" min="500" max="1400" step="10" data-label="지나갈 폭|Width to get through|通る幅"></div>
+      <label for="turn" data-ko="회전 공간" data-ja="回転スペース">Turning circle</label>
+      <span class="entry"><input id="turn" type="number" min="0" step="any" inputmode="decimal"> m</span>
+      <label for="slope" data-ko="가장 급한 경사" data-ja="最大の勾配">Steepest slope</label>
+      <span class="entry"><input id="slope" type="number" min="0" step="any" inputmode="decimal"> %</span>
+      <label class="check wide"><input type="checkbox" id="flat"> <span data-ko="단차가 있는 문은 못 지나감" data-ja="段差のあるドアは通れない">Cannot pass doors with a step</span></label>
+    </div>
+    <details id="closures"><summary data-ko="문 하나가 닫히면" data-ja="ドアが1つ閉まったら">If one door closes</summary><ul></ul></details>
+  </section>
+  <section class="card fixes">
+    <div class="row"><h2 data-ko="고칠 곳" data-ja="直すところ">What to fix</h2><button type="button" id="all" class="push" data-ko="모두 고쳐 보기" data-ja="全部直してみる">Try all</button></div>
+    <ol id="fixes"></ol>
+  </section>
+  <div class="legend" id="legend">
+    <span><i class="line" style="background:var(--blue)"></i><b data-ko="길" data-ja="経路">Way</b></span>
+    <span><i class="dot" style="background:var(--bad)"></i><b data-ko="막는 문" data-ja="通れないドア">Door that stops</b></span>
+    <span><i class="dot" style="background:var(--warm)"></i><b data-ko="폭 기록 없음" data-ja="幅の記録なし">Width not recorded</b></span>
+    <span><i class="shut"></i><b data-ko="갈 수 없는 방" data-ja="行けない部屋">Room out of reach</b></span>
+    <span><i class="open"></i><b data-ko="재 봐야 아는 방" data-ja="計測が必要な部屋">Room not known yet</b></span>
+    <span><i style="background:var(--block)"></i><b data-ko="가구" data-ja="家具">Furniture</b></span>
+  </div>
+</div>
+<footer>
+  <p data-ko="예시 도면은 이 저장소에서 만든 가상의 의원입니다. 폭·회전 공간·경사 기준은 예시이며 법정 기준이나 현장 실측, 접근성 적합 판정이 아닙니다." data-ja="サンプルは、このリポジトリで作成した架空の診療所です。幅・回転スペース・勾配の条件は例であり、法令の基準、現地の実測、バリアフリー適合の判定ではありません。">The sample is a made-up clinic drawn for this project. Widths, turning circles and slopes are example limits, not a standard, a site survey or an accessibility certificate.</p>
+  <p data-ko="길은 문에서 문까지 가구를 돌아 가장 짧게 이은 선입니다. 방은 직사각형만 그릴 수 있습니다. 도면과 사진은 이 브라우저 안에서만 읽고 어디에도 보내지 않습니다." data-ja="経路は、ドアからドアへ家具をよけて結んだ最短の線です。部屋は長方形だけ描けます。図面と写真はこのブラウザ内だけで読み取り、どこにも送信しません。">A way is the shortest line from door to door around the furniture. Rooms are rectangles. Plans and pictures are read inside this browser and sent nowhere.</p>
+</footer>
+</main>
+
+<dialog id="begin" aria-labelledby="beginTitle">
+  <h2 id="beginTitle" data-ko="내 도면으로 시작하기" data-ja="自分の図面で始める">Start with my own plan</h2>
+  <button type="button" id="byPicture"><b data-ko="사진 위에 따라 그리기" data-ja="写真の上からなぞる">Trace a picture</b><small data-ko="평면도 사진, 스캔, 화면 캡처 (PNG, JPG)" data-ja="平面図の写真、スキャン、スクリーンショット（PNG、JPG）">A photo, scan or screenshot of the plan (PNG, JPG)</small></button>
+  <button type="button" id="byHand"><b data-ko="빈 종이에 그리기" data-ja="白紙に描く">Draw on an empty sheet</b><small data-ko="20 × 14 m 종이에서 시작" data-ja="20 × 14 m の用紙から">Starts with 20 × 14 m</small></button>
+  <button type="button" id="byFile"><b data-ko="저장한 도면 열기" data-ja="保存した図面を開く">Open a saved plan</b><small data-ko="이 화면에서 저장한 JSON 파일" data-ja="この画面で保存したJSONファイル">The JSON file saved on this page</small></button>
+  <p class="note" data-ko="캡처한 그림은 이 화면에 바로 붙여넣거나(Ctrl+V) 끌어다 놓아도 됩니다. PDF는 화면 캡처로 넣어 주세요." data-ja="スクリーンショットは、この画面に貼り付け（Ctrl+V）またはドラッグでも開けます。PDFはスクリーンショットにしてください。">You can also paste a screenshot here (Ctrl+V) or drop a file on the page. For a PDF, take a screenshot.</p>
+  <button type="button" class="quiet" id="notNow" data-ko="닫기" data-ja="閉じる">Close</button>
+</dialog>
+<input type="file" id="file" accept=".json,application/json,image/*" hidden>
+<script src="words.js"></script>
+<script src="shell.js"></script>
+<script src="engine.js"></script>
+<script src="plans.js"></script>
+<script src="wording.js"></script>
+<script src="sheet.js"></script>
+<script src="editor.js"></script>
+<script src="roles.js"></script>
+<script defer src="/demo/guide.js"></script></body>
+</html>

@@ -1,0 +1,175 @@
+/* The apartment and the 100 floors: what they add to plan.css. */
+#answer{min-height:0}
+.board #answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-content:start;align-items:center;min-height:66px;padding:2px 6px 10px}
+.board #answer p{grid-column:1}
+.board #answer p:last-child{grid-column:1/-1}
+.board #answer .big{font-size:clamp(19px,2vw,24px)}
+.board #answer button{grid-column:2;grid-row:1/3;margin:0}
+/* Room for the longest text of each language, so nothing below moves. */
+#way{min-height:68px}
+#measure{min-height:42px}
+:root[lang=ko] #way{min-height:46px}
+:root[lang=ko] #measure{min-height:21px}
+@media(min-width:561px) and (max-width:1000px){
+  #way{min-height:46px}
+  #measure{min-height:21px}
+}
+.trip h2{padding-top:12px;border-top:1px solid var(--line)}
+.source{display:grid;gap:10px;margin-top:14px}
+.source p{max-width:88ch}
+.source>button{justify-self:start}
+.source details{margin:0}
+
+/* The apartment */
+[data-page=apartment] #map{max-height:min(56vh,520px);cursor:default}
+.band{fill:none;stroke:var(--room);stroke-linejoin:round;stroke-linecap:round}
+.stub{stroke:var(--wall)}
+.bar{stroke:var(--green);stroke-linecap:butt}
+.bar.fail{stroke:var(--bad)}
+.bar.unsure{stroke:var(--warm)}
+.post{stroke:var(--wall)}
+.spot rect{fill:var(--card);stroke:var(--line)}
+.spot text{fill:var(--ink);font-weight:650}
+.spot.fail rect{fill:var(--apart);stroke:var(--bad)}
+.spot.fail text{fill:var(--bad)}
+.spot.unsure rect{fill:var(--unsure);stroke:var(--warm)}
+.spot.end rect{stroke:var(--blue)}
+.spot[data-room]{cursor:pointer}
+.size{fill:var(--mut);font-weight:600}
+circle.door.pass{fill:var(--card);stroke:var(--green)}
+circle.door.fail{fill:var(--bad);stroke:var(--card)}
+text.door.fail,text.door.unsure{fill:var(--card)}
+.walker{fill:var(--blue);stroke:var(--card)}
+.walker.stuck{fill:var(--bad)}
+.way.ahead{stroke-opacity:.35}
+[data-page=apartment] #who :is(.title,button){grid-template-columns:minmax(0,1fr) 60px 60px}
+[data-page=apartment] .entry select{width:auto;padding-right:26px}
+[data-page=apartment] #error{min-width:112px}
+[data-page=apartment] .work{grid-template-areas:"board trip" "legend trip" "item trip";grid-template-rows:auto auto 1fr}
+.doors{display:block;min-height:0}
+.doors h2{margin-bottom:6px}
+#doors{min-height:308px}
+#doors button{display:grid;grid-template-columns:28px minmax(0,1fr) 60px minmax(70px,auto);gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 6px;border-color:transparent;border-bottom-color:var(--line);border-radius:0;background:none;text-align:left}
+#doors button[aria-pressed=true]{border-color:var(--blue);border-radius:10px}
+#doors button>:nth-child(n+3){text-align:right}
+#doors i{display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--green);border-radius:50%;font-size:14px;font-style:normal;font-weight:700}
+#doors .fail i{border-color:var(--bad);background:var(--bad);color:var(--card)}
+#doors .unsure i{border-color:var(--warm);background:var(--warm);color:var(--card)}
+#doors small{white-space:nowrap}
+.doors .note{margin-top:8px}
+.found{display:flex;height:34px;border-radius:9px;overflow:hidden;color:var(--card);font-weight:700;line-height:34px;text-align:center}
+.found span{min-width:34px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0;padding:0;list-style:none}
+.keys i{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:3px}
+.known{background:var(--green)}.guess{background:var(--warm)}.unknown{background:var(--mut)}
+#scans button{display:grid;gap:1px;text-align:left}
+@media(max-width:1000px){
+  .legend.note{order:0;margin:0 4px}
+  .doors{order:2}
+  .board #answer{min-height:78px}
+  :is([data-page=apartment],[data-page=towers]) .board{top:0}
+  [data-page=apartment] #map{max-height:34vh}
+}
+/* On a low and narrow screen the drawing would cover the controls for good. */
+@media(max-width:779px) and (max-height:499px){
+  :is([data-page=apartment],[data-page=towers]) .board{position:static}
+  [data-page=apartment] #map{max-height:60vh}
+}
+@media(max-width:560px){
+  .board #answer{padding:2px 5px 7px;min-height:101px}
+  .board #answer .big{grid-column:1/3}
+  .board #answer button{grid-row:2;padding:0 11px}
+  :root[lang=ko] .board #answer{min-height:79px}
+  #doors{min-height:340px}
+}
+/* Too narrow for a text beside the button. */
+@media(max-width:374px){
+  :root[lang] .board #answer{grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;min-height:132px}
+  .board #answer .big{grid-column:1;font-size:17px}
+  .board #answer button{grid-column:1;grid-row:3;justify-self:start}
+  :root[lang] #way{min-height:90px}
+  :root[lang] #measure{min-height:42px}
+  .ends{grid-template-columns:minmax(0,1fr) 40px;align-items:center}
+  .ends #swap{grid-column:2;grid-row:1/3}
+  #doors{min-height:364px}
+  #doors button{grid-template-columns:28px auto minmax(0,1fr);gap:0 10px}
+  #doors i{grid-row:1/3}
+  #doors button>:nth-child(2){grid-column:2/4}
+  #doors button>:nth-child(n+3){text-align:left}
+  :root #status{min-height:82px}
+  :root[lang] [data-page=towers] #answer{min-height:121px}
+  :root[lang=ja] [data-page=towers] #answer{min-height:140px}
+}
+
+/* The 100 floors */
+[data-page=towers] #answer{min-height:78px;margin-bottom:12px;padding:12px 16px}
+[data-page=towers] #answer .big{font-size:clamp(21px,2.2vw,26px)}
+[data-page=towers] .work{grid-template-areas:"board trip" "legend trip";grid-template-rows:auto 1fr}
+#status{min-height:58px;padding:2px 6px 8px}
+#status b{display:block;font-size:17px}
+#towers,#floor{display:block;width:100%;border-radius:10px;background:color-mix(in srgb,var(--bg) 55%,var(--card));user-select:none;-webkit-user-select:none}
+#towers{height:clamp(200px,calc(100vh - 602px),380px);cursor:pointer}
+#floor{height:auto;aspect-ratio:var(--floor,3.6);cursor:pointer}
+#towers text,#floor text{font-family:system-ui,sans-serif;pointer-events:none}
+.level{align-items:end;margin:8px 0}
+.level .field{display:flex;align-items:center;gap:10px}
+.level .field>span{white-space:nowrap}
+.storey{fill:var(--room)}
+.storey.longer{fill:var(--unsure)}
+.outline{fill:none;stroke:var(--wall)}
+.shaft{stroke:var(--mut);stroke-opacity:.55}
+.bridge{stroke:var(--wall)}
+.shaft.closed,.bridge.closed{stroke:var(--bad);stroke-opacity:1}
+.sign{fill:var(--mut);font-weight:650}
+.sign.strong{fill:var(--ink)}
+.sign.closed{fill:var(--bad)}
+.usual-way{fill:none;stroke:var(--mut);stroke-linejoin:round}
+.here{fill:none;stroke:var(--ink)}
+.cell{fill:var(--room);stroke:var(--wall)}
+.cell.longer{fill:var(--unsure)}
+.gap.longer{stroke:var(--unsure)}
+.gap.lost{stroke:var(--hatch)}
+.cell.goal{fill:color-mix(in srgb,var(--blue) 24%,var(--card))}
+.cell.start{fill:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.legend .usual{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 8px)}
+#closures{display:grid;padding:3px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+#closures :is(.title,button){display:grid;grid-template-columns:minmax(0,1fr) 74px 84px;gap:8px;align-items:center;text-align:left;line-height:1.25}
+#closures .title{padding:6px 11px 4px;color:var(--mut);font-size:14px}
+#closures button{min-height:44px;padding:3px 10px;border-color:transparent;background:none}
+#closures :nth-child(n+2):not(button){text-align:right}
+#closures button[aria-pressed=true]{border-color:var(--line);background:var(--card);box-shadow:0 1px 3px #10264422}
+#closures button[aria-pressed=true] span:first-child{color:var(--blue)}
+.trips{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center}
+.trips #swap{grid-column:2;grid-row:1/3}
+.trips button:not(.square){display:grid;gap:0;min-height:56px;padding:6px 12px;text-align:left}
+.trips small{font-weight:500}
+#route{margin:0;padding-left:24px}
+#route li{padding:5px 0;border-bottom:1px solid var(--line)}
+#picker{align-content:start}
+#matches button{display:flex;justify-content:space-between;gap:10px}
+@media(max-width:1000px){
+  [data-page=towers] .legend{order:2;margin:0 4px}
+  #towers{height:clamp(150px,26vh,260px)}
+}
+@media(max-width:560px){
+  [data-page=towers] #answer{padding:10px 12px}
+  #status{padding:2px 5px 6px}
+  :root[lang=ja] #status{min-height:80px}
+  .level{margin:6px 0}
+  .level .field>span{display:none}
+}
+/* A phone held sideways, as in plan.css: the texts have half the width. */
+@media(min-width:780px) and (max-width:1000px) and (max-height:499px){
+  .board #answer{padding:2px 5px 7px;min-height:101px}
+  .board #answer .big{grid-column:1/3}
+  .board #answer button{grid-row:2;padding:0 11px}
+  [data-page=apartment] #map{max-height:calc(100vh - 126px)}
+  :root[lang] #way{min-height:68px}
+  :root[lang] #measure{min-height:42px}
+  #doors{min-height:364px}
+  .work>.legend{order:3;margin:0 4px 10px}
+  #towers{height:calc(100vh - 262px)}
+  .level{margin:6px 0}
+  .level .field>span{display:none}
+  :root[lang=ja] #status{min-height:80px}
+}

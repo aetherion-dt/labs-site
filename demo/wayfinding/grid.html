@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="주차장 30곳에서 시험한 안내판 · Wayfinding" data-ja="駐車場30か所で試した案内板 · Wayfinding">
+      Signs tested on 30 car parks · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Test signs in 30 car parks · 주차장 30곳의 안내판 비교"><meta property="og:description" content="Can you follow the signs to the exit? Change the car park and follow the arrows. 출구까지 안내가 이어질까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/grid.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-grid.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Test signs in 30 car parks · 주차장 30곳의 안내판 비교"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Can you follow the signs to the exit? Change the car park and follow the arrows. 출구까지 안내가 이어질까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/grid.html">
+    <meta
+      name="description"
+      content="Three ways to place five signs, tried on ten synthetic car parks that played no part in the design. Move a sign or hide the map and find the exit yourself."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="grid.js"></script>
+    <style>
+      .back {
+        display: inline-block;
+        min-height: 40px;
+        align-content: center;
+      }
+      #setup {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 260px)) 1fr;
+        gap: 10px 14px;
+        align-items: end;
+        padding: 12px 16px;
+      }
+      #setup button {
+        justify-self: end;
+      }
+      .outcomes button {
+        padding: 7px 12px;
+      }
+      #map {
+        display: block;
+        width: 100%;
+        height: clamp(300px, calc(100vh - 510px), 520px);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: color-mix(in srgb, var(--bg) 55%, var(--card));
+      }
+      #map text {
+        font-weight: 700;
+        text-anchor: middle;
+        pointer-events: none;
+      }
+      #map [role="button"] {
+        cursor: pointer;
+      }
+      #map [role="button"]:focus {
+        outline: none;
+      }
+      #map [role="button"]:focus-visible .halo {
+        stroke: var(--warm);
+        stroke-width: 3;
+      }
+      #map .sign {
+        touch-action: none;
+      }
+      #hint {
+        min-height: 22px;
+        color: var(--mut);
+        font-size: 14px;
+      }
+      #cover {
+        display: grid;
+        place-content: center;
+        gap: 6px;
+        height: clamp(200px, calc(100vh - 510px), 520px);
+        padding: 20px;
+        text-align: center;
+      }
+      button[data-icon] {
+        width: 44px;
+        padding: 0;
+      }
+      .player .row {
+        flex-wrap: wrap;
+      }
+      #walkers {
+        justify-content: center;
+      }
+      #trial {
+        min-width: 128px;
+        font-weight: 700;
+        text-align: center;
+      }
+      #trips {
+        flex-direction: column;
+        gap: 2px;
+      }
+      #trips i {
+        width: 22px;
+        height: 4px;
+        border-radius: 2px;
+        box-shadow: none;
+      }
+      #trips .even {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--warm) 0 6px,
+          transparent 6px 9px
+        );
+      }
+      #trips .now {
+        background: var(--blue);
+      }
+      #trips .pillar {
+        width: 11px;
+        height: 11px;
+        margin: 0 5px 0 6px;
+        background: var(--wall-a);
+      }
+      #follow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        /* Room for the longer of its two words, so the row does not move. */
+        min-width: 112px;
+      }
+      #eye {
+        display: block;
+        width: 100%;
+        border-radius: 12px;
+      }
+      /* Two lines, the most this sentence takes on a phone. */
+      @media (max-width: 480px) {
+        #seen {
+          min-height: 3em;
+        }
+      }
+      #move {
+        justify-content: center;
+      }
+      #move button {
+        width: 56px;
+        padding: 0;
+      }
+      #tests {
+        table-layout: fixed;
+      }
+      #tests tbody tr {
+        cursor: pointer;
+      }
+      #tests tbody tr:hover,
+      #tests tr.on {
+        background: var(--bg);
+      }
+      #tests td:first-child button {
+        min-height: 40px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--blue);
+      }
+      #tests td {
+        padding: 0 4px;
+      }
+      #tests td b {
+        color: var(--green);
+      }
+      #tests tfoot td {
+        padding: 9px 4px;
+        border-bottom: 0;
+        font-weight: 700;
+      }
+      @media (max-width: 1000px) {
+        #map {
+          height: 460px;
+        }
+      }
+      @media (max-width: 640px) {
+        #setup {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 12px;
+        }
+        #setup button {
+          grid-column: 1 / -1;
+          justify-self: stretch;
+        }
+        #map {
+          height: 310px;
+        }
+        .outcomes button {
+          padding: 6px 5px;
+        }
+        .outcomes b i {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1
+        data-ko="다른 주차장에서도 통할까"
+        data-ja="ほかの駐車場でも通用するか"
+      >
+        Does it hold in other car parks?
+      </h1>
+      <p class="lead" id="lead"></p>
+      <div id="setup" class="card">
+        <label class="field"
+          ><span data-ko="합성 주차장" data-ja="合成の駐車場"
+            >Synthetic car park</span
+          ><select id="site"></select
+        ></label>
+        <label class="field"
+          ><span data-ko="조건" data-ja="条件">Condition</span
+          ><select id="rule"></select
+        ></label>
+        <button id="blind" type="button" aria-pressed="false"></button>
+      </div>
+      <p id="notice" class="message bad" role="alert" hidden></p>
+      <div class="pinned">
+        <div
+          id="ways"
+          class="choices outcomes"
+          role="group"
+          data-label="안내판 5개의 배치|Placement of five signs|案内板5枚の配置"
+        ></div>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <svg
+            id="map"
+            viewBox="0 0 420 344"
+            role="group"
+            data-label="주차장 평면도|Plan of the car park|駐車場の平面図"
+          ></svg>
+          <div id="cover" class="card" hidden>
+            <strong data-ko="지도를 숨겼습니다" data-ja="地図を隠しました"
+              >The map is hidden</strong
+            >
+            <span
+              class="note"
+              data-ko="화면 속 안내판만 보고 출구를 찾아보세요."
+              data-ja="画面の案内板だけを見て出口を探してください。"
+              >Find the exit with nothing but the signs you see.</span
+            >
+          </div>
+          <div class="row">
+            <div id="hint" role="status"></div>
+            <button
+              id="reset"
+              type="button"
+              class="push"
+              data-ko="처음 배치로"
+              data-ja="最初の配置に戻す"
+            >
+              Undo my changes
+            </button>
+          </div>
+          <div id="visits" class="card player">
+            <div id="walkers" class="row">
+              <button
+                id="prev"
+                type="button"
+                data-icon="prev"
+                data-label="이전 방문자|Previous visitor|前の来客"
+              ></button>
+              <span id="trial"></span>
+              <button
+                id="next"
+                type="button"
+                data-icon="next"
+                data-label="다음 방문자|Next visitor|次の来客"
+              ></button>
+              <button id="follow" type="button"></button>
+            </div>
+            <div class="row">
+              <div id="trips" class="legend"></div>
+              <span class="push row">
+                <button id="other" type="button" hidden></button>
+                <button id="lost" type="button"></button>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <section class="card player">
+            <h2 data-ko="직접 걸어 보기" data-ja="自分で歩いてみる">
+              Walk it yourself
+            </h2>
+            <div id="eye"></div>
+            <div id="seen" class="note" role="status"></div>
+            <div id="move" class="row"></div>
+          </section>
+          <section class="card">
+            <h2
+              data-ko="검증용 주차장 10곳의 도착률"
+              data-ja="検証用の駐車場10か所の到着率"
+            >
+              Arrivals in the ten test car parks
+            </h2>
+            <table id="tests">
+              <thead id="heads"></thead>
+              <tbody id="bench"></tbody>
+              <tfoot id="mean"></tfoot>
+            </table>
+            <p id="control" class="note" style="margin-top: 8px"></p>
+          </section>
+        </div>
+      </div>
+      <div class="row" style="margin-top: 12px">
+        <button
+          id="save"
+          type="button"
+          data-ko="이 배치 저장 (JSON)"
+          data-ja="この配置を保存 (JSON)"
+        >
+          Save this placement (JSON)
+        </button>
+        <a
+          class="button"
+          href="garages.json"
+          download
+          data-ko="30곳의 원자료 (JSON)"
+          data-ja="30か所の元データ (JSON)"
+          >Data of all 30 (JSON)</a
+        >
+        <a
+          class="button"
+          data-page="studio.html"
+          data-ko="안내판 놓기로 돌아가기"
+          data-ja="案内板の配置に戻る"
+          >Back to placing signs</a
+        >
+      </div>
+      <footer>
+        <p
+          data-ko="주차장과 방문자는 모두 만든 것입니다. 실제 이용자의 행동이나 대피 안전을 보여 주지 않습니다."
+          data-ja="駐車場も来客もすべて作ったものです。実際の利用者の行動や避難の安全を示すものではありません。"
+        >
+          The car parks and the visitors are made up. Nothing here shows how
+          real people behave or how safe an evacuation is.
+        </p>
+        <details>
+          <summary data-ko="계산 방식" data-ja="計算のしくみ">
+            How it is computed
+          </summary>
+          <p
+            data-ko="교차점 30개, 간격 8 m인 격자에서 통로 일부를 무작위로 지웁니다. 방문자는 24번 자리에서 출발해 24번 움직일 때까지 출구를 찾습니다. 안내판은 바로 아래와 한 칸 앞에서 보이고, 기둥이 있으면 앞에서는 안 보입니다. 안내판이 없으면 온 길을 빼고 아무 길이나 고릅니다."
+            data-ja="交差点30個、間隔8 mの格子から通路の一部を無作為に消します。来客は24番から出発し、24回動くまでに出口を探します。案内板は真下と1つ手前から見え、柱があると手前からは見えません。案内板がないときは、来た道以外のどれかを選びます。"
+          >
+            A grid of 30 crossings, 8 m apart, loses some aisles at random. A
+            visitor starts at crossing 24 and has 24 moves to find the exit. A
+            sign can be read under it and one crossing ahead, unless a pillar is
+            in the way. Without a sign the visitor takes any way except back.
+          </p>
+          <p
+            data-ko="‘고르게’는 네 귀퉁이 쪽과 가운데, ‘큰 갈림길에’는 통로가 가장 많이 모이는 다섯 곳, ‘최적화로’는 안내가 닿는 갈림길이 가장 많도록 푼 답입니다(OR-Tools CP-SAT). 최적화는 도착률 자체를 높이도록 푼 것이 아닙니다. 21~30번은 방법을 만들 때 쓰지 않았습니다. 23번처럼 최적화가 더 나쁜 곳도 있습니다."
+            data-ja="「均等に」は四隅寄りと中央、「大きな分岐に」は通路が最も集まる5か所、「最適化で」は案内が届く分岐が最も多くなるように解いた答えです（OR-Tools CP-SAT）。到着率そのものを高めるように解いたわけではありません。21～30番は方法を作るときに使っていません。23番のように最適化のほうが悪い所もあります。"
+          >
+            “Evenly” takes the corners and the middle, “Largest forks” the five
+            crossings where most aisles meet. “Solver” covers as many forks as
+            possible with guidance (OR-Tools CP-SAT); it does not maximise
+            arrivals as such. Car parks 21–30 played no part in the design. In
+            some, such as 23, the solver does worse.
+          </p>
+        </details>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

@@ -1,0 +1,590 @@
+/* Shared look of every page: tokens, header, cards, controls, drawing stage. */
+:root {
+  color-scheme: light;
+  --bg: #edf2f7;
+  --card: #fff;
+  --ink: #13283e;
+  --mut: #50667b;
+  --line: #dbe5ed;
+  --blue: #185cce;
+  --green: #007866;
+  --warm: #a35a00;
+  --bad: #b3261e;
+  --on-blue: #fff;
+  --slab: #fff;
+  --room: #eaf1f8;
+  --hall: #fbfdff;
+  --staff: #e3e8ee;
+  --unsure: #fdf1d8;
+  --wall: #4b6780;
+  --wall-a: #9db2c5;
+  --wall-b: #7d95ab;
+  --edge: #b9c8d6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09131f;
+  --card: #122235;
+  --ink: #edf6ff;
+  --mut: #afc5dd;
+  --line: #294258;
+  --blue: #81b5ff;
+  --green: #52dbc1;
+  --warm: #ffc16b;
+  --bad: #ff9a8f;
+  --on-blue: #09131f;
+  --slab: #1b3148;
+  --room: #24425f;
+  --hall: #1b3148;
+  --staff: #182839;
+  --unsure: #4a3d1f;
+  --wall: #b6cbe0;
+  --wall-a: #5f7c97;
+  --wall-b: #47637d;
+  --edge: #3a5670;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--bg);
+}
+/* On a slow line the title comes first and the rest when it works: no button is
+   there before its script, and nothing jumps. A script that never comes hides
+   nothing for good. Opacity is not inherited, so nothing inside stays hidden. */
+html:not(.titled, .ready) body {
+  opacity: 0;
+  animation: reveal 0s 1s forwards;
+}
+html:not(.ready) main > :not(h1, .lead) {
+  opacity: 0;
+  pointer-events: none;
+  animation: reveal 0s 15s forwards;
+}
+@keyframes reveal {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+body {
+  max-width: 1312px;
+  margin: auto;
+  padding: 14px clamp(12px, 3vw, 36px) 40px;
+  color: var(--ink);
+  font:
+    500 15px/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--blue);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ja) body,
+body:lang(ja) {
+  word-break: normal;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(21px, 3.2vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+}
+small,
+.note {
+  color: var(--mut);
+  font-size: 14px;
+}
+.lead {
+  margin: 4px 0 14px;
+  color: var(--mut);
+}
+
+/* Header: name, pages, language and theme. The height is fixed in advance. */
+.mast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-bottom: 16px;
+}
+.mast .brand {
+  margin-right: auto;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 40px;
+}
+.mast nav {
+  display: flex;
+  gap: 2px;
+}
+.mast nav a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--mut);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.mast nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.mast nav a:hover {
+  color: var(--ink);
+}
+.mast nav a[aria-current] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mast #theme {
+  width: 40px;
+  padding: 0;
+  font-size: 18px;
+}
+
+/* Controls */
+button,
+select,
+input:not([type="range"], [type="checkbox"], [type="radio"]),
+.button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+/* Without its own arrow a select ignores its height in Safari. */
+select {
+  max-width: 100%;
+  padding-right: 30px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mut) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--mut) 50%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  text-overflow: ellipsis;
+}
+button,
+select,
+.button,
+summary,
+label:has(input[type="checkbox"], input[type="radio"]) {
+  cursor: pointer;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+button:hover,
+select:hover,
+.button:hover {
+  border-color: var(--blue);
+}
+button:disabled,
+select:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--on-blue);
+}
+.quiet {
+  border-color: transparent;
+  background: none;
+}
+:is(
+  button,
+  select,
+  input,
+  a,
+  summary,
+  svg,
+  label,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  outline-offset: 2px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+input[type="range"] {
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.field > span {
+  color: var(--mut);
+  font-size: 14px;
+}
+.field > select,
+.field > input {
+  width: 100%;
+}
+/* A row of choices where one is on. */
+.choices {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.choices button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: none;
+  color: var(--mut);
+}
+.choices button[aria-pressed="true"] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #10264422;
+}
+/* Choices that carry their own result, such as the share that made it. */
+.outcomes button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  flex-basis: 0;
+  padding: 7px 14px;
+  line-height: 1.3;
+  text-align: left;
+}
+.outcomes b {
+  font-size: 20px;
+}
+.outcomes b i {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+.outcomes small {
+  grid-column: 1 / 3;
+  font-weight: 500;
+}
+/* Results stay in sight while the conditions below them are changed. */
+.pinned {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 calc(-1 * clamp(12px, 3vw, 36px)) 6px;
+  padding: 8px clamp(12px, 3vw, 36px);
+  background: var(--bg);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.push {
+  margin-left: auto;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+/* Cards */
+.card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+}
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+/* A drawing with its controls beside it. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
+  gap: 14px;
+  align-items: start;
+}
+.two > .stack:first-child {
+  position: sticky;
+  top: 98px;
+}
+.set {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.set h2,
+.set .wide {
+  grid-column: 1 / 3;
+}
+.slide {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+}
+.slide span {
+  color: var(--mut);
+  font-size: 14px;
+}
+.slide strong {
+  font-size: 15px;
+}
+.slide input {
+  grid-column: 1 / 3;
+  width: 100%;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+th {
+  color: var(--mut);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+:is(th, td):first-child {
+  text-align: left;
+}
+.scroll {
+  overflow-x: auto;
+}
+.message {
+  padding: 10px 12px;
+  border-left: 3px solid var(--warm);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warm) 9%, var(--card));
+}
+.message.bad {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, var(--card));
+}
+.big {
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.bad-text {
+  color: var(--bad);
+}
+.warm-text {
+  color: var(--warm);
+}
+.good-text {
+  color: var(--green);
+}
+details > summary {
+  min-height: 40px;
+  align-content: center;
+  color: var(--mut);
+  font-size: 14px;
+  font-weight: 650;
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::after {
+  content: "＋";
+  margin-left: 7px;
+}
+details[open] > summary::after {
+  content: "−";
+}
+footer {
+  margin-top: 20px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.65;
+}
+footer p {
+  margin: 0 0 10px;
+  max-width: 92ch;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: 24px;
+  color: var(--mut);
+  font-size: 14px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.legend .line {
+  height: 5px;
+  width: 18px;
+  border-radius: 3px;
+}
+.legend .dot {
+  border-radius: 50%;
+}
+
+@media (max-width: 1000px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .two > .stack:first-child {
+    position: static;
+  }
+}
+@media (max-width: 860px) {
+  .mast {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .mast nav {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    padding: 3px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--line) 45%, transparent);
+  }
+  .mast nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 480px) {
+  .mast .brand {
+    letter-spacing: 0.06em;
+  }
+  .card {
+    padding: 12px;
+  }
+}
+/* Two lines for the name keep the header in one row. */
+@media (max-width: 374px) {
+  .mast .brand {
+    flex: 1 1 0;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 560px) {
+  .outcomes button {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 6px 8px;
+  }
+  .outcomes b {
+    order: -1;
+    font-size: 18px;
+  }
+  .outcomes span {
+    font-size: 14px;
+  }
+  .outcomes small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  select,
+  a {
+    transition:
+      border-color 0.12s,
+      background-color 0.12s;
+  }
+}

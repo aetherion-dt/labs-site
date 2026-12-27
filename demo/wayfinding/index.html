@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="건물 안 길찾기 · Wayfinding" data-ja="建物の中の経路を探す · Wayfinding">
+      Find a room · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Find a route around a closed door · 닫힌 문을 피해 실내 길찾기"><meta property="og:description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Find a route around a closed door · 닫힌 문을 피해 실내 길찾기"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/">
+    <meta
+      name="description"
+      content="Routes between rooms from a building file, on foot or on wheels, with the door that stands in the way when there is none."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="find.js"></script>
+    <style>
+      .find {
+        display: grid;
+        grid-template:
+          "ask map" auto "answer map" auto "file map" 1fr / minmax(300px, 372px)
+          minmax(0, 1fr);
+        gap: 14px;
+      }
+      #ask {
+        grid-area: ask;
+      }
+      #map {
+        grid-area: map;
+        position: sticky;
+        top: 12px;
+        align-self: start;
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      #answer {
+        grid-area: answer;
+      }
+      #file {
+        grid-area: file;
+        align-self: start;
+      }
+      .trip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 40px;
+        gap: 8px;
+        align-items: end;
+      }
+      .trip #swap {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: center;
+        height: 72px;
+        padding: 0;
+      }
+      #who button {
+        display: grid;
+        flex-basis: 0;
+        padding: 5px 4px;
+        line-height: 1.3;
+      }
+      #who b {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #who [aria-pressed="true"] b {
+        color: var(--blue);
+      }
+      #who .none b,
+      #who .none[aria-pressed="true"] b {
+        color: var(--bad);
+      }
+      #who .ask b,
+      #who .ask[aria-pressed="true"] b {
+        color: var(--warm);
+      }
+      #shut {
+        flex: 1 1 150px;
+        min-width: 0;
+      }
+      #walk {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        gap: 8px;
+        align-items: center;
+        min-height: 60px;
+        padding: 8px;
+      }
+      #walk button {
+        height: 44px;
+        padding: 0;
+      }
+      #walk div {
+        min-width: 0;
+        text-align: center;
+        line-height: 1.35;
+      }
+      #walk strong,
+      #walk small {
+        display: block;
+      }
+      #walk small {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      #steps {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #steps li + li {
+        border-top: 1px solid var(--line);
+      }
+      #steps button {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 0 8px;
+        width: 100%;
+        min-height: 48px;
+        padding: 7px 6px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        text-align: left;
+      }
+      #steps button:hover,
+      #steps [aria-current] {
+        background: color-mix(in srgb, var(--step) 13%, transparent);
+      }
+      #steps .icon {
+        grid-row: 1 / 3;
+        place-self: center;
+      }
+      #steps strong {
+        font-size: 15px;
+      }
+      #steps small {
+        font-weight: 500;
+      }
+      #why p + p {
+        margin-top: 6px;
+      }
+      #why button {
+        margin-top: 8px;
+      }
+      @media (max-width: 900px) {
+        .find {
+          grid-template: "ask" "map" "answer" "file" / minmax(0, 1fr);
+          gap: 10px;
+        }
+        #map {
+          position: static;
+        }
+        #ask {
+          gap: 8px;
+        }
+        .trip {
+          grid-column: 1 / -1;
+          grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+        }
+        .trip #swap {
+          grid-area: 1 / 2;
+          align-self: end;
+          height: 40px;
+        }
+        .stage {
+          height: 500px;
+        }
+      }
+      @media (min-width: 640px) and (max-width: 900px) {
+        #ask {
+          grid-template-columns: 1fr 1fr;
+          align-items: center;
+        }
+      }
+      @media (max-width: 480px) {
+        .lead {
+          margin-bottom: 10px;
+        }
+        .trip {
+          gap: 4px;
+        }
+        .stage {
+          height: 352px;
+        }
+      }
+      @media (max-width: 345px) {
+        .trip {
+          grid-template-columns: minmax(0, 1fr) 40px;
+        }
+        .trip #swap {
+          grid-area: 1 / 2 / 3 / 3;
+          align-self: center;
+          height: 72px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1 data-ko="건물 안 길찾기" data-ja="建物の中の経路を探す">
+        Find the way inside a building
+      </h1>
+      <p
+        class="lead"
+        data-ko="길이 없으면 막고 있는 문과 이유를 알려 줍니다."
+        data-ja="通れないときは、妨げている扉と理由を示します。"
+      >
+        If there is no way, you see which door stops you.
+      </p>
+      <div class="find">
+        <section
+          id="ask"
+          class="card stack"
+          data-label="조건|What to look for|条件"
+        >
+          <div class="trip">
+            <label class="field"
+              ><span data-ko="출발" data-ja="出発">From</span
+              ><select id="from"></select
+            ></label>
+            <button
+              id="swap"
+              type="button"
+              data-label="출발과 도착 바꾸기|Swap start and destination|出発と到着を入れ替える"
+              data-icon="swap"
+            ></button>
+            <label class="field"
+              ><span data-ko="도착" data-ja="到着">To</span
+              ><select id="to"></select
+            ></label>
+          </div>
+          <div
+            id="who"
+            class="choices"
+            role="group"
+            data-label="누가 가나요|Who is going|だれが行くか"
+          ></div>
+          <div class="options">
+            <label class="check"
+              ><input id="outage" type="checkbox" /><span
+                data-ko="승강기 멈춤"
+                data-ja="エレベーター停止"
+                >Lift out of service</span
+              ></label
+            >
+            <select
+              id="shut"
+              data-label="문 닫기|Close a door|扉を閉める"
+            ></select>
+          </div>
+        </section>
+        <section id="map" class="stack">
+          <div id="stage"></div>
+          <div id="walk" class="card">
+            <button
+              id="back"
+              type="button"
+              data-label="이전 안내|Previous step|前の案内"
+              data-icon="prev"
+            ></button>
+            <div aria-live="polite">
+              <strong id="now"></strong><small id="where"></small>
+            </div>
+            <button
+              id="next"
+              type="button"
+              data-label="다음 안내|Next step|次の案内"
+              data-icon="next"
+            ></button>
+          </div>
+          <div id="legend" class="legend"></div>
+        </section>
+        <section
+          id="answer"
+          class="card stack"
+          data-label="길 안내|Directions|経路案内"
+        >
+          <div id="closed" class="row" hidden></div>
+          <div>
+            <div id="total" class="big"></div>
+            <small id="facts"></small>
+          </div>
+          <div id="why" class="message" role="status" hidden></div>
+          <ol id="steps"></ol>
+        </section>
+        <section id="file" class="card stack">
+          <div>
+            <strong id="building"></strong>
+            <small id="buildingNote" style="display: block"></small>
+          </div>
+          <div class="row">
+            <button
+              id="open"
+              type="button"
+              data-ko="내 도면 열기"
+              data-ja="自分の図面を開く"
+            >
+              Open my plan
+            </button>
+            <button
+              id="sample"
+              type="button"
+              hidden
+              data-ko="예시로 돌아가기"
+              data-ja="サンプルに戻る"
+            >
+              Back to the sample
+            </button>
+            <input id="pick" type="file" accept=".ifc,.json" hidden />
+          </div>
+          <small id="kept" hidden></small>
+          <div id="fileMessage" class="message bad" role="alert" hidden></div>
+        </section>
+      </div>
+      <footer>
+        <p
+          data-ko="예시 건물은 이 저장소에서 만든 합성 3층 사무실입니다. 거리는 도면 위 1 m 격자(직접 그린 도면은 0.5 m)를 따라 계산한 값이며 실측값이 아닙니다. 접근성 적합 판정이나 대피 안내로 쓸 수 없습니다."
+          data-ja="サンプルは、このリポジトリで作成した合成の3階建てオフィスです。距離は図面上の1 mグリッド（自分で描いた図面は0.5 m）に沿った計算値で、実測値ではありません。バリアフリー適合の判定や避難案内には使えません。"
+        >
+          The sample is a synthetic three-floor office made for this project.
+          Distances follow a 1 m grid over the plan (0.5 m for a drawn one);
+          nothing was measured on site. This is not an accessibility certificate
+          or an evacuation plan.
+        </p>
+        <p
+          data-ko="휠체어는 유효 폭 0.90 m와 단차 없는 길을 기준으로 합니다. 내 파일은 이 브라우저 안에서만 읽고 어디에도 보내지 않습니다."
+          data-ja="車いすは有効幅0.90 mと段差のない経路を条件とします。開いたファイルはこのブラウザ内だけで読み取り、どこにも送信しません。"
+        >
+          Wheelchair means 0.90 m clear width and no steps. A file you open is
+          read inside this browser and sent nowhere.
+        </p>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

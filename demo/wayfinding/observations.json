@@ -1,0 +1,8 @@
+{
+  "schema": "synthetic-aggregate/1",
+  "synthetic": true,
+  "count": 120,
+  "walkMetres": 12000,
+  "walkSeconds": 12000,
+  "deskSeconds": 4080
+}

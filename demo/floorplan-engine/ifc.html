@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-ko="이 집의 모든 문을 휠체어로 지날 수 있을까 · Floorplan Engine" data-ja="この住戸のドアは、すべて車いすで通れるか · Floorplan Engine">Can a wheelchair pass every door of this real apartment? · Floorplan Engine</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Check door widths in a real IFC design · 실제 아파트 IFC 도면의 문 폭 확인"><meta property="og:description" content="Which door should you measure first? Change the required width and compare the clearance at each door. 어느 문부터 실측해야 할까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/floorplan-engine/ifc.html"><meta property="og:image" content="https://labs.atrn.ai/cards/floorplan-engine-ifc.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Check door widths in a real IFC design · 실제 아파트 IFC 도면의 문 폭 확인"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://labs.atrn.ai/demo/floorplan-engine/ifc.html">
+<meta name="description" content="The door widths of one apartment, read from a published design model and checked for a wheelchair, a robot or a width of your own.">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="plan.css">
+<link rel="stylesheet" href="building.css">
+</head>
+<body data-page="apartment">
+<header class="mast"></header>
+<main>
+<h1 data-ko="이 집의 모든 문을 휠체어로 지날 수 있을까" data-ja="この住戸のドアは、すべて車いすで通れるか">Can a wheelchair pass every door of this real apartment?</h1>
+<p class="lead" data-ko="문 폭은 실제 공동주택의 설계 모델에 적힌 값이고, 현장에서 잰 값이 아닙니다. 실제로 지나갈 수 있는 폭은 더 좁을 수 있습니다." data-ja="ドアの幅は、実在する集合住宅の設計モデルに書かれた値で、現地で測った値ではありません。実際に通れる幅はもっと狭い場合があります。">The widths come from the design model of a real building. Nobody measured them on site, and the opening you can really use may be narrower.</p>
+<div class="work">
+  <section class="card board" data-label="문 위치|Where the doors are|ドアの位置">
+    <div id="answer" role="status"></div>
+    <svg id="map" role="img"></svg>
+  </section>
+  <section class="card trip" data-label="누가 지나가나요|Who wants to pass|だれが通るか">
+    <div id="who" role="group" data-label="누가 지나가나요|Who wants to pass|だれが通るか"></div>
+    <div class="limits">
+      <label class="wide" for="width" data-ko="지나갈 폭" data-ja="通る幅">Width to get through</label>
+      <span class="entry"><input id="width" type="number" min="0" step="any" inputmode="decimal"><select id="unit" data-label="단위|Unit|単位"><option>m</option><option>cm</option><option>mm</option></select></span>
+      <div class="strip wide"><div id="steps"></div><input type="range" id="slide" min="500" max="1200" step="10" data-label="지나갈 폭|Width to get through|通る幅"></div>
+      <label for="error" data-ko="문틀 한쪽의 오차 (가정)" data-ja="ドア枠の片側の誤差（仮定）">Error at each door post (assumed)</label>
+      <select id="error"><option value="0">0 mm</option><option value="0.1">±0.1 mm</option><option value="1">±1 mm</option><option value="5">±5 mm</option></select>
+    </div>
+    <p class="note" id="measure"></p>
+    <h2 data-ko="방에서 방으로" data-ja="部屋から部屋へ">From room to room</h2>
+    <div class="ends">
+      <label class="field"><span data-ko="출발" data-ja="出発">From</span><select id="start"></select></label>
+      <button type="button" class="square" id="swap" data-icon="swap" data-label="출발과 도착 바꾸기|Swap start and destination|出発と到着を入れ替える"></button>
+      <label class="field"><span data-ko="도착" data-ja="到着">To</span><select id="end"></select></label>
+    </div>
+    <div id="way" role="status"></div>
+    <div class="row"><button type="button" id="play" data-ko="따라가 보기" data-ja="たどってみる">Follow the way</button><button type="button" id="next" data-ko="다음 문" data-ja="次のドア">Next door</button></div>
+  </section>
+  <section class="card item doors">
+    <h2 data-ko="문 7개" data-ja="ドア7か所">The 7 doors</h2>
+    <div id="doors" role="group" data-label="문|Doors|ドア"></div>
+    <p class="note" id="widen"></p>
+  </section>
+  <p class="legend note" data-ko="문은 설계 모델의 실제 위치에 그렸습니다. 연한 띠는 같은 방에 있는 문끼리 이은 것이며 벽이나 걷는 길이 아닙니다." data-ja="ドアは設計モデルの実際の位置に描いています。薄い帯は同じ部屋のドアを結んだもので、壁や歩く経路ではありません。">Doors stand where the model has them. The pale bands join the doors of one room; they are not walls or walking paths.</p>
+</div>
+<section class="card source">
+  <h2 data-ko="이 자료로 알 수 있는 것과 없는 것" data-ja="この資料で分かること、分からないこと">What this model tells, and what it does not</h2>
+  <div class="found" id="found" role="img"></div>
+  <ul class="keys" id="keys"></ul>
+  <p data-ko="건물 전체에는 문이 205개 있지만, 양쪽 방이 모두 기록된 문은 21개뿐입니다. 이 화면은 그중 한 집의 방 8개와 문 7개만 다룹니다. 문이 열리는 방향, 문턱, 회전 공간은 이 발췌본에 없습니다." data-ja="建物全体にはドアが205か所ありますが、両側の部屋が記録されているのは21か所だけです。この画面では、そのうち1住戸の8部屋とドア7か所だけを扱います。ドアの開く向き、敷居、回転スペースはこの抜粋に含まれません。">The whole building has 205 doors, but only 21 are recorded with the rooms on both sides. This page covers one apartment of those: 8 rooms and 7 doors. Door swing, thresholds and turning space are not in this extract.</p>
+  <p><b data-ko="출처" data-ja="出典">Source</b> <a href="https://github.com/openBIMstandards/Archive-DataSetSchependomlaan/tree/e6971d897b60f04ea28b4e3f2acf80d05f269197">Schependomlaan IFC</a>, ROOT bv, © original owners · <a href="https://raw.githubusercontent.com/openBIMstandards/Archive-DataSetSchependomlaan/e6971d897b60f04ea28b4e3f2acf80d05f269197/LICENSE.MD" data-ko="이용 조건" data-ja="利用条件">Terms</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <p><b data-ko="바꾼 점" data-ja="変更点">Changes</b> <span data-ko="방 번호, 문, 문 폭과 위치만 골라냈고, 방 이름을 번역했으며, 지날 수 있는지를 계산해 덧붙였습니다." data-ja="部屋番号、ドア、ドアの幅と位置だけを抜き出し、部屋名を翻訳し、通れるかどうかの計算を加えました。">Only room numbers, doors, door widths and positions were taken over. Room names were translated and the checks were added.</span></p>
+  <button type="button" id="refresh" data-ko="원본 파일에서 다시 읽기 (47 MB 내려받기)" data-ja="元のファイルから読み直す（47 MBをダウンロード）">Read the original file again (47 MB download)</button>
+  <p id="record" role="status"></p>
+  <p class="message" id="diagnostic" role="status" hidden></p>
+  <details id="readings"><summary data-ko="위치 기록을 문 폭과 맞춰 보기 (가상 기록)" data-ja="位置の記録をドアの幅と照合する（架空の記録）">Compare location readings with the doors (made-up readings)</summary>
+    <p class="note" data-ko="블루투스 위치 장치가 남겼다고 가정한 기록입니다. 한 줄을 누르면 그 구간의 문을 위 그림에 표시합니다." data-ja="Bluetooth の位置測定が残したと仮定した記録です。行を押すと、その区間のドアを上の図に示します。">These readings are invented, as if a Bluetooth locator had left them. Press a line to see the doors of that stretch above.</p>
+    <div class="stack" id="scans"></div>
+  </details>
+</section>
+<footer><p data-ko="문 폭 비교만으로는 접근성에 적합하다고 말할 수 없습니다. 폭 기준은 예시입니다." data-ja="ドアの幅を比べるだけでは、バリアフリーに適合するとは言えません。幅の条件は例です。">Comparing door widths does not make a place accessible. The widths in the list are examples, not a standard.</p></footer>
+</main>
+<script src="words.js"></script>
+<script src="shell.js"></script>
+<script src="engine.js"></script>
+<script src="plans.js"></script>
+<script src="wording.js"></script>
+<script src="ifc-record.js"></script>
+<script src="ifc-snapshot.js"></script>
+<script src="apartment.js"></script>
+<script src="door-check.js"></script>
+<script src="ifc-ui.js"></script>
+<script defer src="/demo/guide.js"></script></body>
+</html>

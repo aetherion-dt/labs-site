@@ -1,0 +1,204 @@
+{
+ "schema": "floorplan/1",
+ "name": "Clinic",
+ "unit": "mm",
+ "rooms": [
+  {
+   "name": "Reception",
+   "x": 0,
+   "y": 0,
+   "w": 6000,
+   "h": 5000
+  },
+  {
+   "name": "Waiting room",
+   "x": 6000,
+   "y": 0,
+   "w": 6000,
+   "h": 5000
+  },
+  {
+   "name": "Treatment 1",
+   "x": 12000,
+   "y": 0,
+   "w": 6000,
+   "h": 5000
+  },
+  {
+   "name": "Corridor",
+   "x": 0,
+   "y": 5000,
+   "w": 18000,
+   "h": 2000
+  },
+  {
+   "name": "Treatment 2",
+   "x": 0,
+   "y": 7000,
+   "w": 5000,
+   "h": 5000
+  },
+  {
+   "name": "Toilet",
+   "x": 5000,
+   "y": 7000,
+   "w": 3000,
+   "h": 5000
+  },
+  {
+   "name": "Staff room",
+   "x": 8000,
+   "y": 7000,
+   "w": 5000,
+   "h": 5000
+  },
+  {
+   "name": "Storage",
+   "x": 13000,
+   "y": 7000,
+   "w": 5000,
+   "h": 5000
+  }
+ ],
+ "doors": [
+  {
+   "x": 3000,
+   "y": 5000,
+   "widthMm": 1000,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 6000,
+   "y": 2500,
+   "widthMm": 1400,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 9000,
+   "y": 5000,
+   "widthMm": 900,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 15000,
+   "y": 5000,
+   "widthMm": 900,
+   "slopePct": 5,
+   "step": false
+  },
+  {
+   "x": 2500,
+   "y": 7000,
+   "widthMm": 900,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 6500,
+   "y": 7000,
+   "widthMm": 800,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 10500,
+   "y": 7000,
+   "widthMm": 900,
+   "slopePct": 0,
+   "step": false
+  },
+  {
+   "x": 15500,
+   "y": 7000,
+   "widthMm": 1200,
+   "slopePct": 0,
+   "step": true
+  },
+  {
+   "x": 13000,
+   "y": 9500,
+   "widthMm": 850,
+   "slopePct": 0,
+   "step": false
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 12000,
+   "y": 5000,
+   "w": 1400,
+   "h": 1000
+  }
+ ],
+ "graph": {
+  "nodes": [
+   "Reception",
+   "Waiting room",
+   "Treatment 1",
+   "Corridor",
+   "Treatment 2",
+   "Toilet",
+   "Staff room",
+   "Storage"
+  ],
+  "edges": [
+   {
+    "a": "Reception",
+    "b": "Corridor",
+    "door": 0,
+    "widthMm": 1000
+   },
+   {
+    "a": "Reception",
+    "b": "Waiting room",
+    "door": 1,
+    "widthMm": 1400
+   },
+   {
+    "a": "Waiting room",
+    "b": "Corridor",
+    "door": 2,
+    "widthMm": 900
+   },
+   {
+    "a": "Treatment 1",
+    "b": "Corridor",
+    "door": 3,
+    "widthMm": 900
+   },
+   {
+    "a": "Corridor",
+    "b": "Treatment 2",
+    "door": 4,
+    "widthMm": 900
+   },
+   {
+    "a": "Corridor",
+    "b": "Toilet",
+    "door": 5,
+    "widthMm": 800
+   },
+   {
+    "a": "Corridor",
+    "b": "Staff room",
+    "door": 6,
+    "widthMm": 900
+   },
+   {
+    "a": "Corridor",
+    "b": "Storage",
+    "door": 7,
+    "widthMm": 1200
+   },
+   {
+    "a": "Staff room",
+    "b": "Storage",
+    "door": 8,
+    "widthMm": 850
+   }
+  ]
+ }
+}

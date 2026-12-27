@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ko="도면 점검 · Wayfinding" data-ja="図面点検 · Wayfinding">
+      Check a floor plan · Wayfinding
+    </title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Check routes across an IFC floor · IFC 층 전체의 경로 점검"><meta property="og:description" content="Which rooms are reachable? Change the required width and find rooms that lose their connection. 어느 방까지 갈 수 있을까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/building.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-building.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Check routes across an IFC floor · IFC 층 전체의 경로 점검"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Which rooms are reachable? Change the required width and find rooms that lose their connection. 어느 방까지 갈 수 있을까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/building.html">
+    <meta
+      name="description"
+      content="Open an IFC file and see which rooms can be reached on foot or on wheels, and which door is the reason when they cannot."
+    />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="building.js"></script>
+    <style>
+      #setup {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 10px 14px;
+      }
+      .bar .field {
+        flex: 1 1 190px;
+        max-width: 280px;
+      }
+      #assume {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 10px 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      #assume p {
+        grid-column: 1 / -1;
+      }
+      .plan {
+        display: grid;
+        grid-template-columns: minmax(330px, 420px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+      #see {
+        position: sticky;
+        top: 12px;
+      }
+      .stage {
+        height: clamp(340px, calc(100vh - 372px), 660px);
+      }
+      #more {
+        margin-left: auto;
+      }
+      #lists {
+        padding: 12px;
+      }
+      #tabs {
+        margin-bottom: 12px;
+      }
+      #tabs button {
+        flex-basis: 0;
+      }
+      .rows {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .rows > li + li {
+        border-top: 1px solid var(--line);
+      }
+      .rows h3 {
+        margin: 12px 0 4px;
+        color: var(--mut);
+        font-size: 14px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 10px;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        font-weight: 550;
+        text-align: left;
+      }
+      .line:hover,
+      .line[aria-expanded="true"] {
+        background: var(--bg);
+      }
+      .line small {
+        display: block;
+        font-weight: 500;
+      }
+      .line > :last-child {
+        text-align: right;
+      }
+      .more {
+        display: grid;
+        gap: 8px;
+        padding: 6px 8px 14px;
+        font-size: 14px;
+      }
+      .more .row label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .more input[type="number"] {
+        width: 92px;
+      }
+      #repairs {
+        margin: 12px 0 4px;
+      }
+      #repairs h2 {
+        margin-bottom: 2px;
+      }
+      #numbers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0;
+      }
+      #numbers dt {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      #numbers dd {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 750;
+      }
+      #points h2 {
+        margin-top: 4px;
+      }
+      #points .field {
+        flex: 1 1 140px;
+      }
+      #signs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #signs button {
+        min-width: 46px;
+      }
+      .slider {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      #play {
+        width: 46px;
+        padding: 0;
+      }
+      #now {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+      #now b {
+        display: none;
+      }
+      @media (max-width: 860px) {
+        .plan {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 10px;
+        }
+        /* The drawing stays in sight while the list scrolls under it. */
+        #see {
+          order: -1;
+          top: 0;
+          z-index: 3;
+          gap: 6px;
+          margin: 0 calc(-1 * clamp(12px, 3vw, 36px));
+          padding: 6px clamp(12px, 3vw, 36px);
+          background: var(--bg);
+        }
+        .stage {
+          height: min(44vh, 460px);
+        }
+        #now {
+          flex-wrap: wrap;
+          gap: 0 8px;
+        }
+        #now b {
+          display: inline;
+        }
+        #legend {
+          gap: 2px 12px;
+        }
+        .bar .field {
+          max-width: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .stage {
+          height: 300px;
+        }
+        #setup .field {
+          flex-basis: 200px;
+        }
+        .bar {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast"></header>
+    <main>
+      <h1
+        data-ko="못 가는 방과 막는 문 찾기"
+        data-ja="行けない部屋と、妨げている扉を探す"
+      >
+        Rooms nobody can reach, and the door to blame
+      </h1>
+      <p
+        class="lead"
+        data-ko="도면을 열면 모든 방을 한 번에 확인합니다."
+        data-ja="図面を開くと、すべての部屋をまとめて確認します。"
+      >
+        Open a plan and check every room at once.
+      </p>
+      <section
+        id="setup"
+        class="card"
+        data-label="도면과 조건|Plan and conditions|図面と条件"
+      >
+        <div class="bar">
+          <label class="field"
+            ><span data-ko="도면" data-ja="図面">Plan</span
+            ><select id="source"></select
+          ></label>
+          <button
+            id="open"
+            type="button"
+            data-ko="내 도면 열기"
+            data-ja="自分の図面を開く"
+          >
+            Open my plan
+          </button>
+          <input id="file" type="file" accept=".ifc,.json" hidden />
+          <label class="field"
+            ><span data-ko="누가 지나가나요" data-ja="だれが通るか"
+              >Who has to pass</span
+            ><select id="width">
+              <option value="0" data-ko="걸어서" data-ja="徒歩">On foot</option>
+              <option
+                value="0.9"
+                data-ko="휠체어 · 폭 0.90 m"
+                data-ja="車いす・幅 0.90 m"
+              >
+                Wheelchair, 0.90 m wide
+              </option>
+              <option
+                value="1.2"
+                data-ko="넓은 휠체어·카트 · 1.20 m"
+                data-ja="大型車いす・台車 1.20 m"
+              >
+                Wide chair or cart, 1.20 m
+              </option>
+            </select></label
+          >
+          <label class="check"
+            ><input id="outage" type="checkbox" /><span
+              data-ko="승강기 멈춤"
+              data-ja="エレベーター停止"
+              >Lift out of service</span
+            ></label
+          >
+          <label class="check"
+            ><input id="staff" type="checkbox" /><span
+              data-ko="직원 구역 포함"
+              data-ja="職員用も含める"
+              >Include staff areas</span
+            ></label
+          >
+          <button
+            id="more"
+            type="button"
+            aria-expanded="false"
+            aria-controls="assume"
+            data-ko="가정값"
+            data-ja="仮定値"
+          >
+            Assumptions
+          </button>
+        </div>
+        <div id="assume" hidden>
+          <label class="check"
+            ><input type="checkbox" id="useOverall" /><span
+              data-ko="전체 폭을 유효 폭으로 보기"
+              data-ja="全体幅を有効幅とみなす"
+              >Take overall width as clear width</span
+            ></label
+          >
+          <label class="check"
+            ><input type="checkbox" id="fillMissing" /><span
+              data-ko="폭 기록 없는 문에 가정 폭 쓰기"
+              data-ja="幅の記録がない扉に仮定幅を使う"
+              >Use the assumed width for unmeasured doors</span
+            ></label
+          >
+          <label class="check"
+            ><input type="checkbox" id="restrictUnknown" /><span
+              data-ko="개방 여부 기록 없는 방 막기"
+              data-ja="開放の記録がない部屋を閉じる"
+              >Close rooms without an access record</span
+            ></label
+          >
+          <label class="field"
+            ><span data-ko="가정 문 폭" data-ja="仮定する扉幅"
+              >Assumed door width</span
+            ><select id="door">
+              <option value="0.8">0.80 m</option>
+              <option value="0.95">0.95 m</option>
+              <option value="1.3" selected>1.30 m</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-ko="가장 높은 문턱" data-ja="最大の段差"
+              >Highest door sill</span
+            ><select id="sill">
+              <option value="0">0 mm</option>
+              <option value="15">15 mm</option>
+              <option value="35">35 mm</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-ko="가장 급한 경사" data-ja="最大の勾配"
+              >Steepest slope</span
+            ><select id="slope">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="10">10%</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-ko="회전 공간 지름" data-ja="回転に必要な直径"
+              >Turning circle</span
+            ><select id="turn">
+              <option value="0" data-ko="확인 안 함" data-ja="確認しない">
+                Not checked
+              </option>
+              <option value="1.5">1.5 m</option>
+              <option value="1.8">1.8 m</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-ko="격자 간격" data-ja="グリッド間隔">Grid spacing</span
+            ><select id="grid">
+              <option value="0.5">0.5 m</option>
+              <option value="1" selected>1 m</option>
+              <option value="2">2 m</option>
+            </select></label
+          >
+          <p
+            class="note"
+            data-ko="문턱·경사는 도면에서 읽지 않고 건물 전체에 같은 값을 씁니다. 문턱 20 mm 또는 경사 8%를 넘으면 바퀴로는 지날 수 없다고 봅니다."
+            data-ja="段差と勾配は図面から読まず、建物全体に同じ値を使います。段差20 mmまたは勾配8%を超えると、車輪では通れないとみなします。"
+          >
+            Sill and slope are not read from the plan; one value applies to the
+            whole building. Above 20 mm or 8% wheels are held to be stopped.
+          </p>
+        </div>
+        <small id="kept" hidden></small>
+        <div id="message" class="message bad" role="alert" hidden></div>
+      </section>
+      <div class="plan">
+        <section id="lists" class="card">
+          <div id="tabs" class="choices" role="tablist"></div>
+          <div id="rooms" role="tabpanel">
+            <label class="field"
+              ><span data-ko="출발하는 곳" data-ja="出発する所"
+                >Starting from</span
+              ><select id="start"></select
+            ></label>
+            <p id="total" class="big" style="margin-top: 12px"></p>
+            <small id="totalNote"></small>
+            <div id="repairs"></div>
+            <ol id="roomRows" class="rows"></ol>
+            <div class="row" style="margin-top: 12px">
+              <button
+                id="csv"
+                type="button"
+                data-ko="표 받기 (CSV)"
+                data-ja="表を保存 (CSV)"
+              >
+                Save the table (CSV)
+              </button>
+            </div>
+          </div>
+          <div id="doors" role="tabpanel" hidden>
+            <label class="field"
+              ><span data-ko="보일 문" data-ja="表示する扉">Doors to show</span
+              ><select id="filter"></select
+            ></label>
+            <ol id="doorRows" class="rows"></ol>
+          </div>
+          <div id="points" role="tabpanel" class="stack" hidden>
+            <p id="info" class="note"></p>
+            <div class="bar">
+              <label class="field"
+                ><span data-ko="층을 옮기는 방법" data-ja="階の移動方法"
+                  >Between floors</span
+                ><select id="policy">
+                  <option value="all" data-ko="모두 허용" data-ja="すべて">
+                    Any way
+                  </option>
+                  <option value="stairs" data-ko="계단만" data-ja="階段のみ">
+                    Stairs only
+                  </option>
+                  <option
+                    value="lift"
+                    data-ko="승강기만"
+                    data-ja="エレベーターのみ"
+                  >
+                    Lift only
+                  </option>
+                </select></label
+              >
+            </div>
+            <dl id="numbers"></dl>
+            <div class="slider">
+              <button id="play" type="button"></button>
+              <input
+                id="move"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                data-label="경로 위 위치|Place on the route|経路上の位置"
+              />
+              <small id="position"></small>
+            </div>
+            <div>
+              <h2 data-ko="안내판을 둘 만한 곳" data-ja="案内板を置く候補">
+                Where signs could go
+              </h2>
+              <small
+                data-ko="방향이 바뀌거나 층을 옮기는 지점입니다. 누르면 그 자리로 갑니다."
+                data-ja="向きや階が変わる地点です。押すとその場所へ移動します。"
+                >Points where the way turns or changes floor. Press one to go
+                there.</small
+              >
+              <div id="signs" style="margin-top: 8px"></div>
+            </div>
+            <div class="stack">
+              <h2
+                data-ko="도착 시뮬레이션으로 보내기"
+                data-ja="到着シミュレーションへ送る"
+              >
+                Send to the arrival simulation
+              </h2>
+              <div class="slider">
+                <label
+                  for="desk"
+                  class="note"
+                  data-ko="접수 위치"
+                  data-ja="受付の位置"
+                  >Reception</label
+                >
+                <input id="desk" type="range" min="0" max="1" value="0" />
+                <small id="deskInfo"></small>
+              </div>
+              <div class="row">
+                <button
+                  id="transfer"
+                  type="button"
+                  class="primary"
+                  data-ko="이 길로 도착 시뮬레이션"
+                  data-ja="この経路で到着シミュレーション"
+                >
+                  Simulate arrivals on this route
+                </button>
+                <button
+                  id="save"
+                  type="button"
+                  data-ko="경로 JSON 받기"
+                  data-ja="経路をJSONで保存"
+                >
+                  Save the route (JSON)
+                </button>
+              </div>
+            </div>
+            <details>
+              <summary id="count"></summary>
+              <p
+                class="note"
+                data-ko="계단과 승강기는 형상을 보고 추정한 연결입니다. 틀리면 지우고, 도면을 눌러 직접 이을 수 있습니다."
+                data-ja="階段とエレベーターのつながりは形状からの推定です。違う場合は削除し、図面を押してつなぎ直せます。"
+              >
+                Stair and lift links are inferred from their shape. Remove a
+                wrong one, or tap the drawing to add your own.
+              </p>
+              <ol id="links" class="rows"></ol>
+            </details>
+          </div>
+        </section>
+        <section id="see" class="stack">
+          <div id="stage"></div>
+          <div id="now" class="card" role="status"></div>
+          <div id="legend" class="legend"></div>
+        </section>
+      </div>
+      <footer>
+        <p
+          data-ko="파일은 이 브라우저 안에서만 읽습니다. 20 MB, 12개 층, 24,000칸까지 엽니다. 벽과 기둥은 바닥 위 1 m 높이에서 자르고, 층 번호는 바닥 높이 순서입니다."
+          data-ja="ファイルはこのブラウザ内だけで読み取ります。20 MB、12階、24,000マスまで開けます。壁と柱は床から1 mの高さで切り、階の番号は床の高さの順です。"
+        >
+          Files are read inside this browser only, up to 20 MB, 12 floors and
+          24,000 cells. Walls and columns are cut 1 m above the floor; floors
+          are numbered by height.
+        </p>
+        <p
+          data-ko="도면에 적힌 값과 가정으로 계산한 결과입니다. 현장 실측, 접근성 적합 판정, 대피 성능이 아닙니다."
+          data-ja="図面に書かれた値と仮定による計算結果です。現地の実測、バリアフリー適合の判定、避難性能ではありません。"
+        >
+          Results come from what the plan records and the assumptions above.
+          They are not a site survey, an accessibility certificate or an
+          evacuation assessment.
+        </p>
+        <p>
+          <a
+            href="example.ifc"
+            download
+            data-ko="계단·승강기 예시 IFC 받기"
+            data-ja="階段・エレベーターのサンプルIFC"
+            >Sample IFC with stairs and lifts</a
+          >
+          ·
+          <a
+            href="office.ifc"
+            download
+            data-ko="3층 사무실 예시 IFC 받기"
+            data-ja="3階建てオフィスのサンプルIFC"
+            >Sample IFC of the three-floor office</a
+          >
+        </p>
+      </footer>
+    </main>
+  <script defer src="/demo/guide.js"></script></body>
+</html>

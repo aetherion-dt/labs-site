@@ -41,6 +41,16 @@
   if(viewport&&!viewport.content.includes('maximum-scale'))viewport.content+=',maximum-scale=1'
  }
  const pages={
+ "/demo/floorplan-engine/index.html": ["시설 관리자", "어느 문 때문에 방에 갈 수 없을까요?", "예시 도면을 바꾼 뒤 휠체어가 통과하기 어려운 문을 찾아보세요.", "폭과 단차를 바꾸면 도달할 수 있는 방이 달라집니다. 저장한 JSON 파일은 길찾기에서 열 수 있습니다.", "plan", "/ko/floorplan-engine/", "/ko/floorplan-engine/"],
+ "/demo/floorplan-engine/ifc.html": ["현장 담당자", "어느 문부터 실측해야 할까요?", "통과에 필요한 폭을 바꿔 문마다 남는 여유를 비교하세요.", "공개 설계 자료에서 가져온 치수입니다. 문을 열었을 때 실제로 쓸 수 있는 폭은 다를 수 있습니다.", "width", "/demo/floorplan-engine/", "/ko/floorplan-engine/"],
+ "/demo/floorplan-engine/campus.html": ["방문객", "다른 층에는 어떻게 갈까요?", "층을 고른 뒤 출발지와 목적지를 바꿔 보세요.", "계단 이용 여부에 따라 경로가 달라집니다. 예시 건물에서 계산한 결과입니다.", "level", "/demo/floorplan-engine/", "/ko/floorplan-engine/"],
+ "/demo/wayfinding/index.html": ["방문객", "문을 닫으면 어디로 돌아가야 할까요?", "목적지를 바꾸고 경로에 있는 문 하나를 닫아 보세요.", "거리를 비교하세요. 경로가 끊기면 통과를 막는 조건이 표시됩니다.", "to", "/ko/wayfinding/", "/ko/wayfinding/"],
+ "/demo/wayfinding/building.html": ["설계 담당자", "어느 방까지 갈 수 있을까요?", "통과에 필요한 폭을 바꾸고 연결이 끊기는 방을 찾으세요.", "도면에서 확인할 수 없는 치수는 실제 현장에서 확인해야 합니다.", "width", "/demo/wayfinding/", "/ko/wayfinding/"],
+ "/demo/wayfinding/robots.html": ["운영 관리자", "좁은 통로에서는 어느 로봇이 기다릴까요?", "재생한 뒤 로봇이 만나는 지점에서 일시 정지하세요.", "대기 위치와 도착 순서를 비교하세요. 실제 로봇에 명령을 보내지 않습니다.", "play", "/demo/wayfinding/", "/ko/wayfinding/"],
+ "/demo/wayfinding/arrival.html": ["시설 관리자", "사람들이 어디서 기다릴까요?", "재생을 누르고 이동하는 사람과 대기 줄을 살펴보세요.", "조건을 바꿔 대기 줄의 변화를 비교하는 모의 실험입니다.", "play", "/demo/wayfinding/", "/ko/wayfinding/"],
+ "/demo/wayfinding/studio.html": ["공간 설계자", "안내판을 어디에 두면 좋을까요?", "도면을 고르고 안내판 위치를 바꿔 보세요.", "경로를 따라 걸으며 갈림길에서 안내판이 보이는지 확인하세요.", "plan", "/demo/wayfinding/", "/ko/wayfinding/"],
+ "/demo/wayfinding/grid.html": ["주차장 관리자", "출구까지 안내가 이어질까요?", "주차장을 바꾸고 화살표를 따라가세요.", "주차장 30곳은 서로 다른 배치를 시험하기 위해 만든 예시입니다.", "site", "/demo/wayfinding/", "/ko/wayfinding/"],
+
  "/demo/acoustic/room-decay/replay.html": [
   "건물 담당자",
   "회의실에서 복도로 나가면 목소리가 얼마나 울릴까요?",
@@ -315,6 +325,8 @@
  const key=location.pathname.replace(/\/$/,'/index.html')
  // Names of the pages that the bar leads back to.
  const places={
+  '/demo/wayfinding/':['길찾기','Routes','経路'],
+  '/demo/floorplan-engine/':['도면','Plans','図面'],
   '/demo/building-failure-lab/':['환기 장애','Fan outage','換気障害'],
   '/demo/building-failure-lab/air-replay/':['조리실 후드','Kitchen hood','厨房フード'],
   '/demo/building-failure-lab/campus/':['환기 요청','Ventilation request','換気の依頼'],
@@ -334,6 +346,16 @@
  const lang=window.labLocale?.lang||document.documentElement.lang,en=lang==='en',ja=lang==='ja'
  const ui=(ko,en,jp)=>lang==='ko'?ko:lang==='ja'?jp:en
  const rows=[
+ ["Facility manager", "Which door cuts off a room?", "Choose a sample plan and find a door that blocks a wheelchair.", "Changing the clear width or step can change which rooms are reachable. Save the JSON to open it in Wayfinding.", "施設管理者", "どのドアで通れなくなる？", "別の図面を選び、車いすが通れないドアを探します。", "幅や段差で行ける部屋が変わります。保存したJSONはWayfindingで開けます。"],
+ ["Field technician", "Which door should you measure first?", "Change the required width and compare the clearance at each door.", "The dimensions come from a published design. Actual openings may be narrower.", "現場担当者", "どのドアから測る？", "必要な通行幅を変え、各ドアの余裕を比べます。", "公開設計図の寸法です。実際の有効幅は狭い場合があります。"],
+ ["Visitor", "How do you reach a different floor?", "Select a floor, then change the starting point and destination.", "Compare routes with and without stairs in the sample building.", "来訪者", "別の階へどう行く？", "階を選び、出発地と目的地を変えます。", "サンプルの建物で階段を使う場合と使わない場合の経路を比べます。"],
+ ["Visitor", "What changes when a door closes?", "Choose a destination and close a door on the route.", "Compare the distance. If no route remains, look for the condition that blocks passage.", "来訪者", "ドアを閉じるとどこを迂回する？", "目的地を選び、途中のドアを一つ閉じてみます。", "距離を比較します。通れなくなると、その原因が表示されます。"],
+ ["Designer", "Which rooms are reachable?", "Change the required width and find rooms that lose their connection.", "Missing dimensions require verification on site.", "設計者", "どの部屋まで行ける？", "必要な幅を変えて行けなくなる部屋を探します。", "図面にない寸法は現地で確認してください。"],
+ ["Operator", "Which robot waits in a shared passage?", "Start playback and pause as two routes meet.", "Compare waiting points and arrival order. No commands are sent to robots.", "運用担当者", "狭い通路でどのロボットが待つ？", "再生し、経路が交わる場所で一時停止します。", "待機位置と到着順を比較します。実機には指令を送りません。"],
+ ["Facility manager", "Where do queues form?", "Play the scenario and follow people as they arrive and leave.", "Change the conditions and compare simulated queues.", "施設管理者", "どこに列ができる？", "再生して、人の動きと待ち行列を確認します。", "条件を変えて行列の変化を比べるシミュレーションです。"],
+ ["Designer", "Where should the next sign go?", "Choose a plan and move a sign.", "Walk the route and check whether the sign is visible at each turn.", "設計者", "案内板はどこに置く？", "図面を選んで案内板を移動します。", "経路を歩き、分岐点で案内板が見えるかを確認します。"],
+ ["Parking manager", "Can you follow the signs to the exit?", "Change the car park and follow the arrows.", "The 30 sample car parks represent different layouts.", "駐車場管理者", "出口まで案内が続く？", "駐車場を変えて矢印をたどります。", "30か所は異なる配置を比べるためのサンプルです。"],
+
  ["Building manager", "How much does a voice echo as you walk out of a meeting room?", "Press “Listen”, then change the spot.", "Bars show the share of echo: sound that comes more than 0.05 s after the first. It grows from 14% in the room to 29% just outside the door, then falls to 20% at 2.5 m. The echo was measured and the voice was added by calculation. The record has no loudness.", "建物管理者", "会議室から廊下へ出ると、声はどれくらい響く？", "「聴く」を押して、場所を変えてみてください。", "棒は、最初の音から0.05秒より後に届いた響きの割合です。会議室の中の14%からドアのすぐ外では29%に増え、2.5 m外では20%に下がります。響きは実測の記録で、声は計算で加えました。場所ごとの音の大きさの違いは記録にありません。"],
  ["School kitchen manager", "When should the hood start so fewer particles stay in the kitchen?", "Press 2D analysis, then move Hood delay from 5 to 0 minutes.", "The highest level in 60 minutes falls from 306 to 187 µg/m³. Green marks particles caught by the hood, orange marks particles left in the room and blue marks ventilation air. The values come from a model.", "給食室の担当者", "フードをいつ動かすと、調理室に残る粒子が減る？", "2D分析を押し、フードの遅れを5分から0分に動かします。", "60分間の最高濃度が306から187 µg/m³に下がります。緑はフードが捕らえた粒子、オレンジは室内に残る粒子、青は換気の空気です。モデルで計算した値です。"],
  ["Facility manager", "Should ventilation resume as soon as outdoor readings return?", "Press Play and compare the bars under Immediate and Confirm.", "Solid orange cells are hours stopped because a reading is missing or late. Outlined cells wait for more normal readings. With 2 normal hours, switches fall from 8 to 4 and the wait grows by 4 hours.", "施設担当者", "外気の記録が戻ったら、すぐに換気を再開してよい？", "再生を押し、即時再開と確認条件の下の帯を比べます。", "オレンジのマスは記録がない、または遅れたため換気を止めた時間、枠だけのマスは正常な記録を待った時間です。2時間連続で正常を確認すると切替回数は8回から4回に減り、待機は4時間増えます。"],
@@ -378,7 +400,8 @@
  const current=()=>valid(preference)?preference:system.matches?'dark':'light'
  const compact=document.createElement('link');compact.rel='stylesheet';compact.href='/demo/compact.css'
 
- if(!document.getElementById('guideSkin')&&!attachStyle(document,'compact'))document.head.append(compact)
+ const routes=/^\/demo\/(wayfinding|floorplan-engine)\//.test(key)
+ if(!routes&&!document.getElementById('guideSkin')&&!attachStyle(document,'compact'))document.head.append(compact)
 
  const host=document.createElement('div')
  host.id='labsPath'
@@ -391,6 +414,51 @@
  host.style.setProperty('--gutter','clamp(12px,3vw,36px)')
  const arrow='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m5-5L3 8l5 5"/></svg>'
  const group=key.split('/')[2]
+ if(routes){
+  const plan=group==='floorplan-engine'
+  const cross=document.createElement('a')
+  cross.href='/demo/'+(plan?'wayfinding':'floorplan-engine')+'/?lang='+lang
+  cross.className='routeSwap'
+  cross.textContent=plan?ui('길찾기 →','Routes →','経路へ →'):ui('도면 편집 →','Edit plan →','図面編集 →')
+  const mast=document.querySelector('.mast')
+  const heading=document.querySelector('main > h1')
+  if(heading){
+   const row=document.createElement('div')
+   row.className='routeHeading'
+   heading.before(row)
+   row.append(heading,cross)
+  }else if(mast)mast.append(cross)
+  const save=document.getElementById('save')
+  if(plan&&save){
+   save.dataset.wayfinding=cross.href+'#open'
+   save.addEventListener('click',()=>queueMicrotask(()=>{
+    const link=document.querySelector('#note a')
+    if(link?.href===save.dataset.wayfinding)link.removeAttribute('target')
+   }))
+  }
+  if(!plan&&location.hash==='#open'){
+   const picker=document.getElementById('open')
+   if(picker){
+    const note=document.createElement('p')
+    note.textContent=ui('저장한 floorplan.json을 선택하세요. 도면은 이 기기에서만 읽습니다.','Choose your saved floorplan.json. The file stays on this device.','保存したfloorplan.jsonを選択してください。図面はこの端末内で読み込みます。')
+    const guide=picker.closest('#file')
+    if(guide){
+     guide.prepend(note)
+     const focusPicker=()=>{
+      if(picker.disabled)return
+      watcher.disconnect()
+      picker.focus({preventScroll:true})
+      picker.scrollIntoView({block:'center',behavior:'instant'})
+     }
+     const watcher=new MutationObserver(focusPicker)
+     watcher.observe(picker,{attributes:true,attributeFilter:['disabled']})
+     addEventListener('load',focusPicker,{once:true})
+     const file=document.getElementById('pick')
+     file?.addEventListener('change',()=>{note.remove();history.replaceState(null,'',location.pathname+location.search)},{once:true})
+    }
+   }
+  }
+ }
  const book='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12"/></svg>'
  const skin=document.getElementById('guideSkin')?.innerHTML||
    (attachStyle(shadow,'guide')?'':'<link rel="stylesheet" href="/demo/guide.css">')
@@ -448,11 +516,21 @@
   preference=value
   try{if(value)localStorage.setItem('labs-theme',value);else localStorage.removeItem('labs-theme')}catch{}
   paint()
+  if(routes)window.dispatchEvent(new StorageEvent('storage',{key:'labs-theme',newValue:value}))
  }
  // Their own theme buttons would repeat the one in the bar.
- if(plain){
+ if(plain||routes){
   const own=document.createElement('style')
-  own.textContent='#skin,#themeSwitch{display:none!important}'
+  own.textContent=routes?`
+    .mast :is(.brand,#theme,#language){display:none!important}
+    .mast{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px auto 14px}
+    .mast nav{order:0;flex:1 1 auto}
+    .routeHeading{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 6px}
+    main h1{font-size:24px;line-height:1.3;text-wrap:balance}
+    .routeSwap{flex:none;display:inline-flex;min-height:40px;padding:6px 10px;align-items:center;font-size:14px;font-weight:650;color:inherit;border-radius:9px;border:1px solid var(--line);text-decoration:none}
+    .routeSwap:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+    @media(max-width:759px){main h1{font-size:20px}.mast nav{flex:1 0 100%;overflow:auto}.routeSwap{margin-left:auto;min-height:40px}}
+  `:'#skin,#themeSwitch{display:none!important}'
   document.head.append(own)
  }else root.dataset.labsSkin=group
  const themeButton=document.createElement('button')
