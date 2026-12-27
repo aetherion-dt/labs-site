@@ -482,16 +482,24 @@
  let studyControl
  if(document.getElementById('fieldStudy')&&document.querySelector('[data-tabs]')){
   const studyGuide=()=>{
-   const active=document.querySelector('#longMeetings:not([hidden]),#fieldStudy:not([hidden])')
+   const active=document.querySelector('#bookingAudit:not([hidden]),#longMeetings:not([hidden]),#fieldStudy:not([hidden])')
+   const audit=active?.id==='bookingAudit'
+   const sg=active?.id==='fieldStudy'&&active.querySelector('select')?.value.startsWith('SG')
    const long=active?.id==='longMeetings'
    const booking=!!document.getElementById('longMeetings')
-   const question=long?ui('늦게 온 팀의 예약을 지킬 수 있을까요?','Can a late team keep its booking?','遅れて来たチームの予約を守れる？'):
+   const question=audit?ui('예약한 시간에 방을 썼을까요?','Was the booked room used?','予約した時間に利用された？'):
+    sg?ui('다른 건물에서도 잘 감지할까요?','Do the rules transfer?','別の建物でも検知できる？'):
+    long?ui('늦게 온 팀의 예약을 지킬 수 있을까요?','Can a late team keep its booking?','遅れて来たチームの予約を守れる？'):
     booking?ui('얼마나 기다린 뒤 방을 열까요?','How long should the room stay reserved?','何分待ってから解除する？'):
     ui('건물에 따라 어떤 신호가 유용할까요?','Which signals work in each building?','建物ごとに有効な信号は？')
-   const hint=long?ui('예약 길이를 90분으로 바꾸고 겹친 건수를 비교하세요.','Choose 90 minutes and compare conflicts.','予約時間を90分に変えて重複件数を比較します。'):
+   const hint=audit?ui('S2를 선택하고 예약 시간만 비교해 보세요.','Choose S2 and switch to booked time only.','S2を選び、予約時間だけで比較します。'):
+    sg?ui('강의실 두 곳의 빈방 감지율을 비교하세요.','Compare vacancy recall in both lecture rooms.','講義室2室の空室検出率を比較します。'):
+    long?ui('예약 길이를 90분으로 바꾸고 겹친 건수를 비교하세요.','Choose 90 minutes and compare conflicts.','予約時間を90分に変えて重複件数を比較します。'):
     booking?ui('대기를 15분으로 늘려 오류와 확보 시간을 비교하세요.','Try a 15-minute wait and compare errors with time gained.','15分待って誤解除と空き時間を比較します。'):
     ui('벨기에와 올보르 E실을 번갈아 선택해 보세요.','Switch between Belgium and Aalborg room E.','ベルギーとオールボーE室を切り替えます。')
-   const detail=long?ui('주황색 구간만 검토하면 늦은 입실과 겹칠 가능성이 줄지만 이용 시간도 줄어듭니다.','Checking only the orange interval can avoid later arrivals but leaves less usable time.','オレンジの範囲に限ると遅い入室との重複を避けられますが、利用時間も短くなります。'):
+   const detail=audit?ui('움직임이 감지되지 않아도 사람이 있을 수 있습니다.','No motion does not prove vacancy.','動きがなくても在室の可能性があります。'):
+    sg?ui('평가 날짜보다 앞선 기록으로 방마다 규칙을 골랐습니다.','Earlier dates determine the rule per room.','評価日より前の記録で部屋ごとに判定方法を選びました。'):
+    long?ui('주황색 구간만 검토하면 늦은 입실과 겹칠 가능성이 줄지만 이용 시간도 줄어듭니다.','Checking only the orange interval can avoid later arrivals but leaves less usable time.','オレンジの範囲に限ると遅い入室との重複を避けられますが、利用時間も短くなります。'):
     booking?ui('오류율은 해제한 예약 중 실제 이용과 겹친 비율입니다.','An error is a released slot that overlaps recorded use.','解除後に利用記録があると誤解除です。'):
     ui('재실 여부와 인원 오차를 구분합니다. 벨기에에서는 재실 여부만 확인할 수 있습니다.','Presence and count error differ. The Belgian office has only presence labels.','在室の有無と人数誤差を分けます。ベルギーは在室の有無だけを記録しています。')
    const heading=shadow.querySelector('.lead > :first-child')||more.querySelector('strong')
@@ -500,8 +508,9 @@
    if(instruction)instruction.textContent=active?hint:action
    more.querySelector('b + p').textContent=active?detail:result
    more.querySelector('b').textContent=(active&&!booking?ui('건물 관리자','Building manager','建物管理者'):role)+' · '+ui('확인할 점','What to look for','確認すること')
-   studyControl=active?.querySelectorAll('select')[long?1:booking?2:0]
+   studyControl=active?.querySelectorAll('select')[audit?0:long?1:booking?2:0]
   }
+  document.getElementById('fieldStudy').addEventListener('change',studyGuide)
   document.addEventListener('sectionshow',studyGuide)
   studyGuide()
  }
