@@ -478,6 +478,33 @@
  <div id="more" hidden>${titled?`${named?'':`<strong>${topic}</strong>`}<p>${action}</p>`:''}<b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui('첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
  const more=shadow.getElementById('more')
+ // A restored tab and a direct link can both start on a secondary study.
+ let studyControl
+ if(document.getElementById('fieldStudy')&&document.querySelector('[data-tabs]')){
+  const studyGuide=()=>{
+   const active=document.querySelector('#longMeetings:not([hidden]),#fieldStudy:not([hidden])')
+   const long=active?.id==='longMeetings'
+   const booking=!!document.getElementById('longMeetings')
+   const question=long?ui('늦게 온 팀의 예약을 지킬 수 있을까요?','Can a late team keep its booking?','遅れて来たチームの予約を守れる？'):
+    booking?ui('얼마나 기다린 뒤 방을 열까요?','How long should the room stay reserved?','何分待ってから解除する？'):
+    ui('건물에 따라 어떤 신호가 유용할까요?','Which signals work in each building?','建物ごとに有効な信号は？')
+   const hint=long?ui('예약 길이를 90분으로 바꾸고 겹친 건수를 비교하세요.','Choose 90 minutes and compare conflicts.','予約時間を90分に変えて重複件数を比較します。'):
+    booking?ui('대기를 15분으로 늘려 오류와 확보 시간을 비교하세요.','Try a 15-minute wait and compare errors with time gained.','15分待って誤解除と空き時間を比較します。'):
+    ui('벨기에와 올보르 E실을 번갈아 선택해 보세요.','Switch between Belgium and Aalborg room E.','ベルギーとオールボーE室を切り替えます。')
+   const detail=long?ui('주황색 구간만 검토하면 늦은 입실과 겹칠 가능성이 줄지만 이용 시간도 줄어듭니다.','Checking only the orange interval can avoid later arrivals but leaves less usable time.','オレンジの範囲に限ると遅い入室との重複を避けられますが、利用時間も短くなります。'):
+    booking?ui('오류율은 해제한 예약 중 실제 이용과 겹친 비율입니다.','An error is a released slot that overlaps recorded use.','解除後に利用記録があると誤解除です。'):
+    ui('재실 여부와 인원 오차를 구분합니다. 벨기에에서는 재실 여부만 확인할 수 있습니다.','Presence and count error differ. The Belgian office has only presence labels.','在室の有無と人数誤差を分けます。ベルギーは在室の有無だけを記録しています。')
+   const heading=shadow.querySelector('.lead > :first-child')||more.querySelector('strong')
+   const instruction=shadow.querySelector('.lead p')||more.querySelector('p')
+   if(heading)heading.textContent=active?question:topic
+   if(instruction)instruction.textContent=active?hint:action
+   more.querySelector('b + p').textContent=active?detail:result
+   more.querySelector('b').textContent=(active&&!booking?ui('건물 관리자','Building manager','建物管理者'):role)+' · '+ui('확인할 점','What to look for','確認すること')
+   studyControl=active?.querySelectorAll('select')[long?1:booking?2:0]
+  }
+  document.addEventListener('sectionshow',studyGuide)
+  studyGuide()
+ }
  const browse=document.createElement('a')
  browse.href=home+'?lang='+lang+'#demos'
  browse.textContent=ui('다른 데모 찾기','Find another demo','他のデモを探す')
@@ -641,7 +668,7 @@
  addEventListener('scroll',checkOverlap,{passive:true})
  addEventListener('resize',checkOverlap)
  get('go').onclick=()=>{
-  let node=document.getElementById(id)
+  let node=studyControl||document.getElementById(id)
   if(key.endsWith('/lighting/studio.html'))node=document.querySelector('nav button[aria-pressed="true"]')||document.querySelector('button[onclick="showView(1)"]')
   if(node){
    const details=node.closest('details:not([open])')
