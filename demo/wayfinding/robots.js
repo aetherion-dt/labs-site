@@ -501,6 +501,54 @@ function chart() {
 const where = (node) =>
   roomAt(g, node) ? name(roomAt(g, node)) : floorName(g.nodes[node].f);
 const mark = (id) => T(`${id + 1}번`, `robot ${id + 1}`, `${id + 1}番`);
+// Index the same stops shown in the detailed list, in seconds on the replay clock.
+let review = [];
+let eventIndex = -1;
+function visitEvent(index) {
+  if (index < 0 || index >= review.length) return;
+  pause();
+  eventIndex = index;
+  const { t, w } = review[index];
+  go(t + (w ? Math.min(1, w.seconds / 2) : 0));
+}
+function updateEvent() {
+  if (!review.length) return;
+  const active = ({ t, w }) =>
+    time >= t && time < t + (w ? w.seconds : 1);
+  const live = review.findIndex(active);
+  const next = review.findIndex(({ t }) => t > time);
+  const index = eventIndex >= 0 && active(review[eventIndex])
+    ? eventIndex : live >= 0 ? live : next >= 0 ? next : review.length - 1;
+  const item = review[index];
+  const { id, m, t, w } = item;
+  const on = active(item);
+  const selected = on ? index : -1;
+  const step = (dir) => selected >= 0 ? selected + dir :
+    (next < 0 ? review.length : next) + (dir < 0 ? -1 : 0);
+  const title = on ?
+    (together ? T("대기 중", "Waiting", "待機中") : T("마주침", "Meeting", "鉢合わせ")) :
+    next < 0 ? T("마지막", "Last", "最後") : T("다음", "Next", "次");
+  const signature = index + ":" + on + ":" + (next < 0);
+  const bar = document.querySelector(".stopReview");
+  if (bar.dataset.event === signature) return;
+  bar.dataset.event = signature;
+  bar.dataset.active = String(on);
+  const ids = m ? m.robots : [id];
+  const name = ids.map(mark).join(" · ");
+  const place = m?.kind === "lift" ? T("승강기", "Lift", "エレベーター") : where(item.node);
+  $("eventTitle").textContent = `${title} · ${clock(t)} · ${index + 1}/${review.length}`;
+  $("eventDetail").textContent = name + " · " + place + (w ? " · " + seconds(w.seconds) : "");
+  for (const dir of [-1, 1]) {
+    const b = $(dir === 1 ? "nextEvent" : "prevEvent");
+    const to = step(dir);
+    b.disabled = to < 0 || to >= review.length;
+    b.onclick = () => visitEvent(to);
+    const label = dir === 1 ? T("다음 장면", "Next event", "次の場面") : T("이전 장면", "Previous event", "前の場面");
+    b.setAttribute("aria-label", label + (review[to] ? " · " + clock(review[to].t) : ""));
+  }
+  document.querySelectorAll("#chart .lane").forEach((row, i) =>
+    row.classList.toggle("involved", on && ids.includes(i)));
+}
 function waits() {
   const items = together
     ? plan.robots
@@ -509,6 +557,11 @@ function waits() {
         )
         .sort((a, b) => a.t - b.t)
     : plan.before.map((m) => ({ t: m.t, node: m.node, m }));
+  review = items;
+  eventIndex = -1;
+  const bar = document.querySelector(".stopReview");
+  bar.hidden = !items.length;
+  delete bar.dataset.event;
   $("waitsTitle").textContent = together
     ? T("기다린 곳", "Where they waited", "待った場所")
     : T("마주친 곳", "Where they met", "鉢合わせた場所");
@@ -520,7 +573,7 @@ function waits() {
   );
   keepHeight($("waits"));
   $("waits").replaceChildren(
-    ...items.map(({ id, t, node, w, m }) => {
+    ...items.map(({ id, t, node, w, m }, index) => {
       const text = m
         ? m.robots.map((r) => mark(r)).join(" · ") +
           " · " +
@@ -551,10 +604,7 @@ function waits() {
           "button",
           {
             type: "button",
-            onclick: () => {
-              pause();
-              go(t + (w ? Math.min(1, w.seconds / 2) : 0));
-            },
+            onclick: () => visitEvent(index),
           },
           el("b", { textContent: clock(t) }),
           el("span", { textContent: text }),
@@ -666,6 +716,7 @@ function tick() {
     rows[id].classList.toggle("wait", now.state === "wait");
   });
   view.set({ movers });
+  updateEvent();
   $("clock").replaceChildren(
     clock(time),
     el("small", { textContent: " / " + clock(end) }),
@@ -697,7 +748,7 @@ $("play").onclick = () => {
   if (time >= end) time = 0;
   let last = performance.now();
   const step = (now) => {
-    go(time + ((now - last) / 1000) * +$("speed").value);
+    go(time + (Math.min(200, now - last) / 1000) * +$("speed").value);
     last = now;
     if (time >= end) pause();
     else playing = requestAnimationFrame(step);
@@ -705,6 +756,7 @@ $("play").onclick = () => {
   playing = requestAnimationFrame(step);
   face();
 };
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 $("seek").oninput = () => {
   pause();
   go(+$("seek").value);

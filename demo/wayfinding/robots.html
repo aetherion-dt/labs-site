@@ -288,6 +288,36 @@
           padding: 0 24px 0 8px;
         }
       }
+      .stopReview {
+        display:grid;
+        grid-template-columns:44px minmax(0,1fr) 44px;
+        align-items:center;
+        gap:8px;
+        font-size:14px;
+        line-height:1.35;
+        font-variant-numeric:tabular-nums;
+      }
+      .stopReview button {padding:0;min-height:44px;font-size:20px}
+      .stopReview[hidden] {display:none}
+      .stopReview b,.stopReview span {display:block;text-align:center}
+      .stopReview span {color:var(--mut);min-height:2.7em;text-wrap:balance;overflow-wrap:anywhere}
+      .stopReview[data-active=true] b {color:var(--stop)}
+      #chart .lane.involved {outline:2px solid var(--stop);outline-offset:1px}
+      #cursor::before {
+        content:"";
+        position:absolute;
+        inset:-2px auto auto -3px;
+        width:8px;height:8px;
+        border-radius:50%;
+        background:var(--ink);
+        box-shadow:0 0 0 2px var(--card);
+      }
+      @media(prefers-reduced-motion:no-preference) {
+        #chart .lane.involved::before {animation:waitingMark .96s ease-in-out infinite alternate}
+        @keyframes waitingMark {to{transform:scale(1.16);color:var(--stop)}}
+        .stopReview button {transition:border-color .16s,background-color .16s}
+        .stopReview button:active {background:var(--bg)}
+      }
     </style>
   </head>
   <body>
@@ -325,6 +355,11 @@
                 <option value="10" selected>10×</option>
                 <option value="20">20×</option>
               </select>
+            </div>
+            <div class="stopReview">
+              <button type="button" id="prevEvent">←</button>
+              <div><b id="eventTitle"></b><span id="eventDetail"></span></div>
+              <button type="button" id="nextEvent">→</button>
             </div>
             <div id="chart">
               <div id="lanes"></div>
