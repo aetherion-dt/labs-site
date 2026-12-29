@@ -78,6 +78,23 @@
       @media(max-width: 640px) {
         #routeDiff { grid-template-columns:repeat(2,minmax(0,1fr)); }
       }
+      #traceDoor { flex:1 0 112px; font-weight:700; color:var(--blue); }
+      #branchView { background:var(--bg); border-radius:10px; padding:8px; }
+      #branchMap { position:relative; margin:auto; max-width:420px; height:246px; }
+      #branchMap svg { width:100%; height:100%; display:block; }
+      #branchMap button { position:absolute; transform:translate(-50%,-50%); border:2px solid var(--blue); border-radius:50%; width:44px; padding:0; font-weight:800; }
+      #branchMap.compact { text-align:center; padding-bottom:48px; }
+      #branchMap.compact button { position:static; transform:none; margin-inline:5px; }
+      #branchMap #crossing { border-radius:10px; border-color:var(--bad); color:var(--bad); }
+      #branchMap button[aria-pressed=true] { background:var(--blue); color:var(--card); box-shadow:0 0 0 4px var(--card); }
+      #branchMap #crossing[aria-pressed=true] { background:var(--bad); color:var(--card); }
+      #branchKeys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; align-items:center; }
+      #branchKeys span::before { content:""; display:inline-block; width:23px; margin-right:5px; vertical-align:middle; border-top:4px solid var(--blue); }
+      #branchKeys span:first-child::before { border-top:4px dashed var(--r5); }
+      @media(max-width: 365px) {
+        #branchMap { margin-inline:-7px; }
+      }
+      #branchRead { margin-top:6px; font-size:14px; }
       #detourNote { font-size:14px; line-height:1.35; }
       #player {
         display: grid;
@@ -374,6 +391,13 @@
             <div class="switches" id="diffTools">
               <button type="button" id="overlay"></button>
               <button type="button" id="splitTime"></button>
+              <button type="button" id="traceDoor" aria-expanded="false" aria-controls="branchView" hidden></button>
+            </div>
+            <div id="branchView" hidden>
+              <strong id="branchTitle"></strong>
+              <div id="branchKeys"></div>
+              <div id="branchMap"></div>
+              <div id="branchRead" role="status"></div>
             </div>
             <div id="detourNote"></div>
           </div>

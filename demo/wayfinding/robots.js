@@ -1,6 +1,6 @@
 import { doorValue } from "./attributes.js";
 import { network } from "./building-core.js";
-import { dispatch, place, timing, liftTrips, liftReplay, separationTime } from "./fleet.js";
+import { dispatch, place, timing, liftTrips, liftReplay, separationTime, doorDetour } from "./fleet.js";
 import { T, onLang, lang } from "./lang.js";
 import { roomAt, roomPoint } from "./mobility.js";
 import { kept, openSample } from "./model-file.js";
@@ -675,8 +675,98 @@ function rideMenu() {
   };
 }
 
+function inspectBranch(part, door) {
+  const trigger = $("traceDoor"), panel = $("branchView");
+  panel.hidden = true;
+  trigger.hidden = !part;
+  trigger.setAttribute("aria-expanded","false");
+  $("branchMap").replaceChildren();
+  if (!part) return;
+  const {original,alternative,crossing,floor} = part;
+  const distance = n => metres(n * g.step);
+  const label = "D" + door;
+  trigger.textContent = T(label+" 갈림길",label+" detour",label+" 分岐");
+  $("branchTitle").textContent = floorName(floor)+" · "+T("① 갈림 → ② 합류","① Split → ② Rejoin","① 分岐 → ② 合流");
+  $("branchKeys").replaceChildren(
+    el("span",{textContent:T("이전 ","Before ","変更前 ")+distance(original.length-1)}),
+    el("span",{textContent:T("우회 ","Detour ","迂回 ")+distance(alternative.length-1)}));
+  const board = $("branchMap");
+  const points = row => row.map(i => g.nodes[i].p);
+  const a = points(original), b = points(alternative);
+  const midpoint = a[crossing].map((v,i) => (v+a[crossing+1][i])/2);
+  const all = [...a,...b];
+  const bounds = [0,1].map(k => {
+    const values = all.map(p => p[k]);
+    return [Math.min(...values),Math.max(...values)];
+  });
+  const scale = Math.min(...bounds.map(([lo,hi],k) =>
+    hi === lo ? Infinity : (k ? 190 : 220)/(hi-lo)));
+  const project = p => p.map((v,k) => (k?123:140)+(v-(bounds[k][0]+bounds[k][1])/2)*scale);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 280 246");
+  svg.setAttribute("aria-hidden","true");
+  for (const line of [a,b]) {
+    const path = document.createElementNS(svg.namespaceURI,"polyline");
+    path.setAttribute("points",line.map(project).join(" "));
+    path.setAttribute("fill","none");
+    path.setAttribute("stroke",line===a?"var(--r5)":"var(--blue)");
+    path.setAttribute("stroke-width","5");
+    path.setAttribute("stroke-linejoin","round");
+    if (line===a) path.setAttribute("stroke-dasharray","7 5");
+    svg.append(path);
+  }
+  board.append(svg);
+  const halo = document.createElementNS(svg.namespaceURI,"circle");
+  for (const [key,value] of Object.entries({r:26,stroke:"var(--blue)",fill:"none","stroke-dasharray":"3 4"}))
+    halo.setAttribute(key,value);
+  svg.append(halo);
+  const names = [T("갈림","Split","分岐"),T("차단 문","Closed door","閉鎖扉"),T("합류","Rejoin","合流")];
+  const targets = [a[0],midpoint,a.at(-1)].map(project);
+  const buttons = targets.map(([x,y],i) => {
+    const text = ["1",label,"2"][i];
+    const btn = el("button",{id:["fork","crossing","rejoin"][i],type:"button",
+      textContent:text,"aria-label":text+" · "+names[i]});
+    btn.style.left = "calc(50% + "+(x-140)+"px)";
+    btn.style.top = y+"px";
+    btn.onclick = () => {
+      halo.setAttribute("cx",x);
+      halo.setAttribute("cy",y);
+      buttons.forEach(other=>other.setAttribute("aria-pressed",String(other===btn)));
+      $("branchRead").textContent = names[i]+" · "+[
+        T("여기서 실선을 따라가세요.","Follow the solid line from here.","ここから実線に沿って進みます。"),
+        T("점선이 지나던 문 구간입니다.","The dashed route crossed this doorway.","破線の経路が通っていた扉の区間です。"),
+        T("갈림점부터 우회 거리 ","Detour from the split: ","分岐からの迂回距離 ")+distance(alternative.length-1)][i];
+    };
+    board.append(btn);
+    return btn;
+  });
+  // On tight bends, use a separate control row instead of overlapping targets.
+  const compact = $("detour").clientWidth < 320 || targets.some(([x,y],i)=>targets.slice(i+1).some(([u,v])=>Math.abs(x-u)<46 && Math.abs(y-v)<46));
+  board.classList.toggle("compact",compact);
+  if (compact) {
+    buttons.forEach((btn,i)=>{
+
+      const point = document.createElementNS(svg.namespaceURI,"text");
+      point.setAttribute("x",targets[i][0]);point.setAttribute("y",targets[i][1]);
+      point.setAttribute("fill","currentColor");point.setAttribute("text-anchor","middle");
+      point.setAttribute("stroke","var(--card)");point.setAttribute("stroke-width","4");
+      point.setAttribute("paint-order","stroke");point.textContent=btn.textContent;
+      svg.append(point);
+    });
+  }
+  trigger.onclick = () => {
+    panel.hidden = !panel.hidden;
+    trigger.setAttribute("aria-expanded",String(!panel.hidden));
+    if (!panel.hidden) {
+      pause(); buttons[1].click();
+      panel.scrollIntoView({block:"nearest",behavior:"instant"});
+    }
+  };
+}
+
 function diffPanel() {
   const c = together && comparison;
+  if (!c) inspectBranch(null);
   const available = sample && !closed.includes(7) && !$("outage").checked;
   $("detour").hidden = !together || (!c && !available);
   for (const key of ["routeDiff","diffRobot","diffTools","detourNote"]) $(key).hidden = !c;
@@ -701,6 +791,7 @@ function diffPanel() {
     rideMenu(); diffPanel(); jumpDiff();
   };
   const a = before[c.id], b = plan.robots[c.id];
+  inspectBranch(doorDetour(g,a.plan,b.plan,c.door),c.door);
   const arrival = r => r.plan.visits.flatMap(v => v.stops)
     .find(s => s.index === r.stops.length - 2).at * plan.floor.tick;
   const metric = (title,key,format) => el("div",{}, title, el("b",{

@@ -70,10 +70,16 @@
  <button id="block3d" data-ko="막힌 경로" data-ja="通れない経路">Blocked route</button>
  <button id="angle3d" data-ko="시점 변경" data-ja="視点切替">Rotate</button>
  </div>
+ <button id="tight3d" aria-controls="gateDetail"></button>
+ <div id="gateDetail" hidden>
+   <svg id="gate3d" viewBox="0 0 480 300" aria-hidden="true"></svg>
+   <div id="gateInfo" role="status"></div>
+   <small data-ko="가운데 정렬한 예시입니다. 음수는 폭 부족을 뜻합니다. 회전 공간은 확인할 수 없습니다." data-ja="中央に配置した例です。負の値は幅の不足を示します。旋回スペースは未確認です。">Shown centered. Negative values indicate a shortfall. Turning space is unknown.</small>
+ </div>
  <svg id="routeView" viewBox="0 -40 660 480" aria-hidden="true"></svg>
  <strong id="reason3d" role="status"></strong>
  <div class="row"><button id="run3d" autofocus data-ko="재생" data-ja="再生">Play</button><input id="progress3d" type="range" data-label="이동 진행률|Route progress|移動の進捗"><span id="location3d"></span></div>
- <small data-ko="IFC 문 위치 기준입니다. 높이와 이동선은 예시이며, 점선은 통과를 확인하지 못한 구간입니다." data-ja="IFCのドア位置に基づく模式図です。高さと移動線は例で、破線は通行未確認の区間です。">IFC door positions with illustrative heights and paths. Dashed sections are unverified.</small>
+ <small id="routeNote" data-ko="IFC 문 위치 기준입니다. 높이와 이동선은 예시이며, 점선은 통과를 확인하지 못한 구간입니다." data-ja="IFCのドア位置に基づく模式図です。高さと移動線は例で、破線は通行未確認の区間です。">IFC door positions with illustrative heights and paths. Dashed sections are unverified.</small>
 </dialog>
 <script src="words.js"></script>
 <script src="shell.js"></script>

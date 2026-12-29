@@ -717,3 +717,35 @@ export function separationTime(before, after, id) {
   }
   return at;
 }
+
+// Match the first closed crossing to the same uninterrupted floor walk.
+// Do not pair an outward passage with a later return or a different landing.
+export function doorDetour(g, before, after, door) {
+  if (!before || !after) return null;
+  function runs(path) {
+    const rows = [];
+    for (const {node} of path.visits) {
+      if (!rows.length || g.nodes[rows.at(-1).at(-1)].f !== g.nodes[node].f)
+        rows.push([]);
+      rows.at(-1).push(node);
+    }
+    return rows;
+  }
+  const old = runs(before), fresh = runs(after);
+  const crosses = (node,i,row) => i < row.length - 1 &&
+    g.adj[node].some(e => e.to === row[i+1] && e.doors?.includes(door));
+  const index = old.findIndex(row => row.some(crosses));
+  if (index < 0 || !fresh[index]) return null;
+  const a = old[index], b = fresh[index];
+  if (a[0] !== b[0] || a.at(-1) !== b.at(-1) || b.some(crosses) ||
+      new Set(a).size !== a.length || new Set(b).size !== b.length) return null;
+  const edge = a.findIndex(crosses);
+  const offsets = new Map(b.map((node,i) => [node,i]));
+  let start = edge, end = edge + 1;
+  while (!offsets.has(a[start])) start--;
+  while (!offsets.has(a[end])) end++;
+  const left = offsets.get(a[start]), right = offsets.get(a[end]);
+  if (right <= left) return null;
+  return { original:a.slice(start,end+1), alternative:b.slice(left,right+1),
+    crossing:edge-start, floor:g.nodes[a[start]].f };
+}

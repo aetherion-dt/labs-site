@@ -178,7 +178,10 @@ text.door.fail,text.door.unsure{fill:var(--card)}
 #scene{width:min(740px,96vw);padding:12px}
 #scene .row{gap:6px}
 #scene button{padding:6px 9px;min-height:44px;font-size:14px}
-#scene #routeView{width:100%;height:min(48vh,65vw);border-radius:12px;background:radial-gradient(ellipse at center,#193e53,#071625)}
+#scene :is(#routeView,#gate3d){width:100%;height:min(42vh,65vw);border-radius:12px;background:radial-gradient(ellipse at center,#193e53,#071625)}
 #scene #progress3d{flex:1;min-width:60px;width:0;height:44px}
 #scene #location3d{min-width:64px;text-align:center}
 #scene #run3d{min-width:78px;text-align:center}
+
+#scene #tight3d{color:var(--blue);text-align:center;border-color:currentColor}
+#gateInfo{font-weight:650;font-variant-numeric:tabular-nums}

@@ -191,6 +191,44 @@
   }
   scene.onclose=pause
   $('close3d').onclick=()=>scene.close()
+  // Front elevation of the narrowest opening, with illustrative depth.
+  // All horizontal dimensions on the front plane share the same scale.
+  function clearance(trip){
+    const c=trip.worst,mm=c.door.width
+    const tied=trip.checks.filter(d=>d.low===c.low)
+    const ids=tied.map(d=>numberOf(d.door.id)).join(', ')
+    const scale=340/Math.max(mm,need),gap=mm*scale/2,body=need*scale/2
+    const color={pass:'#56e8ca',fail:'#ff907d',unsure:'#ffcf66'}[c.state]
+    const box=(x,y,width,height,fill)=>node('rect',{x,y,width,height,fill})
+    const text=(x,y,label,fill='#fff')=>node('text',{x,y,fill,'font-size':21,'font-weight':650,'text-anchor':'middle'},label)
+    const ruler=(half,y)=>node('path',{d:'M'+(240-half)+' '+y+'h'+2*half+'m0 -7v14M'+(240-half)+' '+(y-7)+'v14',stroke:'#abc6db','stroke-width':2})
+    const out=[ruler(gap,45),text(240,32,mm+' mm')]
+    for(const side of [-1,1]){
+      const x=240+side*gap
+      out.push(node('path',{d:'M'+x+' 223v-147l22 -16v147Z',fill:'#437087'}),
+        box(side<0?x-18:x,76,18,147,'#abc6db'))
+    }
+    out.push(node('path',{d:'M'+(222-gap)+' 76l22 -16h'+(2*gap+36)+'l-22 16Z',fill:'#e5f4ff'}),
+      box(222-gap,76,2*gap+36,12,'#abc6db'),
+      node('path',{d:'M'+(240-body)+' 158l22 -16h'+2*body+'l-22 16Z',fill:'#538dea'}),
+      box(240-body,158,2*body,65,'#2357a9'),
+      text(240,199,need+' mm'),ruler(body,242))
+    for(const side of [-1,1]){
+      const x=240+side*gap
+      out.push(box(side<0?240-Math.max(body,gap):240+Math.min(body,gap),158,Math.abs(gap-body),65,color),
+        node('path',{d:'M'+x+' 98V232',stroke:'#fff','stroke-dasharray':'4 4','stroke-width':1.5}))
+    }
+    const delta=n=>(n>0?'+':'')+num(n,1)
+    const range=(error?delta(c.low)+' … '+delta(c.high):delta(c.margin))+' mm'
+    out.push(text(240,280,range,color))
+    $('gate3d').replaceChildren(...out)
+    const sources=tied.map(d=>record.find(r=>r.id===d.door.id).width)
+    const changed=sources.some(n=>n!==mm)?' → '+T('가정 ','Trial ','仮定 ')+mm+' mm':''
+    $('gateInfo').textContent=T('문 ',tied.length>1?'Doors ':'Door ','ドア ')+ids+' · IFC '+[...new Set(sources)].join(', ')+' mm'+changed+' · '+
+      T('가정 폭 ','Assumed width ','想定幅 ')+need+' mm · '+
+      T('총 여유 ','Total clearance ','幅の差 ')+range+
+      (c.state==='unsure'?T(' · 측정 필요',' · Measure first',' · 計測が必要'):'')
+  }
   function explore(destination){
     pause()
     const trip=checkTrip(edges(),start,destination,need,error)
@@ -203,6 +241,20 @@
     $('reason3d').textContent=doorNumber(place.get(focus.door.id).i)+' · '+width(focus.door.width)+' / '+T('필요 폭 ','Required ','必要幅 ')+width(need)+' · '+label
     $('reason3d').className=focus.state==='pass'?'good-text':focus.state==='fail'?'bad-text':'warm-text'
     seek.value=0
+    const zoom=$('tight3d')
+    function detail(on){
+      pause()
+      zoom.setAttribute('aria-pressed',String(on))
+      zoom.textContent=on?T('경로로 돌아가기','Back to route','経路に戻る'):
+        T('가장 좁은 문 확대','Inspect narrowest door','最も狭いドアを拡大')+' · '+numberOf(trip.worst.door.id)
+      $('gateDetail').hidden=!on
+      $('routeNote').hidden=on
+      $('angle3d').disabled=on
+      for(const n of [view,$('reason3d'),seek.parentElement]) n.style.display=on?'none':''
+      if(on) clearance(trip)
+    }
+    zoom.onclick=()=>{zoom.focus({preventScroll:true});detail($('gateDetail').hidden)}
+    detail(false)
     function render(){
       const project=([x,y],z=0)=>{
         const a=(x-8350)/1000,b=(y-17000)/1000,s=reverse?-1:1
