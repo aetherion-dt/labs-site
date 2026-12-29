@@ -668,3 +668,30 @@ export function dispatch(g, jobs, { home, width = 0.6, outage, closed } = {}) {
     ),
   };
 }
+
+// Only the idle interval at the boarding landing belongs to this ride.
+export function liftTrips(floor, path) {
+  if (!path) return [];
+  const { tick, g } = floor;
+  return path.rides.flatMap(({ from, to, depart, arrive }) => {
+    const visit = path.visits.find(v => v.node === from && v.out === depart);
+    if (!Number.isFinite(visit?.ready)) return [];
+    return [{
+      fromFloor: g.nodes[from].f + 1, toFloor: g.nodes[to].f + 1,
+      ready: visit.ready * tick, depart: depart * tick, arrive: arrive * tick,
+      waitSec: (depart - visit.ready) * tick, rideSec: (arrive - depart) * tick,
+    }];
+  });
+}
+
+export function liftReplay(lang, job, trip) {
+  if (!trip || !["ko","en","ja"].includes(lang) ||
+      !["delivery","cleaning","patrol"].includes(job)) return null;
+  const { fromFloor, toFloor, rideSec, waitSec } = trip;
+  const valid = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  if (!valid(fromFloor, 1, 100) || !valid(toFloor, 1, 100) ||
+      fromFloor === toFloor || !valid(rideSec, 1, 3600) || !valid(waitSec, 0, 3600)) return null;
+  return "/demo/elevator-lab/?" + new URLSearchParams({
+    lang, fromFloor, toFloor, rideSec, waitSec, job,
+  });
+}

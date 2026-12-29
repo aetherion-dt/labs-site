@@ -126,6 +126,10 @@ if(jobs[role]){
   document.body.dataset.role=role
   always(()=>heading(jobs[role]))
 }
+if(['owner','guest','staff'].includes(role)){
+  $('compareDoor').remove()
+  $('trial').remove()
+}
 if(role==='owner') startOwner()
 else if(role==='guest'||role==='staff') startWay(role==='staff')
 else{

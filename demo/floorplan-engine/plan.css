@@ -208,3 +208,20 @@ dialog small{font-weight:500}
 @media(max-width:345px){
  #bar .field select,.item .head select,.ends select{padding-inline:8px 22px;font-size:13px;letter-spacing:-.03em}
 }
+
+#compareDoor{width:100%;margin-top:6px;color:var(--blue);white-space:normal}
+[data-role] #compareDoor{display:none}
+#trial{width:min(620px,calc(100vw - 24px))}
+#trialMap{width:100%;height:min(40vh,360px);background:var(--bg);border-radius:10px}
+#trialStatus{text-align:center;font-variant-numeric:tabular-nums}
+#trial .row{flex-wrap:nowrap}
+#trial button,#compareDoor,#trialWidth{min-height:44px}
+#trial button{flex:none;padding:8px;white-space:nowrap}
+#trialWidth{flex:1;min-width:0;width:0}
+#trialMap .halo{stroke:var(--blue);stroke-width:2px;stroke-dasharray:4 2;vector-effect:non-scaling-stroke}
+#planHint{display:grid;place-items:center;text-align:center;height:44px;margin-top:6px}
+#compareDoor:not([hidden])+#planHint,[data-role] #planHint{display:none}
+#compareDoor{font-size:14px;padding:4px}
+@media(max-width:600px){
+  body:not([data-role]) #map{max-height:28vh}
+}

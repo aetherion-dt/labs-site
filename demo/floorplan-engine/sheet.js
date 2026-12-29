@@ -64,14 +64,15 @@ function sheet(svg){
     const at=r=>({x:r.x,y:r.y,width:r.w,height:r.h})
     const inFault=new Set(faults.flatMap(f=>[f.room,f.code==='overlap'||f.code==='twin'?f.other:undefined]).filter(i=>i!==undefined))
     const open=r=>result?.open?.includes(r),shut=r=>result?.blocked.includes(r)&&!open(r),apart=r=>result?.isolated.includes(r)
-    const hatch=id=>node('pattern',{id:'hatch-'+id,width:9*u,height:9*u,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},
+    const prefix=(svg.id||'sheet')+'-hatch-'
+    const hatch=id=>node('pattern',{id:prefix+id,width:9*u,height:9*u,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},
       node('rect',{width:9*u,height:9*u,class:'under '+id}),node('rect',{width:2.5*u,height:9*u,class:'line '+id}))
     out.push(node('defs',{},hatch('shut'),hatch('apart'),hatch('open')))
     if(picture) out.push(node('image',{href:picture.href,x:0,y:0,width:picture.w*picture.k,height:picture.h*picture.k,preserveAspectRatio:'none',class:'picture'}))
     plan.rooms.forEach((r,i)=>{
       if(!good(r)) return
       const state=inFault.has(i)?'fault':apart(r)?'apart':shut(r)?'shut':open(r)?'open':r===to?'goal':r===from?'start':''
-      out.push(node('rect',{...at(r),class:'room '+state+(picture?' over':''),style:['shut','apart','open'].includes(state)?'fill:url(#hatch-'+state+')':null}))
+      out.push(node('rect',{...at(r),class:'room '+state+(picture?' over':''),style:['shut','apart','open'].includes(state)?'fill:url(#'+prefix+state+')':null}))
     })
     for(const b of plan.obstacles) if(good(b)) out.push(node('rect',{...at(b),rx:3*u,class:'block'}))
     for(const r of plan.rooms) if(good(r)) out.push(node('rect',{...at(r),class:'wall','stroke-width':3.5*u}))

@@ -1,7 +1,7 @@
 import { doorValue } from "./attributes.js";
 import { network } from "./building-core.js";
-import { dispatch, place, timing } from "./fleet.js";
-import { T, onLang } from "./lang.js";
+import { dispatch, place, timing, liftTrips, liftReplay } from "./fleet.js";
+import { T, onLang, lang } from "./lang.js";
 import { roomAt, roomPoint } from "./mobility.js";
 import { kept, openSample } from "./model-file.js";
 import {
@@ -160,6 +160,7 @@ function render() {
   list();
   chart();
   waits();
+  rideMenu();
   scene();
   tick();
 }
@@ -616,6 +617,55 @@ function waits() {
 }
 
 // Thin lines show each robot's way; meetings are marked when nobody gives way.
+let selectedRide;
+function rideMenu() {
+  const rides = plan.robots.flatMap((robot,id) =>
+    liftTrips(plan.floor,timetable(robot)).map(trip => ({...trip,id,job:jobs[id].kind}))
+  ).sort((a,b) => a.depart - b.depart);
+  const pick = $("liftPick");
+  pick.disabled = !rides.length;
+  pick.replaceChildren(new Option(rides.length
+    ? T("승강기 운행 선택", "Choose a lift ride", "エレベーターの運行を選択")
+    : T("승강기 운행 없음", "No lift rides", "運行なし"), ""),
+    ...rides.map((r,i) => new Option(
+      clock(r.depart)+" · "+mark(r.id)+" "+kinds[r.job]()+" · "+
+      floorName(r.fromFloor-1)+" → "+floorName(r.toFloor-1)+" · "+
+      T("대기 ","wait ","待機 ")+seconds(r.waitSec), i)));
+  function showRide(r) {
+    selectedRide = r;
+    const link = $("liftReplay"), url = liftReplay(lang,r?.job,r);
+    link.hidden = !url;
+    link.removeAttribute("href");
+    $("liftPhases").replaceChildren();
+    $("liftInfo").textContent = "";
+    $("lanes").querySelectorAll(".lane").forEach((row,i) =>
+      row.classList.toggle("selectedRide",i === r?.id));
+    if (!r) return;
+    if (url) {
+      link.href = url;
+      link.textContent = T("승강기 상세 재생 ↗","Replay in Elevator Lab ↗","エレベーターの詳細再生 ↗");
+    }
+    $("liftInfo").textContent = mark(r.id)+" · "+T("탑승 전 대기 ","Wait at landing ","乗り場での待ち時間 ")+
+      seconds(r.waitSec)+" · "+T("승하차 포함 ","Ride incl. boarding and exit ","乗降を含む移動 ")+seconds(r.rideSec)+
+      (url ? "" : T(" · 상세 재생 불가"," · Detailed replay unavailable"," · 詳細再生不可"));
+    const labels = [T("대기 시작","Wait","待機開始"), T("탑승","Board","乗車"), T("이동","Travel","移動"), T("하차","Exit","降車")];
+    [r.ready,r.depart,r.depart + Math.floor(r.rideSec/2),r.arrive].forEach((t,i) => {
+      const button = el("button", {type:"button", disabled:i===0 && !r.waitSec,
+        onclick:()=>{ pause(); view.show(null); go(t); }},
+        labels[i], el("b",{textContent:i===0&&!r.waitSec?seconds(0):clock(t)}));
+      $("liftPhases").append(button);
+    });
+  }
+  showRide(null);
+  pick.onchange = () => {
+    pause();
+    showRide(rides[pick.selectedIndex-1]);
+    if (selectedRide) view.show(null);
+    scene();
+    go(selectedRide?.ready ?? time);
+  };
+}
+
 function scene() {
   const steps = (p) =>
     p.visits.slice(1).map((v, i) => {
@@ -640,7 +690,8 @@ function scene() {
       .map(({ r, id }) => ({
         steps: steps(timetable(r)),
         color: paint(id),
-        width: 3,
+        width: selectedRide?.id === id ? 6 : 3,
+        faint: !!selectedRide && selectedRide.id !== id,
         thin: true,
       })),
     marks: together
@@ -691,6 +742,7 @@ function tick() {
       color: paint(id),
       text: String(id + 1),
       state: now.state,
+      r: selectedRide?.id === id ? 16 : 10,
     });
     const pause = together
       ? r.waits?.find((w) => time >= w.at && time < w.at + w.seconds)
@@ -715,6 +767,15 @@ function tick() {
         : " · " + where(visit.node));
     rows[id].classList.toggle("wait", now.state === "wait");
   });
+  if (selectedRide) {
+    movers.sort((a,b) => (a.r ?? 10) - (b.r ?? 10));
+    const { ready, depart, arrive } = selectedRide;
+    const phase = time < ready || time > arrive ? -1 : time < depart ? 0 : time === depart ? 1 : time < arrive ? 2 : 3;
+    Array.from($("liftPhases").children).forEach((btn,i) => {
+      if (phase === i) btn.setAttribute("aria-current","step");
+      else btn.removeAttribute("aria-current");
+    });
+  }
   view.set({ movers });
   updateEvent();
   $("clock").replaceChildren(

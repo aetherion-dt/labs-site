@@ -41,6 +41,8 @@
       </span>
     </div>
     <svg id="map" tabindex="0" role="application"></svg>
+    <button type="button" id="compareDoor" hidden></button>
+    <small id="planHint" data-ko="도면의 문 번호를 눌러 폭을 확인하세요." data-ja="ドアの番号を押すと幅を確認できます。">Select a door number to check its width.</small>
   </section>
   <section class="card item" id="item" data-label="고른 것|Selected item|選んだもの"></section>
   <section class="card trip" data-label="가는 길|The way|行き方">
@@ -82,6 +84,17 @@
 </footer>
 </main>
 
+<dialog id="trial" aria-labelledby="trialTitle">
+  <div class="row"><strong id="trialTitle"></strong><button class="push quiet" id="trialClose" data-ko="닫기" data-ja="閉じる">Close</button></div>
+  <small data-ko="문 하나만 바꿔 봅니다. 원본은 그대로 유지됩니다." data-ja="ドア1か所だけを試します。元の図面は変わりません。">Preview one door without editing the plan.</small>
+  <svg id="trialMap" aria-hidden="true"></svg>
+  <div id="trialStatus" role="status" aria-atomic="true"></div>
+  <div class="row">
+    <button id="narrow">−1 cm</button>
+    <input id="trialWidth" type="range" step="1" data-label="문폭 미리보기|Preview door width|ドア幅のプレビュー" autofocus>
+    <button id="widen">+1 cm</button>
+  </div>
+</dialog>
 <dialog id="begin" aria-labelledby="beginTitle">
   <h2 id="beginTitle" data-ko="내 도면으로 시작하기" data-ja="自分の図面で始める">Start with my own plan</h2>
   <button type="button" id="byPicture"><b data-ko="사진 위에 따라 그리기" data-ja="写真の上からなぞる">Trace a picture</b><small data-ko="평면도 사진, 스캔, 화면 캡처 (PNG, JPG)" data-ja="平面図の写真、スキャン、スクリーンショット（PNG、JPG）">A photo, scan or screenshot of the plan (PNG, JPG)</small></button>

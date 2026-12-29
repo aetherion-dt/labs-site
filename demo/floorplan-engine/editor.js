@@ -250,7 +250,46 @@ function startEditor(first='clinic',traveller='wheelchair'){
     }
     return T('고쳐 보기','Try it','直してみる')
   }
+  function compareDoor(item,need){
+    const i=plan.doors.indexOf(item),before=item.widthMm
+    const dialog=$('trial'),slider=$('trialWidth'),preview=sheet($('trialMap'))
+    const {flat,limits}=current()
+    $('trialTitle').textContent=doorName(plan,i)
+    slider.min=before
+    slider.max=need
+    slider.value=need
+    function draw(){
+      const next=copy(plan),mm=slider.valueAsNumber
+      next.doors[i].widthMm=mm
+      const issues=inspect(next)
+      const route=issues.some(f=>f.stops)?null:analyze(next,nameAt(from),nameAt(to),flat,limits)
+      const unknown=route&&openQuestions(next,nameAt(from),nameAt(to),flat,limits,route)
+      if(route) route.open=unknown.rooms
+      preview.fit(next,picture)
+      preview.draw({plan:next,result:route,from:next.rooms[from],to:next.rooms[to],faults:issues,picture,pick:{kind:'door',i}})
+      const outcome=!route?T('도면 오류','Invalid plan','図面エラー'):route.path?
+        T('연결됨','Connected','通行可能')+' · '+metres(route.length):
+        unknown.path?T('측정 필요','Measure first','計測が必要です'):T('여전히 막힘','Still blocked','通行不可')
+      $('trialStatus').replaceChildren(el('div',{textContent:width(before)+' → '+width(mm)+' (+'+num(mm-before,3)+' mm)'}),
+        el('strong',{className:route?.path?'':'bad-text',textContent:T('막힘','Blocked','通行不可')+' → '+outcome}))
+      slider.setAttribute('aria-valuetext',width(mm))
+      $('narrow').disabled=mm<=before
+      $('widen').disabled=mm>=need
+    }
+    slider.oninput=draw
+    for(const [id,delta] of [['narrow',-10],['widen',10]]) $(id).onclick=()=>{
+      slider.value=slider.valueAsNumber+delta
+      draw()
+      if($(id).disabled) slider.focus()
+    }
+    $('trialClose').onclick=()=>dialog.close()
+    $('compareDoor').focus({preventScroll:true})
+    dialog.showModal()
+    draw()
+  }
   function showAnswer(){
+    const compare=$('compareDoor')
+    compare.hidden=true
     const box=$('answer'),big=(text,bad,small)=>el('p',{className:'big'+(bad?' '+bad:'')},el('span',{textContent:text}),small&&el('small',{textContent:small}))
     const show=(...parts)=>box.replaceChildren(...(plan.rooms.length?[el('p',{className:'asked',textContent:roomName(nameAt(from))+' → '+roomName(nameAt(to))+' · '+travellerName(who)})]:[]),...parts)
     if(!plan.rooms.length) return show(big(tool==='scale'?T('사진의 크기부터 맞춰 주세요','Set the scale of the picture','まず画像の縮尺を合わせてください'):T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
@@ -274,6 +313,13 @@ function startEditor(first='clinic',traveller='wheelchair'){
     }
     const apart=result.isolated.includes(plan.rooms[to])||result.isolated.includes(plan.rooms[from])
     const items=apart?[]:(result.repairs().get(nameAt(to))?.fixes??[]).map(item=>({item,kind:kindOf(plan,item)})).sort((a,b)=>unsure(a)-unsure(b)),sure=items.filter(i=>!unsure(i))
+    const door=sure.find(({kind,item})=>kind==='door'&&item.widthMm&&result.causes.get(item)?.some(c=>c.kind==='width'))
+    if(door){
+      const {item}=door,need=result.causes.get(item).find(c=>c.kind==='width').need
+      compare.hidden=false
+      compare.textContent=doorNumber(plan.doors.indexOf(item))+' · '+T('문폭 비교','Compare widths','幅を比較')+' (+'+num(need-item.widthMm,3)+' mm)'
+      compare.onclick=()=>compareDoor(item,need)
+    }
     const fault=apart&&faults.length?faultText(plan,faults[0]):null,mended=fault?.fix&&repair(plan,faults[0])
     const why=fault?[fault.text]:apart?[T(quote(nameAt(to))+'까지 이어지는 문이 없습니다.','No door leads to '+quote(nameAt(to))+' from here.',quote(nameAt(to))+'へつながるドアがありません。')]:items.length?[itemText(plan,result,current().limits,items[0])+(items.length>1?T(' 외 '+(items.length-1)+'곳',' and '+(items.length-1)+' more','、ほか'+(items.length-1)+'か所'):'')]:[]
     show(big(T('갈 수 없습니다','No way through','通れません'),'bad-text'),...why.map(text=>el('p',{textContent:text})),
@@ -700,7 +746,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     else if(e.key==='Escape') tool==='pick'?choose(null):use('pick')
   }
   addEventListener('keydown',e=>{
-    if(!(e.ctrlKey||e.metaKey)||inField(e)) return
+    if($('trial').open||!(e.ctrlKey||e.metaKey)||inField(e)) return
     const key=e.key.toLowerCase()
     if(key==='z'||key==='y'){
       e.preventDefault()
