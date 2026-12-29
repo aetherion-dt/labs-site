@@ -256,6 +256,17 @@ function answer() {
 }
 function walk() {
   const { result, barriers } = found;
+  const preview = $("preview"), number = nextMarker();
+  preview.hidden = !number;
+  preview.replaceChildren();
+  if (number) {
+    preview.append(
+      T("다음 지점 ", "Next point ", "次の地点 "),
+      el("span", { textContent: String(number) }),
+      " ",
+      stepText(legs[step + 1], legs, step + 1),
+    );
+  }
   $("back").disabled = step < 0;
   $("next").disabled = step >= legs.length - 1;
   $("now").textContent = !result
@@ -302,8 +313,19 @@ function go(i) {
   draw();
   walk();
 }
+function nextMarker() {
+  return legs[step]?.kind === "walk" && legs[step + 1] ? step + 2 : null;
+}
+$("preview").onclick = () => {
+  if (!nextMarker()) return;
+  go(step + 1);
+  if ($("preview").hidden) $("back").focus({ preventScroll: true });
+};
 $("back").onclick = () => go(step - 1);
-$("next").onclick = () => go(step + 1);
+$("next").onclick = () => {
+  go(step + 1);
+  $("walk").scrollIntoView({ block: "nearest", behavior: "instant" });
+};
 
 function draw() {
   const profile = profileOf(who),
@@ -333,6 +355,7 @@ function draw() {
             steps: route.steps,
             faint: !found.result,
             color: found.result ? null : ask ? c.warm : c.bad,
+            marker: nextMarker(),
             focus: leg && [leg.start, leg.end],
           },
         ]

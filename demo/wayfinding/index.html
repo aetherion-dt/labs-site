@@ -92,6 +92,24 @@
         height: 44px;
         padding: 0;
       }
+      #walk #preview {
+        grid-column: 1 / -1;
+        height: auto;
+        min-height: 44px;
+        padding: 5px 10px;
+        white-space: normal;
+        color: var(--blue);
+        border-color: currentColor;
+      }
+      #preview span {
+        background: #164574;
+        color: white;
+        border-radius: 50%;
+        min-width: 26px;
+        line-height: 26px;
+        display: inline-block;
+        margin-inline: 6px;
+      }
       #walk div {
         min-width: 0;
         text-align: center;
@@ -274,6 +292,7 @@
               data-label="다음 안내|Next step|次の案内"
               data-icon="next"
             ></button>
+            <button type="button" id="preview" hidden></button>
           </div>
           <div id="legend" class="legend"></div>
         </section>

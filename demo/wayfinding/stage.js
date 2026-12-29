@@ -561,6 +561,24 @@ export function stage(host, { onPick, onFloor, describe } = {}) {
             trace(ctx, part, f, colors.card, width + 7);
             trace(ctx, part, f, colors.step, width + 2);
             arrows(ctx, part, f, colors.card);
+            if (r.marker && to >= r.focus[1]) {
+              const [x, y] = view.at(part.at(-1), f);
+              ctx.save();
+              ctx.font = face(14, 750);
+              const label = String(r.marker);
+              ctx.beginPath();
+              ctx.arc(x, y, Math.max(13, ctx.measureText(label).width / 2 + 4), 0, 2 * Math.PI);
+              ctx.fillStyle = "#164574";
+              ctx.fill();
+              ctx.strokeStyle = "#fff";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.fillStyle = "#fff";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(label, x, y);
+              ctx.restore();
+            }
           }
         }
       }
