@@ -17,6 +17,7 @@
 <div class="work">
   <section class="card board" data-label="문 위치|Where the doors are|ドアの位置">
     <div id="answer" role="status"></div>
+    <button id="open3d" disabled data-ko="3D 경로와 병목 보기" data-ja="3Dで経路と狭いドアを見る">Explore route in 3D</button>
     <svg id="map" role="img"></svg>
   </section>
   <section class="card trip" data-label="누가 지나가나요|Who wants to pass|だれが通るか">
@@ -62,6 +63,18 @@
 </section>
 <footer><p data-ko="문 폭 비교만으로는 접근성에 적합하다고 말할 수 없습니다. 폭 기준은 예시입니다." data-ja="ドアの幅を比べるだけでは、バリアフリーに適合するとは言えません。幅の条件は例です。">Comparing door widths does not make a place accessible. The widths in the list are examples, not a standard.</p></footer>
 </main>
+<dialog id="scene" aria-labelledby="routeTitle">
+ <div class="row"><strong id="routeTitle"></strong><button class="push quiet" id="close3d" data-ko="닫기" data-ja="閉じる">Close</button></div>
+ <div class="row">
+ <button id="reset3d" data-ko="선택 경로" data-ja="選択経路">My route</button>
+ <button id="block3d" data-ko="막힌 경로" data-ja="通れない経路">Blocked route</button>
+ <button id="angle3d" data-ko="시점 변경" data-ja="視点切替">Rotate</button>
+ </div>
+ <svg id="routeView" viewBox="0 -40 660 480" aria-hidden="true"></svg>
+ <strong id="reason3d" role="status"></strong>
+ <div class="row"><button id="run3d" autofocus data-ko="재생" data-ja="再生">Play</button><input id="progress3d" type="range" data-label="이동 진행률|Route progress|移動の進捗"><span id="location3d"></span></div>
+ <small data-ko="IFC 문 위치 기준입니다. 높이와 이동선은 예시이며, 점선은 통과를 확인하지 못한 구간입니다." data-ja="IFCのドア位置に基づく模式図です。高さと移動線は例で、破線は通行未確認の区間です。">IFC door positions with illustrative heights and paths. Dashed sections are unverified.</small>
+</dialog>
 <script src="words.js"></script>
 <script src="shell.js"></script>
 <script src="engine.js"></script>

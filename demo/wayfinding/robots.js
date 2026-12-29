@@ -1,6 +1,6 @@
 import { doorValue } from "./attributes.js";
 import { network } from "./building-core.js";
-import { dispatch, place, timing, liftTrips, liftReplay } from "./fleet.js";
+import { dispatch, place, timing, liftTrips, liftReplay, separationTime } from "./fleet.js";
 import { T, onLang, lang } from "./lang.js";
 import { roomAt, roomPoint } from "./mobility.js";
 import { kept, openSample } from "./model-file.js";
@@ -82,7 +82,9 @@ function what(job) {
       : job.rooms.map(name).join(" → ");
 }
 
-function compute(keepTime) {
+let comparison;
+function compute(keepTime, change = null) {
+  comparison = change;
   plan = dispatch(g, jobs, {
     home,
     width: +$("width").value,
@@ -90,6 +92,7 @@ function compute(keepTime) {
     closed,
   });
   end = Math.max(1, plan.end, plan.endAlone);
+  if (comparison) end = Math.max(end, comparison.before.end);
   $("seek").max = end;
   if (!keepTime) time = 0;
   time = Math.min(time, end);
@@ -161,6 +164,7 @@ function render() {
   chart();
   waits();
   rideMenu();
+  diffPanel();
   scene();
   tick();
 }
@@ -660,12 +664,72 @@ function rideMenu() {
   pick.onchange = () => {
     pause();
     showRide(rides[pick.selectedIndex-1]);
+    if (comparison && selectedRide) {
+      comparison.overlay = false;
+      comparison.id = selectedRide.id;
+      diffPanel();
+    }
     if (selectedRide) view.show(null);
     scene();
     go(selectedRide?.ready ?? time);
   };
 }
 
+function diffPanel() {
+  const c = together && comparison;
+  const available = sample && !closed.includes(7) && !$("outage").checked;
+  $("detour").hidden = !together || (!c && !available);
+  for (const key of ["routeDiff","diffRobot","diffTools","detourNote"]) $(key).hidden = !c;
+  $("doorTrial").textContent = c
+    ? T(`D${c.door} 다시 열기`,`Reopen D${c.door}`,`D${c.door}を開ける`)
+    : T("D7 차단 · 우회 비교","Close D7 · compare routes","D7を閉じて迂回を比較");
+  $("doorTrial").onclick = () => shutDoor(c ? c.door : 7, !c);
+  if (!c) return;
+  const before = c.before.robots;
+  if (c.id == null) {
+    const impact = (r,i) => r.done !== before[i].done ? Infinity :
+      Math.abs((r.finish ?? 0) - (before[i].finish ?? 0));
+    c.id = plan.robots.reduce((best,r,i) =>
+      impact(r,i) > impact(plan.robots[best],best) ? i : best, 0);
+  }
+  const pick = $("diffRobot");
+  pick.replaceChildren(...jobs.map((j,i) => new Option(mark(i)+" · "+kinds[j.kind](),i)));
+  pick.value = String(c.id);
+  pick.onchange = () => {
+    c.id = +pick.value;
+    c.overlay = true;
+    rideMenu(); diffPanel(); jumpDiff();
+  };
+  const a = before[c.id], b = plan.robots[c.id];
+  const arrival = r => r.plan.visits.flatMap(v => v.stops)
+    .find(s => s.index === r.stops.length - 2).at * plan.floor.tick;
+  const metric = (title,key,format) => el("div",{}, title, el("b",{
+    textContent:(a.done ? format(key ? a[key] : arrival(a)) : "—")+" → "+(b.done ? format(key ? b[key] : arrival(b)) : "—"),
+  }));
+  $("routeDiff").replaceChildren(
+    metric(T("수평 이동 (m)","Travel (m)","水平移動 (m)"),"metres",String),
+    metric(T("대기 (초)","Wait (s)","待機 (秒)"),"waited",String),
+    metric(T("마지막 작업지 도착","Last stop arrival","最終作業地点着"),null,clock),
+    metric(T("복귀 시각","Bay return","帰着時刻"),"finish",clock));
+  c.at = separationTime(c.before,plan,c.id);
+  $("splitTime").disabled = c.at == null;
+  $("splitTime").textContent = T("위치 비교","Positions","位置比較")+(c.at == null ? "" : " "+clock(c.at));
+  $("splitTime").onclick = () => { c.overlay=true; rideMenu(); diffPanel(); jumpDiff(); };
+  $("overlay").textContent = T("이전 경로 겹치기","Overlay original","元の経路を重ねる");
+  $("overlay").setAttribute("aria-pressed",String(c.overlay));
+  $("overlay").onclick = () => {
+    c.overlay = !c.overlay;
+    rideMenu(); diffPanel(); scene(); tick();
+  };
+  $("detourNote").textContent = !a.done || !b.done
+    ? T("— 배정 불가 · 가능한 경로만 표시","— No assignment. Only available paths are shown.","— 割り当て不可。利用可能な経路のみ表示")
+    : !c.overlay ? T("차단 전 → 후 · 변경 후 경로만 표시","Before → after · showing updated routes only","閉鎖前 → 後 · 変更後の経路のみ表示")
+    : T("차단 전 → 후 · A는 이전 위치, 번호는 새 위치입니다.","Before → after · A marks the original position, the number marks the new one.","閉鎖前 → 後 · Aは元の位置、番号は変更後の位置です。");
+}
+function jumpDiff() {
+  pause(); view.show(null); scene();
+  go(comparison.at ?? time);
+}
 function scene() {
   const steps = (p) =>
     p.visits.slice(1).map((v, i) => {
@@ -681,19 +745,25 @@ function scene() {
   for (const r of plan.robots)
     for (const b of r.barriers ?? [])
       if (b.door) doors.set(b.door, /^ste/.test(b.type) ? "narrow" : b.type);
+  const c = together && comparison;
+  const focus = selectedRide?.id ?? (c ? c.id : null);
+  const old = c?.overlay && c.before.robots[c.id].plan;
   view.set({
     outage: $("outage").checked,
     doors,
-    routes: plan.robots
+    routes: [
+      ...(old ? [{ steps:steps(old),color:paint(c.id===4?5:4),width:9,thin:true }] : []),
+      ...plan.robots
       .map((r, id) => ({ r, id }))
       .filter(({ r }) => r.done || r.alone)
       .map(({ r, id }) => ({
         steps: steps(timetable(r)),
         color: paint(id),
-        width: selectedRide?.id === id ? 6 : 3,
-        faint: !!selectedRide && selectedRide.id !== id,
+        width: focus === id ? 5 : 3,
+        faint: focus != null && focus !== id,
         thin: true,
       })),
+    ],
     marks: together
       ? []
       : plan.before.map((m) => ({
@@ -719,6 +789,11 @@ const says = {
 function tick() {
   const rows = $("jobs").querySelectorAll(".now");
   const movers = [];
+  const c = together && comparison;
+  if (c?.overlay && c.before.robots[c.id].plan) {
+    const position = place(c.before.floor,c.before.robots[c.id].plan,time);
+    movers.push({p:position.p,f:position.f,color:paint(c.id===4?5:4),text:"A",r:14});
+  }
   plan.robots.forEach((r, id) => {
     const p = timetable(r);
     if (!p) {
@@ -742,7 +817,7 @@ function tick() {
       color: paint(id),
       text: String(id + 1),
       state: now.state,
-      r: selectedRide?.id === id ? 16 : 10,
+      r: selectedRide?.id === id || c?.id === id ? 16 : 10,
     });
     const pause = together
       ? r.waits?.find((w) => time >= w.at && time < w.at + w.seconds)
@@ -767,8 +842,8 @@ function tick() {
         : " · " + where(visit.node));
     rows[id].classList.toggle("wait", now.state === "wait");
   });
+  if (selectedRide || c) movers.sort((a,b) => (a.r ?? 10) - (b.r ?? 10));
   if (selectedRide) {
-    movers.sort((a,b) => (a.r ?? 10) - (b.r ?? 10));
     const { ready, depart, arrive } = selectedRide;
     const phase = time < ready || time > arrive ? -1 : time < depart ? 0 : time === depart ? 1 : time < arrive ? 2 : 3;
     Array.from($("liftPhases").children).forEach((btn,i) => {
@@ -888,7 +963,15 @@ function pick(hit) {
 function shutDoor(index, shut) {
   closed = shut ? [...closed, index] : closed.filter((d) => d !== index);
   controls();
-  compute(true);
+  compute(true, shut && together ? {before:plan,door:index,overlay:true} : null);
+  if (comparison) {
+    jumpDiff();
+    const top = $("stage").getBoundingClientRect().top;
+    const bottom = $("play").getBoundingClientRect().bottom;
+    if (top < 0 || bottom > innerHeight) {
+      $("stage").scrollIntoView({block:"start",behavior:"instant"});
+    }
+  }
 }
 function controls() {
   const open = (g.meta?.doors ?? []).filter(

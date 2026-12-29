@@ -166,12 +166,12 @@
 
   /* Following the way: one door after the other, until one is too narrow. */
   const stuckAt=trip=>trip.stop
-  function partOf(trip){
+  function partOf(trip,count=walked,limit=stuckAt(trip)){
     const out=[apartment.rooms[start].at]
     let room=start
-    trip.path.slice(0,walked).forEach((door,i)=>{
+    trip.path.slice(0,count).forEach((door,i)=>{
       out.push(...leg(door,room).reverse().slice(1))
-      if(i===stuckAt(trip)){
+      if(i===limit){
         // In front of the door, not in it.
         const [a,b]=out.slice(-2),long=Math.hypot(b[0]-a[0],b[1]-a[1])||1,back=Math.min(long,650)
         out[out.length-1]=[b[0]+(a[0]-b[0])*back/long,b[1]+(a[1]-b[1])*back/long]
@@ -181,6 +181,102 @@
     return out
   }
   const finished=trip=>walked!==null&&(walked>=trip.path.length||trip.stop>=0&&walked>trip.stop)
+  // Orthographic projection of the recorded door axes. Heights are illustrative.
+  const scene=$('scene'),view=$('routeView'),seek=$('progress3d')
+  let frame,reverse=false
+  function pause(){
+    cancelAnimationFrame(frame)
+    frame=null
+    $('run3d').textContent=T('재생','Play','再生')
+  }
+  scene.onclose=pause
+  $('close3d').onclick=()=>scene.close()
+  function explore(destination){
+    pause()
+    const trip=checkTrip(edges(),start,destination,need,error)
+    const stop=trip.first
+    const trail=partOf(trip,stop<0?trip.path.length:stop+1,stop)
+    const focus=stop<0?trip.worst:trip.checks[stop]
+    const label=focus.state==='pass'?T('최소 여유','Least clearance','最小の余裕')+' '+short(focus.low):
+      focus.state==='fail'?T('부족','Short by','不足')+' '+short(focus.high):T('측정 필요','Measure first','計測が必要')
+    $('routeTitle').textContent=roomOf(start)+' → '+roomOf(destination)
+    $('reason3d').textContent=doorNumber(place.get(focus.door.id).i)+' · '+width(focus.door.width)+' / '+T('필요 폭 ','Required ','必要幅 ')+width(need)+' · '+label
+    $('reason3d').className=focus.state==='pass'?'good-text':focus.state==='fail'?'bad-text':'warm-text'
+    seek.value=0
+    function render(){
+      const project=([x,y],z=0)=>{
+        const a=(x-8350)/1000,b=(y-17000)/1000,s=reverse?-1:1
+        return [330+39*(a+s*.43*b),220+25*(s*.43*a-b)-z]
+      }
+      const path=pts=>pts.map(p=>project(p).join(',')).join(' ')
+      // Fit the chosen journey, including the gate labels above the floor.
+      const projected=wayPoints(trip).map(p=>project(p))
+      const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1])
+      const left=Math.min(...xs)-45,top=Math.min(...ys)-110
+      view.setAttribute('viewBox',[left,top,Math.max(...xs)-left+45,Math.max(...ys)-top+36].join(' '))
+      const out=[]
+      const line=(pts,stroke,w,dash)=>out.push(node('polyline',{points:path(pts),fill:'none',stroke,'stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'}))
+      for(let x=3000;x<=14000;x+=1000) line([[x,13500],[x,20500]],'#25455c',1)
+      for(let y=14000;y<=20000;y+=1000) line([[2500,y],[14000,y]],'#25455c',1)
+      line(wayPoints(trip),'#9db1c3',3,'6 6')
+      line(trail,'#44e4d0',5)
+      for(const c of [...trip.checks].sort((a,b)=>project(middle(a.door))[1]-project(middle(b.door))[1])){
+        const m=middle(c.door),{along}=place.get(c.door.id)
+        const color=c.state==='fail'?'#ff816f':c.state==='pass'?'#6ae6d8':'#ffd166'
+        const ends=[-1,1].map(sign=>project(m.map((v,i)=>v+sign*along[i]*c.door.width/2)))
+        for(const [x,y] of ends){
+          out.push(node('ellipse',{cx:x,cy:y,rx:10,ry:5,fill:'#050f20'}),
+            node('rect',{x:x-4,y:y-53,width:8,height:53,fill:color}),
+            node('rect',{x,y:y-53,width:4,height:53,fill:'#092038',opacity:.4}))
+        }
+        const [a,b]=ends,[x,y]=project(m,78)
+        out.push(node('line',{x1:a[0],y1:a[1]-53,x2:b[0],y2:b[1]-53,stroke:color,'stroke-width':8}),
+          node('circle',{cx:x,cy:y,r:17,fill:color}),
+          node('text',{x,y:y+7,'font-size':21,'font-weight':700,'text-anchor':'middle',fill:'#07182a'},String(numberOf(c.door.id))))
+        if(c===focus&&stop>=0) out.push(node('polygon',{points:[a,b,[b[0],b[1]-50],[a[0],a[1]-50]].join(' '),fill:color,opacity:.5}))
+      }
+      const track=node('polyline',{points:path(trail),fill:'none',stroke:'white','stroke-width':2})
+      const token=node('g',{},node('ellipse',{rx:17,ry:10,fill:'#07182a',stroke:'white','stroke-width':3}),node('circle',{cy:-9,r:10,fill:'#fff'}))
+      view.replaceChildren(...out,track,token)
+      const length=track.getTotalLength()
+      function position(){
+        const t=seek.valueAsNumber/100
+        const p=track.getPointAtLength(length*t)
+        token.setAttribute('transform','translate('+p.x+' '+p.y+')')
+        track.setAttribute('stroke-dasharray',[length*t,length+1].join(' '))
+        $('location3d').textContent=t===1?(stop>=0?T('정지','Stopped','停止'):T('도착','Arrived','到着')):seek.value+'%'
+      }
+      seek.oninput=()=>{pause();position()}
+      position()
+      $('run3d').onclick=()=>{
+        if(frame) return pause()
+        if(still.matches){seek.value=100;return position()}
+        if(seek.valueAsNumber===100) seek.value=0
+        const duration=1800*Math.min(trip.path.length,stop<0?Infinity:stop+1)
+        const begin=performance.now()-duration*seek.valueAsNumber/100
+        $('run3d').textContent=T('일시 정지','Pause','一時停止')
+        function tick(now){
+          seek.value=still.matches?100:100*(now-begin)/duration
+          position()
+          if(seek.valueAsNumber===100) pause()
+          else frame=requestAnimationFrame(tick)
+        }
+        frame=requestAnimationFrame(tick)
+      }
+    }
+    $('angle3d').onclick=()=>{pause();reverse=!reverse;render()}
+    render()
+  }
+  $('open3d').onclick=()=>{
+    halt()
+    $('open3d').focus({preventScroll:true})
+    const blocked=reachable(edges(),rooms,start,need,error).find(r=>r.trip?.stop>=0)
+    $('block3d').disabled=!blocked
+    $('block3d').onclick=()=>explore(blocked.room)
+    $('reset3d').onclick=()=>explore(end)
+    scene.showModal()
+    explore(end)
+  }
   function halt(){
     clearInterval(timer)
     timer=null
@@ -312,7 +408,7 @@
   }
   function showTrip(trip){
     const box=$('way')
-    $('play').disabled=$('next').disabled=!trip?.path.length
+    $('open3d').disabled=$('play').disabled=$('next').disabled=!trip?.path.length
     if(!trip) return box.replaceChildren(el('p',{textContent:T('기록된 문으로는 이어지지 않습니다.','No recorded doors connect these rooms.','記録されたドアではつながりません。')}))
     if(!trip.path.length) return box.replaceChildren(el('p',{textContent:T('같은 방입니다. 지날 문이 없습니다.','The same room: no door to pass.','同じ部屋です。通るドアはありません。')}))
     const {worst,state}=trip,stop=trip.checks[trip.stop],chain=[start,...trip.path.map(d=>d.next)].map(roomOf).join(' → ')

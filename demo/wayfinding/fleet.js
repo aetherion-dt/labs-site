@@ -695,3 +695,25 @@ export function liftReplay(lang, job, trip) {
     lang, fromFloor, toFloor, rideSec, waitSec, job,
   });
 }
+
+// Compare the same job at the same elapsed second, using physical heights
+// rather than the exploded drawing's exaggerated floor spacing.
+export function separationTime(before, after, id) {
+  const a = before.robots[id], b = after.robots[id];
+  if (!a?.plan || !b?.plan) return null;
+  const levels = after.floor.g.levels;
+  function height(f) {
+    f = Math.min(levels.length - 1, Math.max(0, f));
+    const lower = Math.floor(f), y = levels[lower].y;
+    return y + (f - lower) * (levels[Math.ceil(f)].y - y);
+  }
+  let best = 0, at = 0;
+  const end = Math.max(a.finish, b.finish);
+  // Bound work for large imported plans.
+  for (let t = 0; t <= end; t += Math.max(1, Math.ceil(end / 5000))) {
+    const x = place(before.floor, a.plan, t), y = place(after.floor, b.plan, t);
+    const d = Math.hypot(x.p[0]-y.p[0], x.p[1]-y.p[1], height(x.f)-height(y.f));
+    if (d > best) { best = d; at = t; }
+  }
+  return at;
+}

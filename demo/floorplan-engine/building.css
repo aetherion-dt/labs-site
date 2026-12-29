@@ -163,7 +163,7 @@ text.door.fail,text.door.unsure{fill:var(--card)}
   .board #answer{padding:2px 5px 7px;min-height:101px}
   .board #answer .big{grid-column:1/3}
   .board #answer button{grid-row:2;padding:0 11px}
-  [data-page=apartment] #map{max-height:calc(100vh - 126px)}
+  [data-page=apartment] #map{max-height:calc(100vh - 176px)}
   :root[lang] #way{min-height:68px}
   :root[lang] #measure{min-height:42px}
   #doors{min-height:364px}
@@ -173,3 +173,12 @@ text.door.fail,text.door.unsure{fill:var(--card)}
   .level .field>span{display:none}
   :root[lang=ja] #status{min-height:80px}
 }
+
+#open3d{width:100%;min-height:44px;color:var(--blue)}
+#scene{width:min(740px,96vw);padding:12px}
+#scene .row{gap:6px}
+#scene button{padding:6px 9px;min-height:44px;font-size:14px}
+#scene #routeView{width:100%;height:min(48vh,65vw);border-radius:12px;background:radial-gradient(ellipse at center,#193e53,#071625)}
+#scene #progress3d{flex:1;min-width:60px;width:0;height:44px}
+#scene #location3d{min-width:64px;text-align:center}
+#scene #run3d{min-width:78px;text-align:center}
