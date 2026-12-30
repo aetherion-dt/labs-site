@@ -9,6 +9,116 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "두 계수기가 여러 번 일치할 때까지 기다리면 오판이 줄어들까?": [
+  "두 계수기가 여러 번 일치할 때까지 기다리면 오판이 줄어들까?",
+  "Do repeated matches between counters reduce errors?",
+  "2台のカウンターの値が何度も一致するまで待つと誤判定は減る？"
+ ],
+ "모의 실험 8건 · 각 120분": [
+  "모의 실험 8건 · 각 120분",
+  "Independent simulation · 8 cases × 120 min",
+  "独立した合成実験 · 8例 × 120分"
+ ],
+ "빈 층 4건과 사람이 가만히 있는 층 4건을 같은 조건에서 비교합니다. 위에서 하루 재생 설정을 바꿔도 이 결과는 달라지지 않습니다.": [
+  "빈 층 4건과 사람이 가만히 있는 층 4건을 같은 조건에서 비교합니다. 위에서 하루 재생 설정을 바꿔도 이 결과는 달라지지 않습니다.",
+  "Each policy uses the same four empty and four still-occupant cases, independent of daily replay settings.",
+  "各方針に無人4例と静止した在室者がいる4例を共通で入力します。上の再生設定には左右されません。"
+ ],
+ "두 계수기의 연속 일치 횟수에 따른 첫 판정 오류와 평균 대기 시간": [
+  "두 계수기의 연속 일치 횟수에 따른 첫 판정 오류와 평균 대기 시간",
+  "Initial errors and average wait",
+  "初回判定の誤りと平均待ち時間の比較"
+ ],
+ "오탐은 빈 층을 재실로, 미탐은 재실 층을 0명으로 판정한 경우입니다. 인원을 알 수 없는 사례도 전체 건수에는 포함하지만 오탐이나 미탐으로 세지 않습니다.": [
+  "오탐은 빈 층을 재실로, 미탐은 재실 층을 0명으로 판정한 경우입니다. 인원을 알 수 없는 사례도 전체 건수에는 포함하지만 오탐이나 미탐으로 세지 않습니다.",
+  "False positives indicate occupancy on empty floors and false negatives indicate zero on occupied floors. Unknowns count toward group totals but neither error count.",
+  "誤検知は無人階を在室あり、見逃しは在室者がいる階を0人とした場合です。不明は両方の誤りの分子から除き、各群の分母に含めます。"
+ ],
+ "기본 방식은 처음으로 인원을 추정할 수 있을 때 바로 판단합니다. 비교 방식은 15분마다 두 계수기가 같은 인원을 가리키고 기존 판정 기준도 통과하는지 확인합니다. 같은 인원이 정한 횟수만큼 연속으로 나와야 합니다. 값이 빠지거나 서로 다르면 처음부터 다시 셉니다.": [
+  "기본 방식은 처음으로 인원을 추정할 수 있을 때 바로 판단합니다. 비교 방식은 15분마다 두 계수기가 같은 인원을 가리키고 기존 판정 기준도 통과하는지 확인합니다. 같은 인원이 정한 횟수만큼 연속으로 나와야 합니다. 값이 빠지거나 서로 다르면 처음부터 다시 셉니다.",
+  "The default uses the first valid estimate. Settings 1–3 require that many consecutive 15-minute readings with the same count from both counters passing existing checks. Gaps or conflicts reset the streak.",
+  "標準では最初の有効な推定値を採用します。1～3回は、15分ごとに両カウンターが同じ人数を示し既存の判定を通過する必要連続回数です。欠測や矛盾で連続記録は途切れます。"
+ ],
+ "움직임 신호가 끊기면 판단을 미루는 게 좋을까?": [
+  "움직임 신호가 끊기면 판단을 미루는 게 좋을까?",
+  "Should we wait if the motion signal drops out?",
+  "動きの信号が途切れたら判定を待つべき？"
+ ],
+ "빈 층 14건과 사람이 있는 층 98건을 모의 실험으로 비교합니다. 두 방식 모두 계수기의 값이 세 번 연속 일치해야 합니다. 판단을 미루는 방식은 움직임 신호가 빠지면 일치 횟수를 처음부터 다시 셉니다.": [
+  "빈 층 14건과 사람이 있는 층 98건을 모의 실험으로 비교합니다. 두 방식 모두 계수기의 값이 세 번 연속 일치해야 합니다. 판단을 미루는 방식은 움직임 신호가 빠지면 일치 횟수를 처음부터 다시 셉니다.",
+  "112 separate synthetic cases · 14 empty, 98 occupied. Both policies require three consecutive matches. The alternative resets the streak on missing motion data.",
+  "別の合成112例 · 無人14例、在室98例。同じ入力で3回連続一致を求めます。保留案では動きのデータ欠測時に連続記録をリセットします。"
+ ],
+ "움직임 신호가 돌아오는 시점": [
+  "움직임 신호가 돌아오는 시점",
+  "Motion signal recovery",
+  "動きの信号の復旧"
+ ],
+ "신호 대기": [
+  "신호 대기",
+  "Defer on missing data",
+  "欠測時保留"
+ ],
+ "최대 간격": [
+  "최대 간격",
+  "Gap limit",
+  "接続上限"
+ ],
+ "60초와 90초 기준에서 오류 구간이 똑같이 나뉩니다.": [
+  "60초와 90초 기준에서 오류 구간이 똑같이 나뉩니다.",
+  "The 60- and 90-second limits give the same error periods.",
+  "60秒でも90秒でも誤差が続く区間は同じです。"
+ ],
+ "방에 몇 명이 있을 때 인원 추정이 자주 틀렸을까?": [
+  "방에 몇 명이 있을 때 인원 추정이 자주 틀렸을까?",
+  "Which room counts were hardest to estimate?",
+  "実際に何人いたときに推定を間違えやすかった？"
+ ],
+ "오류율은 추정 인원이 기록과 다른 비율입니다. 오차는 기록과 추정이 평균 몇 명 차이 나는지 보여 줍니다. 행을 누르면 처음 틀린 시각으로, 모두 맞았다면 첫 기록으로 이동합니다.": [
+  "오류율은 추정 인원이 기록과 다른 비율입니다. 오차는 기록과 추정이 평균 몇 명 차이 나는지 보여 줍니다. 행을 누르면 처음 틀린 시각으로, 모두 맞았다면 첫 기록으로 이동합니다.",
+  "Error rate is the share of mismatched counts. Deviation is mean absolute error in people. Select a row for its first error or first sample if correct throughout.",
+  "誤り率は人数が異なる標本の割合、誤差は平均絶対誤差（人）です。行を押すと最初の誤りへ、誤りがなければ最初の標本へ移動します。"
+ ],
+ "기록 간격을 90초까지 허용하면 점검 시각이 바뀔까?": [
+  "기록 간격을 90초까지 허용하면 점검 시각이 바뀔까?",
+  "Does allowing gaps of up to 90 seconds change the inspection time?",
+  "記録の間隔を90秒まで許すと点検時刻は変わる？"
+ ],
+ "인원을 계속 많게 잡거나 계속 적게 잡은 기록을 한 구간으로 묶습니다. 기록 사이의 간격을 60초까지 허용할 때와 90초까지 허용할 때를 비교합니다. 나머지 점검 조건은 같습니다.": [
+  "인원을 계속 많게 잡거나 계속 적게 잡은 기록을 한 구간으로 묶습니다. 기록 사이의 간격을 60초까지 허용할 때와 90초까지 허용할 때를 비교합니다. 나머지 점검 조건은 같습니다.",
+  "Direction, wait and check limit stay fixed. The default breaks runs over 60 seconds. The alternative links errors in the same direction across gaps up to 90 seconds.",
+  "方向、待ち時間、点検上限は維持します。標準では60秒超で区切り、下の仮定では90秒まで同方向の誤りをつなぎます。"
+ ],
+ "여러 구간을 한 번에 점검해도 실제 오류 건수는 그대로입니다. 기록이 없는 동안 방에 몇 명이 있었는지는 알 수 없습니다. 아래 시각을 누르면 공백 직후로 이동합니다.": [
+  "여러 구간을 한 번에 점검해도 실제 오류 건수는 그대로입니다. 기록이 없는 동안 방에 몇 명이 있었는지는 알 수 없습니다. 아래 시각을 누르면 공백 직후로 이동합니다.",
+  "Joining runs can group more samples into one check. Conditions between readings are unknown. This does not mean fewer actual errors. Select a time below to jump past the gap.",
+  "区間をつなぐと1回の点検に含まれる標本が増える場合があります。観測間の状態は不明で、実際の誤りが減ったわけではありません。下の時刻で空白直後に移動します。"
+ ],
+ "‘전체’는 8건 모두의 평균입니다. 끝까지 인원을 알 수 없으면 120분을 기다린 것으로 봅니다. ‘완료’는 판정이 나온 경우만 셉니다. 잘못 판단한 경우를 포함해 표 위에서부터 차례로 8 / 6 / 6 / 6건입니다.": [
+  "‘전체’는 8건 모두의 평균입니다. 끝까지 인원을 알 수 없으면 120분을 기다린 것으로 봅니다. ‘완료’는 판정이 나온 경우만 셉니다. 잘못 판단한 경우를 포함해 표 위에서부터 차례로 8 / 6 / 6 / 6건입니다.",
+  "The average for all 8 cases assigns a 120-minute wait to unresolved cases. The second average covers only cases with a decision, including incorrect decisions. From top to bottom these total 8 / 6 / 6 / 6 cases.",
+  "全8件の平均では、最後まで人数が分からなければ120分待ったものとします。判定が出たケースだけの平均には誤判定も含めます。該当件数は上から順に8 / 6 / 6 / 6件です。"
+ ],
+ "기록이 0명인 1997건 중 오류 1건 · 1명 이상인 782건 중 오류 192건. 인원 오차는 입퇴실 감지 오류와 다릅니다.": [
+  "기록이 0명인 1997건 중 오류 1건 · 1명 이상인 782건 중 오류 192건. 인원 오차는 입퇴실 감지 오류와 다릅니다.",
+  "Recorded count 0 · 1997 samples, 1 incorrect. Recorded count of 1 or more · 782 samples, 192 incorrect. Count errors differ from missed or spurious arrivals and departures.",
+  "記録が0人の1997件中、誤りは1件。1人以上の782件中、誤りは192件。人数の誤りと入退室の検出ミスは別に扱います。"
+ ],
+ "기록 인원 3명, 표본 130건 중 추정 오류 0건, 평균 절대오차 0.000명": [
+  "기록 인원 3명, 표본 130건 중 추정 오류 0건, 평균 절대오차 0.000명",
+  "Recorded count 3. Of 130 samples, 0 were incorrect. Mean absolute error in people, 0.000.",
+  "記録人数3人、標本130件中の推定誤り0件、平均絶対誤差0.000人"
+ ],
+ "기록 인원 3명, 표본 0건 중 추정 오류 0건, 평균 절대오차 계산할 수 없음": [
+  "기록 인원 3명, 표본 0건 중 추정 오류 0건, 평균 절대오차 계산할 수 없음",
+  "Recorded count 3. Of 0 samples, 0 were incorrect. Mean absolute error unavailable.",
+  "記録人数3人、標本0件中の推定誤り0件、平均絶対誤差は算出できません"
+ ],
+ "계산할 수 없음": [
+  "계산할 수 없음",
+  "Unavailable",
+  "算出できません"
+ ],
  "15분 이상 지연된 값은 제외하고 센서별 최신 시각만 사용합니다. 같은 시각에 같은 값이 여러 번 들어오면 한 번만 셉니다. 값이 서로 다르면 인원을 알 수 없는 것으로 표시합니다. 확인 표시는 이 창과 시각에만 유지됩니다.": [
   "15분 이상 지연된 값은 제외하고 센서별 최신 시각만 사용합니다. 같은 시각에 같은 값이 여러 번 들어오면 한 번만 셉니다. 값이 서로 다르면 인원을 알 수 없는 것으로 표시합니다. 확인 표시는 이 창과 시각에만 유지됩니다.",
   "Only the latest reading per sensor is used. Readings at least 15 minutes late are excluded. Identical readings at the same time count once. Conflicts become unknown. Checkmarks apply only to this window and time.",

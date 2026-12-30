@@ -9,6 +9,41 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "08:00부터 09:59까지 측정한 CO₂ 값이 모두 누락되거나 30분씩 늦게 도착한다고 가정합니다. 각 시간대가 끝나기 전에 받은 해당 시간대의 값만 평균합니다. 2건 미만이면 판단을 보류하고, 늦게 받은 값은 다음 시간대에 넣지 않습니다.": [
+  "08:00부터 09:59까지 측정한 CO₂ 값이 모두 누락되거나 30분씩 늦게 도착한다고 가정합니다. 각 시간대가 끝나기 전에 받은 해당 시간대의 값만 평균합니다. 2건 미만이면 판단을 보류하고, 늦게 받은 값은 다음 시간대에 넣지 않습니다.",
+  "Only 08:00–09:59 is subject to complete loss or a 30-minute delay. Each hour averages its own readings received before the hour ends. Fewer than two means hold. Late values never carry over.",
+  "08～09時台のみ全件欠測または30分遅延を仮定します。各時間の終了前に届いた当該時間の値だけを平均し、2件未満は保留します。遅着値は次の時間に含めません。"
+ ],
+ "시 59분까지 누적": [
+  "시 59분까지 누적",
+  ":59 · Cumulative total",
+  "時59分までの累計"
+ ],
+ "08:00부터 09:59까지 CO₂ 측정값이 누락되거나 30분 늦게 오는 상황을 가정합니다.": [
+  "08:00부터 09:59까지 CO₂ 측정값이 누락되거나 30분 늦게 오는 상황을 가정합니다.",
+  "Assume CO₂ readings from 08:00 to 09:59 are missing or arrive 30 minutes late.",
+  "08:00から09:59までのCO₂測定値が欠けるか、30分遅れて届くと仮定します。"
+ ],
+ "CO₂ 기준을 넘은 시간이 짧게 집계돼도 공기가 좋아졌다는 뜻은 아닙니다. 수신이 정상으로 돌아오는 10시와 비교하세요.": [
+  "CO₂ 기준을 넘은 시간이 짧게 집계돼도 공기가 좋아졌다는 뜻은 아닙니다. 수신이 정상으로 돌아오는 10시와 비교하세요.",
+  "A shorter estimated exceedance does not prove better air quality. Compare with recovery at 10:00.",
+  "推定超過時間が短くても空気が改善したとは限りません。10時の復旧と比較してください。"
+ ],
+ "환기를 처음 강화하는 시각은 원본 기록에서 08시, 30분 지연 시 09시, 누락 시 10시입니다. 하루 동안 환기 상태는 세 경우 모두 2회 바뀝니다. 전환을 줄이려는 경우에도 첫 강화가 늦어지는지 함께 확인하세요. 환기 효과는 추정하지 않습니다.": [
+  "환기를 처음 강화하는 시각은 원본 기록에서 08시, 30분 지연 시 09시, 누락 시 10시입니다. 하루 동안 환기 상태는 세 경우 모두 2회 바뀝니다. 전환을 줄이려는 경우에도 첫 강화가 늦어지는지 함께 확인하세요. 환기 효과는 추정하지 않습니다.",
+  "Boost starts at 08:00 with original readings, 09:00 with delays and 10:00 with losses. All have two daily switches. When reducing switches, also check for a later first boost. Ventilation effects are not estimated.",
+  "強化開始は元データで08時、遅延で09時、欠測で10時です。切替はすべて1日2回です。切替を減らす場合も初回強化の遅れを確認してください。換気効果は推定しません。"
+ ],
+ "잘못 취소한 예약": [
+  "잘못 취소한 예약",
+  "Bookings released by mistake",
+  "誤って解除した予約"
+ ],
+ "확보": [
+  "확보",
+  "Recovered",
+  "回収"
+ ],
  "이 층에서 조건에 맞는 방": [
   "이 층에서 조건에 맞는 방",
   "Matches on selected floor",
