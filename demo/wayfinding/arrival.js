@@ -8,7 +8,7 @@ import { $, address, download, el, icon, link, reveal } from "./shell.js";
 
 const ways = {
   desk: [
-    () => T("모두 창구 접수", "Everyone at the desk", "全員が窓口で受付"),
+    () => T("전원 창구 접수", "Everyone at the desk", "全員が窓口で受付"),
     () => T("한 명씩 확인", "Checked one by one", "1人ずつ確認"),
   ],
   pass: [
@@ -23,7 +23,7 @@ const ways = {
   split: [
     () =>
       T(
-        "사전 등록 + 승강기 교대",
+        "사전 등록 + 교대 운행",
         "Ahead + lifts in turns",
         "事前登録＋交互運行",
       ),
@@ -45,8 +45,8 @@ const parts = {
   move: () => T("걷기", "Walking", "歩く"),
   ride: () => T("승강기 타기", "In the lift", "乗車"),
   liftWait: () => T("승강기 대기", "Lift wait", "エレベーター待ち"),
-  deskWait: () => T("접수 줄", "Desk queue", "受付の列"),
-  check: () => T("접수 확인", "Check-in", "受付"),
+  deskWait: () => T("접수 대기", "Desk queue", "受付の列"),
+  check: () => T("접수 처리", "Check-in", "受付"),
   reply: () => T("승인 대기", "Waiting for approval", "承認待ち"),
 };
 const partOf = { walk: "move", stairs: "move", pass: "check" };
@@ -99,7 +99,7 @@ function recalc(keepTime) {
   if (visitor == null) $("cases").value = "average";
   $("statsNote").textContent = cfg.calibration
     ? T(
-        `걷는 속도 ${cfg.pace.toFixed(2)} m/s, 창구 평균 ${cfg.calibration.deskMean.toFixed(1)}초. 모두 창구 접수일 때 정시 도착: `,
+        `걷는 속도 ${cfg.pace.toFixed(2)} m/s, 창구 평균 ${cfg.calibration.deskMean.toFixed(1)}초. 전원 창구 접수일 때 정시 도착: `,
         `Walking ${cfg.pace.toFixed(2)} m/s, desk ${cfg.calibration.deskMean.toFixed(1)} s on average. On time when everyone uses the desk: `,
         `歩く速さ ${cfg.pace.toFixed(2)} m/s、窓口は平均 ${cfg.calibration.deskMean.toFixed(1)}秒。全員が窓口の場合の時間内到着：`,
       ) +
@@ -204,12 +204,12 @@ function render() {
   $("exception").disabled = !slower;
   $("exception").textContent = slower
     ? T(
-        "교대 운행으로 더 늦어진 사람 보기",
+        "교대 운행 때 더 늦게 도착한 방문자",
         "Who gets slower when the lifts take turns?",
         "交互運行で遅くなった人を見る",
       )
     : T(
-        "교대 운행으로 늦어진 사람 없음",
+        "교대 운행으로 늦어진 방문자가 없습니다",
         "Nobody gets slower when the lifts take turns",
         "交互運行で遅くなった人はいません",
       );
@@ -345,7 +345,7 @@ function who() {
   if (visitor != null && !(held in outcomes))
     select.add(
       new Option(
-        T("고른 방문자", "Chosen visitor", "選んだ来客"),
+        T("선택한 방문자", "Chosen visitor", "選んだ来客"),
         "",
         true,
         true,
@@ -483,7 +483,7 @@ async function applyStats(file) {
       (e.message && !(e instanceof SyntaxError)
         ? e.message
         : T(
-            "합계 파일을 읽지 못했습니다.",
+            "집계 파일을 읽을 수 없습니다.",
             "The totals could not be read.",
             "合計ファイルを読み取れませんでした。",
           )) +
@@ -564,7 +564,7 @@ function leaving() {
       : run.vehicles.reduce((a, b) => (b.wait > a.wait ? b : a));
   $("returnCase").textContent =
     (visitor != null
-      ? T("고른 방문자 ", "Chosen visitor ", "選んだ来客 ")
+      ? T("선택한 방문자 ", "Chosen visitor ", "選んだ来客 ")
       : T("가장 오래 기다린 차 ", "Longest wait: ", "最も長く待った車 ")) +
     tag(car.id) +
     " · " +
@@ -752,7 +752,7 @@ function options() {
         ]),
   );
   fill("access", [
-    ["mixed", T("섞임", "Mixed", "混在")],
+    ["mixed", T("혼합", "Mixed", "混在")],
     ["approved", T("모두 사전 승인", "All approved ahead", "全員が事前承認")],
     [
       "host",
@@ -807,7 +807,7 @@ function options() {
   box.hidden = !trip && !missing;
   if (missing)
     box.textContent = T(
-      "도면에서 넘어온 경로가 없어 예시 경로를 보여 줍니다.",
+      "도면에서 가져온 경로가 없어 예시 경로를 표시합니다.",
       "No route came over from the plan check, so this is the example trip.",
       "図面から渡された経路がないため、サンプルの経路を表示しています。",
     );

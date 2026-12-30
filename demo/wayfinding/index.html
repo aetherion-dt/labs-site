@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-ko="건물 안 길찾기 · Wayfinding" data-ja="建物の中の経路を探す · Wayfinding">
       Find a room · Wayfinding
-    </title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Find a route around a closed door · 닫힌 문을 피해 실내 길찾기"><meta property="og:description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Find a route around a closed door · 닫힌 문을 피해 실내 길찾기"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/">
+    </title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Find a route around a closed door · 닫힌 문을 피해 실내 경로 찾기"><meta property="og:description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Find a route around a closed door · 닫힌 문을 피해 실내 경로 찾기"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="What changes when a door closes? Choose a destination and close a door on the route. 문을 닫으면 어디로 돌아가야 할까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/">
     <meta
       name="description"
       content="Routes between rooms from a building file, on foot or on wheels, with the door that stands in the way when there is none."
@@ -101,6 +101,13 @@
         color: var(--blue);
         border-color: currentColor;
       }
+      #routeCheck {
+        grid-column: 1 / -1;
+        text-align: center;
+        font-size: 14px;
+        color: var(--mut);
+      }
+      #preview { overflow-wrap: anywhere; }
       #preview span {
         background: #164574;
         color: white;
@@ -227,7 +234,7 @@
       </h1>
       <p
         class="lead"
-        data-ko="길이 없으면 막고 있는 문과 이유를 알려 줍니다."
+        data-ko="갈 수 있는 길이 없으면 어디서 왜 막혔는지 알려 드립니다."
         data-ja="通れないときは、妨げている扉と理由を示します。"
       >
         If there is no way, you see which door stops you.
@@ -263,7 +270,7 @@
           <div class="options">
             <label class="check"
               ><input id="outage" type="checkbox" /><span
-                data-ko="승강기 멈춤"
+                data-ko="승강기 운행 중단"
                 data-ja="エレベーター停止"
                 >Lift out of service</span
               ></label
@@ -292,7 +299,8 @@
               data-label="다음 안내|Next step|次の案内"
               data-icon="next"
             ></button>
-            <button type="button" id="preview" hidden></button>
+            <button type="button" id="preview" aria-describedby="routeCheck" hidden></button>
+            <span id="routeCheck" hidden></span>
           </div>
           <div id="legend" class="legend"></div>
         </section>

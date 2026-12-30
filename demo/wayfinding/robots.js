@@ -217,13 +217,13 @@ function compare() {
 function reason(r) {
   if (r.problem === "dock")
     return T(
-      "대기실에 자리가 없습니다.",
+      "로봇 대기실에 빈자리가 없습니다.",
       "No parking place is left in the robot bay.",
       "待機室に空きがありません。",
     );
   if (r.problem === "slot")
     return T(
-      "앞선 로봇들 때문에 빈 시간이 없습니다. 먼저 보내 보세요.",
+      "다른 로봇과 시간이 겹칩니다. 이 임무의 순서를 앞당겨 보세요.",
       "Robots ahead leave no free time. Try sending this one earlier.",
       "先のロボットで空き時間がありません。先に通してみてください。",
     );
@@ -260,7 +260,7 @@ function list() {
             className: r.done ? "" : "bad-text",
             textContent: r.done
               ? clock(together ? r.finish : r.finish - r.delay)
-              : T("못 감", "Cannot go", "行けない"),
+              : T("이동 불가", "Cannot go", "行けない"),
           }),
         ),
         el(
@@ -370,7 +370,7 @@ function editor(job, id) {
     el(
       "label",
       { className: "field" },
-      el("span", { textContent: T("하는 일", "Kind of work", "仕事の種類") }),
+      el("span", { textContent: T("임무 종류", "Kind of work", "仕事の種類") }),
       kind,
     ),
     ...(job.kind === "delivery"
@@ -434,7 +434,7 @@ function editor(job, id) {
     el("button", {
       type: "button",
       className: "quiet bad-text",
-      textContent: T("이 로봇 빼기", "Remove this robot", "このロボットを外す"),
+      textContent: T("로봇 삭제", "Remove this robot", "このロボットを外す"),
       disabled: jobs.length < 2,
       onclick: () => {
         jobs.splice(id, 1);
@@ -647,7 +647,7 @@ function rideMenu() {
     if (!r) return;
     if (url) {
       link.href = url;
-      link.textContent = T("승강기 상세 재생 ↗","Replay in Elevator Lab ↗","エレベーターの詳細再生 ↗");
+      link.textContent = T("승강기 운행 자세히 보기 ↗","Replay in Elevator Lab ↗","エレベーターの詳細再生 ↗");
     }
     $("liftInfo").textContent = mark(r.id)+" · "+T("탑승 전 대기 ","Wait at landing ","乗り場での待ち時間 ")+
       seconds(r.waitSec)+" · "+T("승하차 포함 ","Ride incl. boarding and exit ","乗降を含む移動 ")+seconds(r.rideSec)+
@@ -720,7 +720,7 @@ function inspectBranch(part, door) {
   for (const [key,value] of Object.entries({r:26,stroke:"var(--blue)",fill:"none","stroke-dasharray":"3 4"}))
     halo.setAttribute(key,value);
   svg.append(halo);
-  const names = [T("갈림","Split","分岐"),T("차단 문","Closed door","閉鎖扉"),T("합류","Rejoin","合流")];
+  const names = [T("갈림","Split","分岐"),T("막힌 문","Closed door","閉鎖扉"),T("합류","Rejoin","合流")];
   const targets = [a[0],midpoint,a.at(-1)].map(project);
   const buttons = targets.map(([x,y],i) => {
     const text = ["1",label,"2"][i];
@@ -734,7 +734,7 @@ function inspectBranch(part, door) {
       buttons.forEach(other=>other.setAttribute("aria-pressed",String(other===btn)));
       $("branchRead").textContent = names[i]+" · "+[
         T("여기서 실선을 따라가세요.","Follow the solid line from here.","ここから実線に沿って進みます。"),
-        T("점선이 지나던 문 구간입니다.","The dashed route crossed this doorway.","破線の経路が通っていた扉の区間です。"),
+        T("기존 경로는 이 문을 통과했습니다.","The dashed route crossed this doorway.","破線の経路が通っていた扉の区間です。"),
         T("갈림점부터 우회 거리 ","Detour from the split: ","分岐からの迂回距離 ")+distance(alternative.length-1)][i];
     };
     board.append(btn);
@@ -800,11 +800,11 @@ function diffPanel() {
   $("routeDiff").replaceChildren(
     metric(T("수평 이동 (m)","Travel (m)","水平移動 (m)"),"metres",String),
     metric(T("대기 (초)","Wait (s)","待機 (秒)"),"waited",String),
-    metric(T("마지막 작업지 도착","Last stop arrival","最終作業地点着"),null,clock),
+    metric(T("마지막 지점 도착","Last stop arrival","最終作業地点着"),null,clock),
     metric(T("복귀 시각","Bay return","帰着時刻"),"finish",clock));
   c.at = separationTime(c.before,plan,c.id);
   $("splitTime").disabled = c.at == null;
-  $("splitTime").textContent = T("위치 비교","Positions","位置比較")+(c.at == null ? "" : " "+clock(c.at));
+  $("splitTime").textContent = T("두 위치 비교","Positions","位置比較")+(c.at == null ? "" : " "+clock(c.at));
   $("splitTime").onclick = () => { c.overlay=true; rideMenu(); diffPanel(); jumpDiff(); };
   $("overlay").textContent = T("이전 경로 겹치기","Overlay original","元の経路を重ねる");
   $("overlay").setAttribute("aria-pressed",String(c.overlay));
@@ -815,7 +815,7 @@ function diffPanel() {
   $("detourNote").textContent = !a.done || !b.done
     ? T("— 배정 불가 · 가능한 경로만 표시","— No assignment. Only available paths are shown.","— 割り当て不可。利用可能な経路のみ表示")
     : !c.overlay ? T("차단 전 → 후 · 변경 후 경로만 표시","Before → after · showing updated routes only","閉鎖前 → 後 · 変更後の経路のみ表示")
-    : T("차단 전 → 후 · A는 이전 위치, 번호는 새 위치입니다.","Before → after · A marks the original position, the number marks the new one.","閉鎖前 → 後 · Aは元の位置、番号は変更後の位置です。");
+    : T("차단 전 → 후 · A는 차단 전 위치, 숫자는 차단 후 위치입니다.","Before → after · A marks the original position, the number marks the new one.","閉鎖前 → 後 · Aは元の位置、番号は変更後の位置です。");
 }
 function jumpDiff() {
   pause(); view.show(null); scene();
@@ -874,8 +874,8 @@ const says = {
       look: T("살펴보는 중", "Looking around", "点検中"),
       clean: T("청소 중", "Cleaning", "清掃中"),
     })[r],
-  ride: () => T("승강기 타는 중", "In the lift", "エレベーターで移動中"),
-  done: () => T("대기실로 돌아옴", "Back in the bay", "待機室に戻った"),
+  ride: () => T("승강기로 이동 중", "In the lift", "エレベーターで移動中"),
+  done: () => T("대기실 복귀", "Back in the bay", "待機室に戻った"),
 };
 function tick() {
   const rows = $("jobs").querySelectorAll(".now");

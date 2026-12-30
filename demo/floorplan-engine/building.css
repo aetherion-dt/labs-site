@@ -185,3 +185,6 @@ text.door.fail,text.door.unsure{fill:var(--card)}
 
 #scene #tight3d{color:var(--blue);text-align:center;border-color:currentColor}
 #gateInfo{font-weight:650;font-variant-numeric:tabular-nums}
+#scene #option3d{width:100%;white-space:normal;text-align:center;color:var(--ink);border-color:var(--blue)}
+#scene #option3d[hidden]{display:none}
+#optionNote{font-size:14px}

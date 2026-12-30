@@ -9,6 +9,51 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "이 층에서 조건에 맞는 방": [
+  "이 층에서 조건에 맞는 방",
+  "Matches on selected floor",
+  "選択階の条件一致"
+ ],
+ "% · 실제 이용률과 다릅니다": [
+  "% · 실제 이용률과 다릅니다",
+  "% · Independent of actual occupancy",
+  "% · 実際の在室とは別"
+ ],
+ "빈방을 확인했으니 예약 풀기": [
+  "빈방을 확인했으니 예약 풀기",
+  "Confirm vacancy and release",
+  "空室を確認して解放"
+ ],
+ "예약 시간에 아무도 오지 않으면 얼마나 기다릴까요?": [
+  "예약 시간에 아무도 오지 않으면 얼마나 기다릴까요?",
+  "How long should a room stay booked if nobody arrives?",
+  "予約した人が来なければ何分待ちますか？"
+ ],
+ "예약을 풀기 전 대기 시간": [
+  "예약을 풀기 전 대기 시간",
+  "Wait before releasing",
+  "解除までの猶予時間"
+ ],
+ "오지 않음": [
+  "오지 않음",
+  "No-show",
+  "無断不参加"
+ ],
+ "신호가 없어 현장 확인 필요": [
+  "신호가 없어 현장 확인 필요",
+  "Sensor unknown · Check on site",
+  "センサー不明 · 現地確認"
+ ],
+ "빈방인지 확인 필요": [
+  "빈방인지 확인 필요",
+  "Check for no-show",
+  "未入室の確認が必要"
+ ],
+ "알 수 없음": [
+  "알 수 없음",
+  "Unknown",
+  "不明"
+ ],
  "합성 단지 · 3개 동 · 100개 층 · 600실. 실제 예약·접근 권한과 연결되지 않은 모의 화면입니다. 이 탭의 상태는 새로고침하면 사라집니다.": [
   "합성 단지 · 3개 동 · 100개 층 · 600실. 실제 예약·접근 권한과 연결되지 않은 모의 화면입니다. 이 탭의 상태는 새로고침하면 사라집니다.",
   "Simulated campus with 3 buildings, 100 floors and 600 rooms. It is not connected to real bookings or access rights. Reloading clears this tab's changes.",

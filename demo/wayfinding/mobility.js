@@ -65,6 +65,12 @@ function locate(g) {
   }
   return located.get(g);
 }
+// Only identify a landmark if exactly one space contains the point.
+export function landmarkAt(g, i) {
+  const matches = locate(g).nodes[i];
+  return matches.length === 1 ? matches[0] : null;
+}
+
 // The room a walking point belongs to, or null in unnamed areas.
 export const roomAt = (g, i) => locate(g).nodes[i][0] ?? null;
 

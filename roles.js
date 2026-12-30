@@ -266,9 +266,9 @@
       },300)
     }
     const gain=(m,s)=>series(s).slice(0,m).reduce((a,b)=>a+b,0)
-    consoleHeader(fld?t('Inspect the affected rooms','공기가 끊긴 방 점검','給気が止まった部屋の点検'):owner?t('How much disruption can one spare prevent?','예비 팬 한 대로 줄이는 운영 차질','予備ファンで減らせる影響'):t('Restore airflow after a fan outage','환기 팬 고장 대응','換気ファンの復旧'),
+    consoleHeader(fld?t('Inspect the affected rooms','환기가 멈춘 방 점검하기','給気が止まった部屋の点検'):owner?t('How much disruption can one spare prevent?','예비 팬 한 대로 환기 중단의 영향을 얼마나 줄일까요?','予備ファンで減らせる影響'):t('Restore airflow after a fan outage','환기 팬 고장 대응','換気ファンの復旧'),
       fld?t('Simulated inspection. Select a room and record what you observe.','모의 현장 점검입니다. 도면에서 방을 선택하고 관찰 결과를 남기세요.','模擬点検。部屋を選択して観察結果を記録します。'):t('Two fans fail at 10 min. Test the standby fan at 20 min. Simulated building.','10분에 환기 팬 두 대가 멈춥니다. 20분에 예비 팬을 켜고 영향을 비교하세요. 모의 건물입니다.','10分でファン2台が停止。20分に予備機を始動して影響を比較します。模擬建物です。'))
-    task.innerHTML=`<div class="kpis">${[t('Affected people','영향 인원','影響人数'),t('Rooms offline','공기 끊긴 방','給気停止の部屋'),t('Peak CO₂ · ppm','최고 CO₂ · ppm','最大CO₂ · ppm')].map((v,i)=>'<div>'+v+'<b id="k'+i+'"></b></div>').join('')}</div>
+    task.innerHTML=`<div class="kpis">${[t('Affected people','영향 인원','影響人数'),t('Rooms offline','환기가 멈춘 방','給気停止の部屋'),t('Peak CO₂ · ppm','최고 CO₂ · ppm','最大CO₂ · ppm')].map((v,i)=>'<div>'+v+'<b id="k'+i+'"></b></div>').join('')}</div>
     <div class="gridops"><section class="box"><div class="flex"><h2>${t('Air supply by room','방별 환기 상태','部屋ごとの換気')}</h2><span class="mini">${t('Schematic','개념도','模式図')} · 01F</span></div>
     <div id="plant"></div><div id="reading"></div>
     ${fld?'':`<div class="flex"><button id="play"></button><input aria-label="${t('Minutes','경과 시간','経過時間')}" id="clock" type="range" min="0" max="60" value="30"><b id="tick"></b></div>`}
@@ -327,8 +327,8 @@
       q('run').setAttribute('aria-pressed',ok);q('fail').setAttribute('aria-pressed',!ok)
       const diff=gain(minute,false)-gain(minute,ok)
       const total=gain(60,ok)
-      q('advice').textContent=owner?t('60 min impact','60분 누적 영향','60分の累積影響')+' · '+total.toLocaleString('en-US')+t(' person-min','인·분','人分'):minute<10?t('All rooms supplied','모든 방에 공기가 공급됩니다.','全室正常です。'):data.count===0?t('Primary fans restored','주 팬 복구 완료','主機復旧'):minute<20+delay?t('Waiting for standby','예비 팬 기동 대기 중','予備機待機中'):ok?t('40 back on air. Check South.','40명 방에 공기 복구 · 남측 방 3곳 점검 필요','40人復旧・南側3室を確認'):t('All six rooms are offline','방 6곳 모두 공기 끊김 · 기동 성공과 비교하세요.','6室停止・成功時と比較')
-      q('cost').textContent=t('Avoided to date vs failure','현재까지 기동 실패 대비 감소','失敗時と比べた累積削減')+' · '+diff.toLocaleString('en-US')+t(' person-min','인·분','人分')
+      q('advice').textContent=owner?t('60 min impact','60분 누적 영향','60分の累積影響')+' · '+total.toLocaleString('en-US')+t(' person-min',' 인·분','人分'):minute<10?t('All rooms supplied','모든 방에 공기가 공급됩니다.','全室正常です。'):data.count===0?t('Primary fans restored','주 팬 복구 완료','主機復旧'):minute<20+delay?t('Waiting for standby','예비 팬 기동 대기 중','予備機待機中'):ok?t('40 back on air. Check South.','40명이 있는 방은 환기 복구 · 남쪽 방 3곳은 점검 필요','40人復旧・南側3室を確認'):t('All six rooms are offline','방 6곳 모두 공기 끊김 · 기동 성공과 비교하세요.','6室停止・成功時と比較')
+      q('cost').textContent=t('Avoided to date vs failure','예비 팬이 꺼져 있을 때보다 줄어든 누적 영향','失敗時と比べた累積削減')+' · '+diff.toLocaleString('en-US')+t(' person-min',' 인·분','人分')
       const curve=s=>series(s).map((n,m)=>[36+m*4.8,86-n]).map(([x,y],i)=>(i?'H'+x+' V':'M'+x+' ')+y).join(' ')
       q('curve').innerHTML=`<svg viewBox="0 0 340 111" aria-label="${q('advice').textContent}"><g fill="currentColor" font-size="12">${[0,32,72].map(n=>'<text x="4" y="'+(90-n)+'">'+n+'</text><path stroke="currentColor" opacity=".15" d="M34 '+(86-n)+'h290"/>').join('')}${[0,10,20,30,45,60].map(n=>'<text text-anchor="middle" x="'+(36+n*4.8)+'" y="105">'+n+'</text>').join('')}</g><g fill="none"><path d="${curve(false)}" stroke="#df7b4a" stroke-width="2.5" stroke-dasharray="4 4"/><path d="${curve(ok)}" stroke="#0e9486" stroke-width="3"/><path stroke="currentColor" d="M${36+minute*4.8} 7v82"/></g><circle r="5" fill="#008478" cx="${36+minute*4.8}" cy="${86-data.people}"/></svg>`
       for(const a of view.querySelectorAll('.head a[lang]')){const u=new URL(a.href);for(const [k,v] of new URLSearchParams(scenario()))u.searchParams.set(k,v);a.href=u.href}
@@ -412,9 +412,9 @@
         </div><div class="choices">
         <div class="compare" role="group" aria-label="${t('Available rooms by start time','시작 시간별 빈 회의실 수','開始時刻別の空室数')}"></div>
         <output aria-live="polite"></output><div id="matches"></div></div></article>
-        <details class="scope"><summary>${t('600 rooms · simulation assumptions','600실 · 모의 조건 보기','600室・シミュレーション条件')}</summary>
+        <details class="scope"><summary>${t('600 rooms · simulation assumptions','회의실 600개 · 모의 조건 보기','600室・シミュレーション条件')}</summary>
         <p class="note">${t('600 simulated rooms · A 20, B 32, C 48 floors · No booking','모의 회의실 600개 · A동 20층, B동 32층, C동 48층 · 예약 기능 없음','模擬会議室600室・A棟20階、B棟32階、C棟48階・予約不可')}</p>
-        <p class="note">${t('Six repeated room profiles per floor. Fixed sample schedule, not a forecast.','층마다 같은 6개 회의실 유형을 반복한 고정 모의 일정입니다. 실제 수요 예측이 아닙니다.','各階で同じ6室の構成を使う固定の模擬日程です。実需予測ではありません。')}</p></details>${go('meeting',t('Explore the six-room example','6실 예시 시간표 보기','6室の例を見る'))}`
+        <p class="note">${t('Six repeated room profiles per floor. Fixed sample schedule, not a forecast.','층마다 같은 6개 회의실 유형을 반복한 고정 모의 일정입니다. 실제 수요 예측이 아닙니다.','各階で同じ6室の構成を使う固定の模擬日程です。実需予測ではありません。')}</p></details>${go('meeting',t('Explore the six-room example','회의실 6개의 예시 시간표 보기','6室の例を見る'))}`
         task.insertAdjacentHTML('beforeend','<div class="actions"><a href="'+rootPath+'demo/room-intelligence/campus/campus.html?role=staff&lang='+lang+'">'+t('Separate booking simulation','다른 일정으로 모의 예약하기','別の日程で予約を試す')+' →</a></div>')
         const [people,time]=task.querySelectorAll('select')
         time.value='10:00'
@@ -468,7 +468,7 @@
             button.setAttribute('aria-label',slots[index]+' · '+counts[i]+t(' rooms available','실 가능','室空き'))
             button.innerHTML=`<span>${slots[index]}</span><strong>${counts[i]}</strong><i aria-hidden="true" style="width:${100*counts[i]/max}%"></i>`
           })
-          output.textContent=time.value+' · '+matches.length+' / '+inventory.length+' · '+t('Available · fewest spare seats first','이용 가능 · 빈 좌석 적은 순','空室・余席が少ない順')
+          output.textContent=time.value+' · '+matches.length+' / '+inventory.length+' · '+t('Available · fewest spare seats first','예약 가능 · 남는 좌석이 적은 순','空室・余席が少ない順')
           results.replaceChildren()
           if(!matches.length){
             const next=slots.findIndex((_,i)=>i>slot&&candidates.some(r=>r.free[i]))
@@ -490,7 +490,7 @@
               <div class="slots">${slots.map((label,i)=>`<span class="${room.free[i]?'free':''} ${slot===i?'picked':''}">${label} ${room.free[i]?'○':'×'}</span>`).join('')}</div>`
             results.append(card)
           }
-          if(matches.length>3)results.insertAdjacentHTML('beforeend','<p class="note">'+t('Top 3 · Narrow by building or floor','상위 3개 · 동이나 층으로 좁혀 보세요','上位3室・棟や階で絞り込めます')+'</p>')
+          if(matches.length>3)results.insertAdjacentHTML('beforeend','<p class="note">'+t('Top 3 · Narrow by building or floor','3개만 표시합니다. 동이나 층을 골라 보세요.','上位3室・棟や階で絞り込めます')+'</p>')
         }
         try{
           const saved=JSON.parse(localStorage.getItem(key))

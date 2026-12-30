@@ -34,12 +34,12 @@ function faultText(plan,f){
     case 'name': return {text:T((f.room+1)+'번째 방에 이름이 없습니다.','Room number '+(f.room+1)+' has no name.',(f.room+1)+'番目の部屋に名前がありません。'),
       fix:T('이름 붙이기','Name it','名前を付ける')}
     case 'twin': return {text:T(quote(room)+'이라는 방이 두 개입니다.','Two rooms are called '+quote(room)+'.',quote(room)+'という部屋が2つあります。'),
-      fix:T('하나를 바꾸기','Rename one','片方を変える')}
+      fix:T('이름 변경','Rename one','片方を変える')}
     case 'size': return {text:T(quote(room)+'의 위치나 크기가 빠졌습니다.','The position or size of '+quote(room)+' is missing.',quote(room)+'の位置か大きさが抜けています。'),
       enter:T('입력하기','Enter it','入力する')}
     case 'overlap':{
       const a=quote(plan.rooms[f.other].name),b=quote(room),by=width(f.w)+' × '+width(f.h)
-      return {text:T(a+'와(과) '+b+'이(가) '+by+' 겹칩니다.',a+' and '+b+' overlap by '+by+'.',a+'と'+b+'が '+by+' 重なっています。'),
+      return {text:T(a+', '+b+' 두 공간이 '+by+' 겹칩니다.',a+' and '+b+' overlap by '+by+'.',a+'と'+b+'が '+by+' 重なっています。'),
         fix:T('벽을 되돌리기','Move the wall back','壁を戻す')}
     }
     case 'point': return {text:T(doorNumber(f.door)+'의 위치가 빠졌습니다.','The position of door '+(f.door+1)+' is missing.',doorNumber(f.door)+'の位置が抜けています。'),
@@ -47,7 +47,7 @@ function faultText(plan,f){
     case 'block': return {text:T(blockName(f.obstacle)+'의 크기가 빠졌습니다.','The size of furniture '+(f.obstacle+1)+' is missing.',blockName(f.obstacle)+'の大きさが抜けています。'),
       remove:T('지우기','Remove it','消す')}
     case 'repeat': return {text:T(doorNumber(f.door)+'이 '+doorNumber(f.other)+'와 같은 자리에 있습니다.','Door '+(f.door+1)+' is in the same place as door '+(f.other+1)+'.',doorNumber(f.door)+'が'+doorNumber(f.other)+'と同じ位置にあります。'),
-      fix:T('하나를 지우기','Remove the copy','重複を消す')}
+      fix:T('하나 삭제','Remove the copy','重複を消す')}
     case 'loose':{
       const wall=nearestWall(plan.rooms,plan.doors[f.door])
       if(f.gap&&!(wall?.distance<f.gap.mm)){
@@ -85,7 +85,7 @@ function itemText(plan,result,limits,{item,kind}){
     quote(item.name)+'の回転スペース: '+width(item.turnMm??Math.min(item.w,item.h))+'、'+width(limits.minTurnMm)+' 必要')
   const i=plan.obstacles.indexOf(item)
   const room=plan.rooms.find(r=>item.x<r.x+r.w&&item.x+item.w>r.x&&item.y<r.y+r.h&&item.y+item.h>r.y)
-  return blockName(i)+(room?' · '+roomName(room.name):'')+': '+T('옆으로 지나갈 폭이 모자람','too little room beside it','横を通る幅が足りない')
+  return blockName(i)+(room?' · '+roomName(room.name):'')+': '+T('옆으로 필요한 폭이 모자람','too little room beside it','横を通る幅が足りない')
 }
 const travellerName=who=>({
   foot:T('걸어서','On foot','徒歩'),pram:T('유모차·캐리어','Pram or suitcase','ベビーカー・荷物'),

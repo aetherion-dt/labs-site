@@ -9,6 +9,156 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "가상 건물 한 곳 · 실제 장비와 연결되지 않음": [
+  "가상 건물 한 곳 · 실제 장비와 연결되지 않음",
+  "One virtual building · No devices connected",
+  "仮想の建物1棟 · 実機への接続なし"
+ ],
+ "실제 BIM · 4개 층, 공간 115곳": [
+  "실제 BIM · 4개 층, 공간 115곳",
+  "Real BIM · 4 floors, 115 spaces",
+  "実在建物のBIM · 4階層115空間"
+ ],
+ "모의 화면입니다. 실제 조명이나 건물 제어망에는 명령을 보내지 않습니다. 역할을 선택해도 실제 접근 권한은 바뀌지 않습니다.": [
+  "모의 화면입니다. 실제 조명이나 건물 제어망에는 명령을 보내지 않습니다. 역할을 선택해도 실제 접근 권한은 바뀌지 않습니다.",
+  "Simulated inputs only · No commands are sent to lights or building networks. The views do not represent real access rights.",
+  "仮想入力専用 · 照明機器や建物制御網には指令を送りません。画面の区分は実際のアクセス権ではありません。"
+ ],
+ "자연광 연동 켬": [
+  "자연광 연동 켬",
+  "Daylight dimming on",
+  "昼光連動オン"
+ ],
+ "자연광 연동 끔": [
+  "자연광 연동 끔",
+  "Daylight dimming off",
+  "昼光連動オフ"
+ ],
+ "공간이나 규모를 이전과 같게 맞추고 장애와 훈련을 해제하세요.": [
+  "공간이나 규모를 이전과 같게 맞추고 장애와 훈련을 해제하세요.",
+  "Use the same space or scale and disable faults and drills to compare.",
+  "同じ空間または規模で障害と訓練を解除すると比較できます。"
+ ],
+ "시각이 달라 현재 전력은 비교하지 않았습니다": [
+  "시각이 달라 현재 전력은 비교하지 않았습니다",
+  "Current power comparison skipped because times differ",
+  "時刻が異なるため現在電力の比較を省略"
+ ],
+ "‘동쪽 창의 아침’을 누르세요. 창가와 안쪽의 조명 출력을 비교합니다.": [
+  "‘동쪽 창의 아침’을 누르세요. 창가와 안쪽의 조명 출력을 비교합니다.",
+  "Select “East-facing morning” to compare window and interior lighting output.",
+  "「東向きの朝」を押して窓際と室内側の照明出力を比較します。"
+ ],
+ "‘이 공간의 재실 상태’를 ‘공실’로 바꿔 보세요.": [
+  "‘이 공간의 재실 상태’를 ‘공실’로 바꿔 보세요.",
+  "Set “Selected room occupancy” to “Vacant”.",
+  "「選択空間の在室状況」を「空室」にしてください。"
+ ],
+ "이 공간의 전력": [
+  "이 공간의 전력",
+  "Selected room power",
+  "選択空間の電力"
+ ],
+ "다시 해보기": [
+  "다시 해보기",
+  "Try again",
+  "もう一度試す"
+ ],
+ "가상 건물 · 실제 장비와 연결되지 않음": [
+  "가상 건물 · 실제 장비와 연결되지 않음",
+  "Virtual building · No devices connected",
+  "仮想建物 · 機器未接続"
+ ],
+ "따라 해보기": [
+  "따라 해보기",
+  "Start guided tour",
+  "ガイドを開始"
+ ],
+ "계산에 쓸 예시 값 바꾸기": [
+  "계산에 쓸 예시 값 바꾸기",
+  "Edit assumptions · Example values",
+  "計算条件の変更 · 設定例"
+ ],
+ "세계 9개 건물": [
+  "세계 9개 건물",
+  "Nine buildings worldwide",
+  "世界の建物9か所"
+ ],
+ "네 가지 화면 한눈에 보기 →": [
+  "네 가지 화면 한눈에 보기 →",
+  "See all four in one place →",
+  "4画面をまとめて見る →"
+ ],
+ "모의 화면입니다. 실제 조명이나 건물 제어망에는 명령을 보내지 않습니다.": [
+  "모의 화면입니다. 실제 조명이나 건물 제어망에는 명령을 보내지 않습니다.",
+  "Simulated inputs only · No commands are sent to lights or building networks.",
+  "仮想入力専用 · 照明機器や建物制御網には指令を送りません。"
+ ],
+ "켜진 조명 없음": [
+  "켜진 조명 없음",
+  "No lights on",
+  "点灯なし"
+ ],
+ "동쪽 창이 있는 사무실의 하루": [
+  "동쪽 창이 있는 사무실의 하루",
+  "East-facing office · Day demo",
+  "東向きオフィスの1日を実演"
+ ],
+ "창가와 안쪽 조명은 왜 다를까요? 약 1분 동안 5단계로 살펴보세요.": [
+  "창가와 안쪽 조명은 왜 다를까요? 약 1분 동안 5단계로 살펴보세요.",
+  "Why do lights near the window differ from those deeper inside? Five steps, about a minute",
+  "窓側と奥の照明はなぜ違うのでしょうか？5ステップ、約1分"
+ ],
+ "모든 방을 자동으로 전환": [
+  "모든 방을 자동으로 전환",
+  "Whole building back to automatic",
+  "建物全体を自動に戻す"
+ ],
+ "동쪽 창의 아침": [
+  "동쪽 창의 아침",
+  "East-facing morning",
+  "東向きの朝"
+ ],
+ "한 팀만 야근": [
+  "한 팀만 야근",
+  "One team working late",
+  "1チームが残業"
+ ],
+ "센서 신호 없음": [
+  "센서 신호 없음",
+  "Unknown sensor state",
+  "センサー状態不明"
+ ],
+ "이 공간의 재실 상태": [
+  "이 공간의 재실 상태",
+  "Selected room occupancy",
+  "選択した部屋の在室状況"
+ ],
+ "차가운 5000 K": [
+  "차가운 5000 K",
+  "Cool · 5000 K",
+  "涼しげな光 5000 K"
+ ],
+ "선택한 공간에서 재실 조건은 그대로 두고 자연광 연동 전후를 비교했습니다.": [
+  "선택한 공간에서 재실 조건은 그대로 두고 자연광 연동 전후를 비교했습니다.",
+  "A simulated comparison of the selected room with and without daylight control, under the same occupancy.",
+  "選択した部屋を同じ在室条件で、昼光連動の前後で比べた模擬計算です。"
+ ],
+ "해가 지평선 아래에 있음": [
+  "해가 지평선 아래에 있음",
+  "Sun below horizon",
+  "太陽が出ていません"
+ ],
+ "창 위치 미확인": [
+  "창 위치 미확인",
+  "Window unknown",
+  "窓未確認"
+ ],
+ "설정이 바뀌어 예보를 적용하지 않았습니다.": [
+  "설정이 바뀌어 예보를 적용하지 않았습니다.",
+  "Settings changed. Forecast not applied.",
+  "設定が変わったため予報を適用しませんでした。"
+ ],
  "세계 10곳 · 3D 조명 스튜디오 / Lighting Studio": [
   "세계 10곳 · 3D 조명 스튜디오 / Lighting Studio",
   "Lighting Studio · 10 sites worldwide",

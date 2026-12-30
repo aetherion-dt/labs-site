@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-ko="어떤 승강기나 다리가 막히면 방이 가장 많이 끊길까 · Floorplan Engine" data-ja="どのエレベーターや橋が止まると、最も多くの部屋へ行けなくなるか · Floorplan Engine">Which closed lift or bridge cuts off the most rooms? · Floorplan Engine</title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Trace a route across floors · 층을 오가는 경로 찾기"><meta property="og:description" content="How do you reach a different floor? Select a floor, then change the starting point and destination. 다른 층에는 어떻게 갈까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/floorplan-engine/campus.html"><meta property="og:image" content="https://labs.atrn.ai/cards/floorplan-engine-campus.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Trace a route across floors · 층을 오가는 경로 찾기"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://labs.atrn.ai/demo/floorplan-engine/campus.html">
+<title data-ko="어디가 막히면 가장 많은 방에 갈 수 없을까 · Floorplan Engine" data-ja="どのエレベーターや橋が止まると、最も多くの部屋へ行けなくなるか · Floorplan Engine">Which closed lift or bridge cuts off the most rooms? · Floorplan Engine</title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Trace a route across floors · 층을 오가는 경로 찾기"><meta property="og:description" content="How do you reach a different floor? Select a floor, then change the starting point and destination. 다른 층에는 어떻게 갈까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/floorplan-engine/campus.html"><meta property="og:image" content="https://labs.atrn.ai/cards/floorplan-engine-campus.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Trace a route across floors · 층을 오가는 경로 찾기"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://labs.atrn.ai/demo/floorplan-engine/campus.html">
 <meta name="description" content="Three made-up towers with 100 floors and 1,800 rooms: close a lift or a bridge and see the floors it cuts off and the detour.">
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="plan.css">
@@ -12,15 +12,15 @@
 <body data-page="towers">
 <header class="mast"></header>
 <main>
-<h1 id="title" data-ko="어떤 승강기나 다리가 막히면 방이 가장 많이 끊길까" data-ja="どのエレベーターや橋が止まると、最も多くの部屋へ行けなくなるか">Which closed lift or bridge cuts off the most rooms?</h1>
-<p class="lead" data-ko="연결 다리로 이어진 가상의 건물 세 동, 100개 층, 방 1,800개입니다." data-ja="連絡橋でつながる架空の3棟、合計100階、1,800部屋です。">Three made-up towers joined by bridges: 100 floors, 1,800 rooms.</p>
+<h1 id="title" data-ko="어디가 막히면 가장 많은 방에 갈 수 없을까" data-ja="どのエレベーターや橋が止まると、最も多くの部屋へ行けなくなるか">Which closed lift or bridge cuts off the most rooms?</h1>
+<p class="lead" data-ko="가상 건물 세 동을 다리로 연결했습니다. 총 100개 층에 방이 1,800개 있습니다." data-ja="連絡橋でつながる架空の3棟、合計100階、1,800部屋です。">Three made-up towers joined by bridges: 100 floors, 1,800 rooms.</p>
 <div class="card" id="answer" role="status"></div>
 <div class="work">
   <section class="card board" data-label="층과 길|Floors and the way|階と経路">
     <div id="status" role="status"></div>
     <svg id="towers" role="img"></svg>
     <div class="row level">
-      <label class="field"><span data-ko="평면을 볼 층" data-ja="平面を見る階">Floor shown</span><select id="level" data-label="평면을 볼 층|Floor shown|平面を見る階"></select></label>
+      <label class="field"><span data-ko="도면을 볼 층" data-ja="平面を見る階">Floor shown</span><select id="level" data-label="도면을 볼 층|Floor shown|平面を見る階"></select></label>
       <span class="group push"><button type="button" class="square" id="down" data-icon="minus" data-label="아래층|One floor down|1階下"></button><button type="button" class="square" id="up" data-icon="plus" data-label="위층|One floor up|1階上"></button></span>
     </div>
     <svg id="floor" role="img"></svg>
@@ -32,19 +32,19 @@
       <button type="button" class="square" id="swap" data-icon="swap" data-label="출발과 도착 바꾸기|Swap start and destination|出発と到着を入れ替える"></button>
       <button type="button" id="to" aria-haspopup="dialog"></button>
     </div>
-    <label class="check"><input type="checkbox" id="flat" checked> <span data-ko="계단은 쓰지 않음" data-ja="階段は使わない">Do not use the stairs</span></label>
+    <label class="check"><input type="checkbox" id="flat" checked> <span data-ko="계단 피하기" data-ja="階段は使わない">Do not use the stairs</span></label>
     <details id="directions"><summary data-ko="층별 길 안내" data-ja="階ごとの道案内">Directions floor by floor</summary><ol id="route"></ol></details>
   </section>
   <div class="legend">
     <span><i class="line" style="background:var(--blue)"></i><b data-ko="길" data-ja="経路">Way</b></span>
     <span><i class="line usual"></i><b data-ko="평소의 길" data-ja="ふだんの経路">Usual way</b></span>
     <span><i class="shut"></i><b data-ko="갈 수 없는 층" data-ja="行けない階">Cut off</b></span>
-    <span><i style="background:var(--unsure);box-shadow:inset 0 0 0 1px var(--warm)"></i><b data-ko="더 멀어진 층" data-ja="遠くなる階">Longer way</b></span>
+    <span><i style="background:var(--unsure);box-shadow:inset 0 0 0 1px var(--warm)"></i><b data-ko="더 우회할 층" data-ja="遠くなる階">Longer way</b></span>
   </div>
 </div>
 <footer>
   <p data-ko="건물은 이 저장소에서 만든 가상 자료입니다. 승강기를 막으면 세 동의 같은 쪽 승강기가, 다리를 막으면 1층 다리 두 개가 모두 막힙니다." data-ja="建物はこのリポジトリで作成した架空のものです。エレベーターを止めると3棟の同じ側がすべて、橋を止めると1階の橋2本がすべて止まります。">The buildings are made up for this project. Closing a lift closes that side in all three towers; closing the bridges closes both of them on floor 1.</p>
-  <p data-ko="한 층은 10 m 간격의 방 18개입니다. 거리는 방에서 방으로 걷는 길이만 더한 값이며, 승강기를 기다리거나 타는 시간은 넣지 않았습니다. 대피 안전이나 고장 가능성을 말하지 않습니다." data-ja="1つの階には10 m間隔で18部屋あります。距離は部屋から部屋へ歩く分だけで、エレベーターの待ち時間や乗車時間は含みません。避難の安全性や故障の起こりやすさは示しません。">A floor has 18 rooms, 10 m apart. Distances count only the walk from room to room, not waiting for or riding a lift. This says nothing about evacuation or how often a lift fails.</p>
+  <p data-ko="한 층은 10 m 간격의 방 18개입니다. 거리는 경로 선택 걷는 길이만 더한 값이며, 승강기를 기다리거나 타는 시간은 넣지 않았습니다. 대피 안전이나 고장 가능성을 말하지 않습니다." data-ja="1つの階には10 m間隔で18部屋あります。距離は部屋から部屋へ歩く分だけで、エレベーターの待ち時間や乗車時間は含みません。避難の安全性や故障の起こりやすさは示しません。">A floor has 18 rooms, 10 m apart. Distances count only the walk from room to room, not waiting for or riding a lift. This says nothing about evacuation or how often a lift fails.</p>
 </footer>
 </main>
 <dialog id="picker" aria-labelledby="pickTitle">

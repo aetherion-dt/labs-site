@@ -220,7 +220,7 @@
     <header class="mast"></header>
     <main>
       <h1
-        data-ko="못 가는 방과 막는 문 찾기"
+        data-ko="갈 수 없는 방과 막힌 문 찾기"
         data-ja="行けない部屋と、妨げている扉を探す"
       >
         Rooms nobody can reach, and the door to blame
@@ -274,7 +274,7 @@
           >
           <label class="check"
             ><input id="outage" type="checkbox" /><span
-              data-ko="승강기 멈춤"
+              data-ko="승강기 운행 중단"
               data-ja="エレベーター停止"
               >Lift out of service</span
             ></label
@@ -291,7 +291,7 @@
             type="button"
             aria-expanded="false"
             aria-controls="assume"
-            data-ko="가정값"
+            data-ko="계산 조건"
             data-ja="仮定値"
           >
             Assumptions
@@ -300,27 +300,27 @@
         <div id="assume" hidden>
           <label class="check"
             ><input type="checkbox" id="useOverall" /><span
-              data-ko="전체 폭을 유효 폭으로 보기"
+              data-ko="문 전체 폭을 통과 가능한 폭으로 가정"
               data-ja="全体幅を有効幅とみなす"
               >Take overall width as clear width</span
             ></label
           >
           <label class="check"
             ><input type="checkbox" id="fillMissing" /><span
-              data-ko="폭 기록 없는 문에 가정 폭 쓰기"
+              data-ko="폭을 모르는 문에 아래 값 적용"
               data-ja="幅の記録がない扉に仮定幅を使う"
               >Use the assumed width for unmeasured doors</span
             ></label
           >
           <label class="check"
             ><input type="checkbox" id="restrictUnknown" /><span
-              data-ko="개방 여부 기록 없는 방 막기"
+              data-ko="개방 여부를 모르는 방은 제외"
               data-ja="開放の記録がない部屋を閉じる"
               >Close rooms without an access record</span
             ></label
           >
           <label class="field"
-            ><span data-ko="가정 문 폭" data-ja="仮定する扉幅"
+            ><span data-ko="가정한 문 폭" data-ja="仮定する扉幅"
               >Assumed door width</span
             ><select id="door">
               <option value="0.8">0.80 m</option>
@@ -403,7 +403,7 @@
           </div>
           <div id="doors" role="tabpanel" hidden>
             <label class="field"
-              ><span data-ko="보일 문" data-ja="表示する扉">Doors to show</span
+              ><span data-ko="표시할 문" data-ja="表示する扉">Doors to show</span
               ><select id="filter"></select
             ></label>
             <ol id="doorRows" class="rows"></ol>
@@ -412,7 +412,7 @@
             <p id="info" class="note"></p>
             <div class="bar">
               <label class="field"
-                ><span data-ko="층을 옮기는 방법" data-ja="階の移動方法"
+                ><span data-ko="층간 이동 방법" data-ja="階の移動方法"
                   >Between floors</span
                 ><select id="policy">
                   <option value="all" data-ko="모두 허용" data-ja="すべて">
@@ -449,7 +449,7 @@
                 Where signs could go
               </h2>
               <small
-                data-ko="방향이 바뀌거나 층을 옮기는 지점입니다. 누르면 그 자리로 갑니다."
+                data-ko="방향을 바꾸거나 다른 층으로 이동하는 곳입니다. 선택하면 지도에 표시됩니다."
                 data-ja="向きや階が変わる地点です。押すとその場所へ移動します。"
                 >Points where the way turns or changes floor. Press one to go
                 there.</small
@@ -479,7 +479,7 @@
                   id="transfer"
                   type="button"
                   class="primary"
-                  data-ko="이 길로 도착 시뮬레이션"
+                  data-ko="이 경로로 도착 시간 계산"
                   data-ja="この経路で到着シミュレーション"
                 >
                   Simulate arrivals on this route
@@ -524,7 +524,7 @@
           are numbered by height.
         </p>
         <p
-          data-ko="도면에 적힌 값과 가정으로 계산한 결과입니다. 현장 실측, 접근성 적합 판정, 대피 성능이 아닙니다."
+          data-ko="도면과 가정값으로 계산한 결과입니다. 현장에서 측정한 값이 아니며 접근성이나 대피 성능을 판정할 수 없습니다."
           data-ja="図面に書かれた値と仮定による計算結果です。現地の実測、バリアフリー適合の判定、避難性能ではありません。"
         >
           Results come from what the plan records and the assumptions above.

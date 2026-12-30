@@ -77,7 +77,7 @@ function startWay(choose){
       el('p',{textContent:broken?T('링크가 끝까지 복사되지 않은 것 같습니다. 보낸 사람에게 다시 받아 주세요.','The link seems incomplete. Ask for it again.','リンクが途中で切れているようです。もう一度送ってもらってください。')
         :T('도면에 고칠 곳이 있습니다.','The drawing has a fault.','図面に直すところがあります。')}))
     else if(!result.path&&openQuestions(plan,name(from),name(to),flat,limits,result).path) parts.push(
-      el('p',{className:'big warm-text',textContent:T('재 봐야 압니다','Measure first','計測が必要です')}),
+      el('p',{className:'big warm-text',textContent:T('실측 필요','Measure first','計測が必要です')}),
       el('p',{textContent:T('이 길에 폭이나 경사가 기록되지 않은 문이 있습니다.','A door on this way has no recorded width or slope.','この経路には、幅や勾配の記録がないドアがあります。')}),
       el('p',{textContent:roomName(name(from))+' → '+roomName(name(to))+' · '+travellerName(who)}))
     else if(!result.path) parts.push(el('p',{className:'big bad-text',textContent:T('갈 수 있는 길이 없습니다','There is no way','行ける経路がありません')}),

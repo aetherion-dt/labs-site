@@ -9,6 +9,71 @@ const lang=[request,embedded,stored,...(navigator.languages||[]),navigator.langu
 const index=supported.indexOf(lang)
 root.lang=lang
 const entries={
+ "15분 이상 지연된 값은 제외하고 센서별 최신 시각만 사용합니다. 같은 시각에 같은 값이 여러 번 들어오면 한 번만 셉니다. 값이 서로 다르면 인원을 알 수 없는 것으로 표시합니다. 확인 표시는 이 창과 시각에만 유지됩니다.": [
+  "15분 이상 지연된 값은 제외하고 센서별 최신 시각만 사용합니다. 같은 시각에 같은 값이 여러 번 들어오면 한 번만 셉니다. 값이 서로 다르면 인원을 알 수 없는 것으로 표시합니다. 확인 표시는 이 창과 시각에만 유지됩니다.",
+  "Only the latest reading per sensor is used. Readings at least 15 minutes late are excluded. Identical readings at the same time count once. Conflicts become unknown. Checkmarks apply only to this window and time.",
+  "各センサーの最新値のみを使い、15分以上の遅延は除外します。同時刻の同一値は1回だけ数え、矛盾は不明とします。確認印はこの画面と時刻でのみ有効です。"
+ ],
+ "움직임 기록이 없으면 0명으로 단정하지 않기": [
+  "움직임 기록이 없으면 0명으로 단정하지 않기",
+  "Withhold zero counts if motion data is missing",
+  "動きのデータ欠測時は0人判定を保留"
+ ],
+ "감지 기록을 반영할 기간": [
+  "감지 기록을 반영할 기간",
+  "Motion history window",
+  "検知記録を参照する期間"
+ ],
+ "빗금은 인원을 추정할 수 없는 구간입니다. 화면에 0명으로 표시돼도 실제로는 사람이 있을 수 있습니다.": [
+  "빗금은 인원을 추정할 수 없는 구간입니다. 화면에 0명으로 표시돼도 실제로는 사람이 있을 수 있습니다.",
+  "Hatching means unknown. Neither an unknown result nor a zero estimate confirms vacancy.",
+  "斜線は不明です。不明でも推定0人でも無人とは断定できません。"
+ ],
+ "최다 인원 / 첫 시각": [
+  "최다 인원 / 첫 시각",
+  "Peak / First seen",
+  "ピーク / 初回時刻"
+ ],
+ "추정 가능 비율 / 미상": [
+  "추정 가능 비율 / 미상",
+  "Coverage / Unknown",
+  "データ充足率 / 不明"
+ ],
+ "하루 48개 구간 중 인원을 추정할 수 있는 비율을 표시합니다. 미상 구간은 0~40명으로 두고 이용 시간과 누적 이용량의 범위를 계산합니다. 한 사람이 한 시간 머물면 1인시입니다. 최다 인원은 추정값이 있는 구간에서만 찾습니다.": [
+  "하루 48개 구간 중 인원을 추정할 수 있는 비율을 표시합니다. 미상 구간은 0~40명으로 두고 이용 시간과 누적 이용량의 범위를 계산합니다. 한 사람이 한 시간 머물면 1인시입니다. 최다 인원은 추정값이 있는 구간에서만 찾습니다.",
+  "Coverage is the share of 48 daily intervals with an estimate. Unknowns count as 0–40 people in the time and person-hour ranges. One person staying one hour counts as one person-hour. Peaks use estimated intervals only.",
+  "1日48区間のうち推定できた割合を示します。不明の区間を0～40人として利用時間と延べ利用量の範囲を計算します。1人が1時間滞在すると1人時です。最多人数は推定できた区間だけで求めます。"
+ ],
+ "시부터 한 시간": [
+  "시부터 한 시간",
+  ":00 hour",
+  "時台"
+ ],
+ "불을 조금 늦게 끄면 어떻게 달라질까요?": [
+  "불을 조금 늦게 끄면 어떻게 달라질까요?",
+  "What changes if lights stay on longer?",
+  "消灯を遅らせると何が変わる？"
+ ],
+ "조명을 모두 켰을 때 전력": [
+  "조명을 모두 켰을 때 전력",
+  "Assumed lighting load for the room",
+  "部屋全体の想定照明電力"
+ ],
+ "센서 하나를 제외하면 실제보다 많게 추정한 인원이 오히려 적게 나오거나, 반대로 적게 추정한 인원이 많게 나올 수 있습니다.": [
+  "센서 하나를 제외하면 실제보다 많게 추정한 인원이 오히려 적게 나오거나, 반대로 적게 추정한 인원이 많게 나올 수 있습니다.",
+  "Error reversal · Both estimates were wrong but on opposite sides of the recorded count.",
+  "誤差の方向反転 · 前後とも誤りですが、記録人数を基準に誤差の向きが変わった場合です。"
+ ],
+ "인원을 계속 많게 또는 적게 추정한 구간": [
+  "인원을 계속 많게 또는 적게 추정한 구간",
+  "Consecutive errors in one direction",
+  "同方向の誤判定が続いた区間"
+ ],
+ "12월 22일 기록 1,462건을 인원수별로 나눠 조도 센서 4개가 각각 측정한 평균 밝기를 구했습니다. 23일에는 네 센서의 밝기 조합이 어느 인원수의 평균과 가장 가까운지 비교해 인원을 추정합니다. 23일에 기록된 실제 인원은 결과를 확인할 때만 쓰고, CO₂는 참고용으로 표시합니다.": [
+  "12월 22일 기록 1,462건을 인원수별로 나눠 조도 센서 4개가 각각 측정한 평균 밝기를 구했습니다. 23일에는 네 센서의 밝기 조합이 어느 인원수의 평균과 가장 가까운지 비교해 인원을 추정합니다. 23일에 기록된 실제 인원은 결과를 확인할 때만 쓰고, CO₂는 참고용으로 표시합니다.",
+  "For each occupancy count we averaged four light sensor readings across 1,462 records from Dec 22. Each Dec 23 vector takes the count of its closest mean. Recorded test counts are used only for evaluation. CO₂ is for reference.",
+  "12月22日の1,462件から人数別に照度センサー4台の平均を求めました。23日の各照度ベクトルに最も近い平均の人数を推定値とします。評価日の記録人数は評価専用で、CO₂は参考値です。"
+ ],
  "같은 순간 분석": [
   "같은 순간 분석",
   "Analyse this moment",

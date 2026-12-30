@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title data-ko="한 건물을 쓰는 로봇들 · Wayfinding" data-ja="一つの建物で働くロボット · Wayfinding">
+    <title data-ko="건물 내 로봇 이동 · Wayfinding" data-ja="一つの建物で働くロボット · Wayfinding">
       Robots in one building · Wayfinding
     </title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Schedule delivery, cleaning and patrol robots · 배송·청소·순찰 로봇 통행 순서 조정"><meta property="og:description" content="Which robot waits in a shared passage? Start playback and pause as two routes meet. 좁은 통로에서는 어느 로봇이 기다릴까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/robots.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-robots.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schedule delivery, cleaning and patrol robots · 배송·청소·순찰 로봇 통행 순서 조정"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Which robot waits in a shared passage? Start playback and pause as two routes meet. 좁은 통로에서는 어느 로봇이 기다릴까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/robots.html">
     <meta
@@ -361,14 +361,14 @@
     <header class="mast"></header>
     <main>
       <h1
-        data-ko="로봇 여러 대가 한 건물을 같이 쓸 때"
+        data-ko="여러 로봇이 복도와 승강기를 함께 쓰면?"
         data-ja="複数のロボットが一つの建物を使うとき"
       >
         Several robots, one building
       </h1>
       <p
         class="lead"
-        data-ko="임무를 정하면 누가 어디서 누구를 기다리는지 보여 줍니다."
+        data-ko="임무 순서를 바꿔 어느 로봇이 어디서 기다리는지 비교해 보세요."
         data-ja="仕事を決めると、だれがどこでだれを待つかを示します。"
       >
         Give each robot a job and see who waits for whom, and where.
@@ -440,7 +440,7 @@
           <div class="row">
             <h2 data-ko="임무" data-ja="仕事">Jobs</h2>
             <small
-              data-ko="위에 있을수록 먼저 지나갑니다"
+              data-ko="위에 있는 임무부터 경로를 배정합니다"
               data-ja="上にあるほど先に通ります"
               >The higher, the sooner it passes</small
             >
@@ -459,7 +459,7 @@
               id="reset"
               type="button"
               class="quiet"
-              data-ko="처음 예시로"
+              data-ko="예시 초기화"
               data-ja="最初の例に戻す"
             >
               First example
@@ -475,7 +475,7 @@
             <div class="row">
               <label class="check"
                 ><input id="outage" type="checkbox" /><span
-                  data-ko="승강기 멈춤"
+                  data-ko="승강기 운행 중단"
                   data-ja="エレベーター停止"
                   >Lift out of service</span
                 ></label
@@ -524,7 +524,7 @@
           unload and 5 s at each patrol point are assumed values.
         </p>
         <p
-          data-ko="로봇끼리는 1 m와 1초 이상을 비우고, 승강기에는 한 번에 한 대만 탑니다. 사람은 고려하지 않습니다."
+          data-ko="로봇 사이에 1 m 이상의 거리와 1초 이상의 시간 간격을 두고, 승강기에는 한 번에 한 대만 탑니다. 보행자는 모의 실험에 포함하지 않습니다."
           data-ja="ロボット同士は1 mと1秒以上をあけ、エレベーターには一度に1台だけ乗ります。人の動きは考慮していません。"
         >
           Robots keep 1 m and one second apart, and ride the lift one at a time.

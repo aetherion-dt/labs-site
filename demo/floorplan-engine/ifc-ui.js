@@ -22,15 +22,15 @@
   let status=()=>'',trouble=null
   async function open(){
     if(typeof storedEdges==='undefined'){
-      trouble=()=>T('저장된 발췌본을 읽지 못했습니다. 아래 단추로 원본 파일에서 다시 읽을 수 있습니다.','The stored extract could not be read. You can read the original file with the button below.','保存した抜粋を読み込めませんでした。下のボタンで元のファイルから読み直せます。')
+      trouble=()=>T('저장된 자료을 읽지 못했습니다. 아래 버튼을 눌러 원본을 다시 불러오세요.','The stored extract could not be read. You can read the original file with the button below.','保存した抜粋を読み込めませんでした。下のボタンで元のファイルから読み直せます。')
     }else if(!globalThis.crypto?.subtle){
       // Nothing is wrong with the record; this browser just cannot prove it.
       record=storedEdges
-      status=()=>T('저장된 발췌본(2026-12-21)입니다. 이 브라우저에서는 바뀌지 않았는지 확인할 수 없습니다.','Stored extract of 21 December 2026. This browser cannot confirm that it is unchanged.','保存した抜粋（2026-12-21）です。このブラウザでは変更がないことを確認できません。')
+      status=()=>T('저장된 자료(2026-12-21)입니다. 이 브라우저에서는 바뀌지 않았는지 확인할 수 없습니다.','Stored extract of 21 December 2026. This browser cannot confirm that it is unchanged.','保存した抜粋（2026-12-21）です。このブラウザでは変更がないことを確認できません。')
     }else if(await unchanged(storedEdges)){
       record=storedEdges
-      status=()=>T('저장된 발췌본(2026-12-21)이며, 바뀌지 않은 것을 확인했습니다.','Stored extract of 21 December 2026, confirmed unchanged.','保存した抜粋（2026-12-21）で、変更がないことを確認しました。')
-    }else trouble=()=>T('저장된 발췌본이 원래와 달라 쓰지 않았습니다. 아래 단추로 원본 파일에서 다시 읽을 수 있습니다.','The stored extract has been changed, so it is not used. You can read the original file with the button below.','保存した抜粋が元と異なるため、使っていません。下のボタンで元のファイルから読み直せます。')
+      status=()=>T('저장된 자료(2026-12-21)이며, 바뀌지 않은 것을 확인했습니다.','Stored extract of 21 December 2026, confirmed unchanged.','保存した抜粋（2026-12-21）で、変更がないことを確認しました。')
+    }else trouble=()=>T('저장된 자료이 원래와 달라 쓰지 않았습니다. 아래 버튼을 눌러 원본을 다시 불러오세요.','The stored extract has been changed, so it is not used. You can read the original file with the button below.','保存した抜粋が元と異なるため、使っていません。下のボタンで元のファイルから読み直せます。')
     show()
   }
   $('refresh').onclick=async()=>{
@@ -43,13 +43,13 @@
     try{
       const reply=await fetch(sourceIFC,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(60000)})
       if(!reply.ok){
-        problem=()=>T('원본이 있는 곳에서 오류 '+reply.status+'을(를) 보냈습니다.','The source answered with HTTP '+reply.status+'.','配布元がエラー '+reply.status+' を返しました。')
+        problem=()=>T('원본 파일을 받지 못했습니다. 오류 코드 '+reply.status+'','The source answered with HTTP '+reply.status+'.','配布元がエラー '+reply.status+' を返しました。')
         throw Error()
       }
       const bytes=await reply.arrayBuffer()
       problem=()=>T('받은 파일을 이 브라우저에서 확인할 수 없습니다.','This browser cannot verify the file.','このブラウザではファイルを確認できません。')
       const same=await digest(bytes)===sourceDigest
-      problem=()=>T('받은 파일이 정해 둔 판과 다릅니다.','The file is not the expected revision.','受け取ったファイルが指定の版と異なります。')
+      problem=()=>T('받은 파일이 지정한 버전과 다릅니다.','The file is not the expected revision.','受け取ったファイルが指定の版と異なります。')
       if(!same) throw Error()
       problem=()=>T('파일에서 이 집의 문을 찾지 못했습니다.','The doors of this apartment were not found in the file.','ファイルからこの住戸のドアを見つけられませんでした。')
       const fresh=extractWing(new TextDecoder().decode(bytes))
@@ -57,10 +57,10 @@
       record=fresh
       widened.clear()
       const at=new Date()
-      status=()=>T('원본 파일에서 다시 읽었고 저장된 발췌본과 같습니다. ','Read again from the original file; it matches the stored extract. ','元のファイルから読み直し、保存した抜粋と一致しました。')+at.toLocaleString(lang)
+      status=()=>T('원본 파일에서 다시 읽었고 저장된 자료과 같습니다. ','Read again from the original file; it matches the stored extract. ','元のファイルから読み直し、保存した抜粋と一致しました。')+at.toLocaleString(lang)
     }catch{
       status=before
-      trouble=()=>problem()+(record?' '+T('저장된 발췌본을 계속 씁니다.','The stored extract stays in use.','保存した抜粋を引き続き使います。'):'')
+      trouble=()=>problem()+(record?' '+T('저장된 자료을 계속 씁니다.','The stored extract stays in use.','保存した抜粋を引き続き使います。'):'')
     }
     button.disabled=false
     show()
@@ -225,17 +225,18 @@
     const sources=tied.map(d=>record.find(r=>r.id===d.door.id).width)
     const changed=sources.some(n=>n!==mm)?' → '+T('가정 ','Trial ','仮定 ')+mm+' mm':''
     $('gateInfo').textContent=T('문 ',tied.length>1?'Doors ':'Door ','ドア ')+ids+' · IFC '+[...new Set(sources)].join(', ')+' mm'+changed+' · '+
-      T('가정 폭 ','Assumed width ','想定幅 ')+need+' mm · '+
-      T('총 여유 ','Total clearance ','幅の差 ')+range+
-      (c.state==='unsure'?T(' · 측정 필요',' · Measure first',' · 計測が必要'):'')
+      T('필요한 폭 ','Assumed width ','想定幅 ')+need+' mm · '+
+      (c.state==='fail'?T('부족한 폭 ','Short by ','不足 ')+(error?num(-c.high,1)+'–'+num(-c.low,1):num(-c.high,1))+' mm':
+       c.state==='unsure'?T('판단 보류 · 문 폭을 재세요 ','Measure first ','実測が必要 ')+range:
+       T('남는 폭 ','Total clearance ','余裕 ')+range)
   }
-  function explore(destination){
+  function explore(destination,alternative){
     pause()
-    const trip=checkTrip(edges(),start,destination,need,error)
+    const trip=alternative??checkTrip(edges(),start,destination,need,error)
     const stop=trip.first
     const trail=partOf(trip,stop<0?trip.path.length:stop+1,stop)
     const focus=stop<0?trip.worst:trip.checks[stop]
-    const label=focus.state==='pass'?T('최소 여유','Least clearance','最小の余裕')+' '+short(focus.low):
+    const label=focus.state==='pass'?T('남는 폭','Least clearance','最小の余裕')+' '+short(focus.low):
       focus.state==='fail'?T('부족','Short by','不足')+' '+short(focus.high):T('측정 필요','Measure first','計測が必要')
     $('routeTitle').textContent=roomOf(start)+' → '+roomOf(destination)
     $('reason3d').textContent=doorNumber(place.get(focus.door.id).i)+' · '+width(focus.door.width)+' / '+T('필요 폭 ','Required ','必要幅 ')+width(need)+' · '+label
@@ -251,7 +252,23 @@
       $('routeNote').hidden=on
       $('angle3d').disabled=on
       for(const n of [view,$('reason3d'),seek.parentElement]) n.style.display=on?'none':''
-      if(on) clearance(trip)
+      if(on){
+        clearance(trip)
+        const button=$('option3d'),note=$('optionNote')
+        button.hidden=true
+        note.textContent=''
+        if(trip.state==='fail'){
+          const option=widthOption(record,start,destination,need,error,end)
+          const same=option?.room===destination
+          note.textContent=same?'':T('이 목적지로 가는 우회로는 확인되지 않았어요.','No verified detour to this destination.','同じ目的地への迂回路は未確認です。')
+          if(option){
+            const c=option.trip.worst
+            button.hidden=false
+            button.textContent=(same?T('우회로','Detour','迂回路'):T('다른 목적지','Other destination','別の目的地'))+' · '+roomOf(option.room)+' · '+c.door.width+' mm · '+T('여유 ','Spare ','余裕 ')+num(c.low,1)+' mm'
+            button.onclick=()=>{explore(option.room,option.trip);zoom.focus({preventScroll:true})}
+          }
+        }
+      }
     }
     zoom.onclick=()=>{zoom.focus({preventScroll:true});detail($('gateDetail').hidden)}
     detail(false)
@@ -395,19 +412,19 @@
     const n=checks.length,fail=checks.filter(c=>c.state==='fail'),unsure=checks.filter(c=>c.state==='unsure'),pass=n-fail.length-unsure.length
     const worst=[...checks].sort((a,b)=>a.low-b.low)[0],tried=[...widened.keys()]
     const big=fail.length===n?T('아니요, 모두 좁습니다','No, all '+n+' are too narrow','いいえ、すべて狭いです')
-      :fail.length&&unsure.length?T('아니요, '+fail.length+'개는 좁고 '+unsure.length+'개는 애매','No: '+fail.length+' too narrow, '+unsure.length+' unclear','いいえ、'+fail.length+'か所は狭く'+unsure.length+'か所は不明')
-      :fail.length?T('아니요, '+n+'개 중 '+pass+'개만','No, only '+pass+' of '+n+' doors','いいえ、'+n+'か所中'+pass+'か所')
-      :unsure.length?T('재 봐야 압니다: 문 '+unsure.length+'개','Measure first: '+unsure.length+(unsure.length===1?' door':' doors'),'計測が必要: ドア'+unsure.length+'か所')
-      :T('네, 문 '+n+'개 모두','Yes, all '+n+' doors','はい、'+n+'か所すべて')
+      :fail.length&&unsure.length?T('아니요, '+fail.length+'개는 좁고 '+unsure.length+'개는 측정 필요','No: '+fail.length+' too narrow, '+unsure.length+' unclear','いいえ、'+fail.length+'か所は狭く'+unsure.length+'か所は不明')
+      :fail.length?T('문 '+n+'개 중 '+pass+'개만 폭 충족','No, only '+pass+' of '+n+' doors','いいえ、'+n+'か所中'+pass+'か所')
+      :unsure.length?T('실측 필요: 문 '+unsure.length+'개','Measure first: '+unsure.length+(unsure.length===1?' door':' doors'),'計測が必要: ドア'+unsure.length+'か所')
+      :T('문 '+n+'개 모두 폭 충족','Yes, all '+n+' doors','はい、'+n+'か所すべて')
     const target=Number((need+2*error).toFixed(1)),bad=checks.filter(c=>c.low<0)
     const text=bad.length?nameOf(worst.door)+': '+width(worst.door.width)+(worst.state==='fail'
         ?T(', '+short(worst.high)+' 모자랍니다.',', '+short(worst.high)+' too narrow.','、'+short(worst.high)+' 足りません。')
         :T(', 오차에 따라 달라집니다.',', it depends on the error.','、誤差によって変わります。'))
-      :tried.length?T(tried.map(id=>doorNumber(place.get(id).i)).join(', ')+'을(를) 넓혔다고 가정한 결과입니다.','If '+tried.map(id=>'door '+numberOf(id)).join(', ')+' were wider than recorded.',tried.map(id=>doorNumber(place.get(id).i)).join('、')+'を広げたと仮定した結果です。')
+      :tried.length?T(tried.map(id=>doorNumber(place.get(id).i)).join(', ')+' 폭을 넓힌 경우입니다.','If '+tried.map(id=>'door '+numberOf(id)).join(', ')+' were wider than recorded.',tried.map(id=>doorNumber(place.get(id).i)).join('、')+'を広げたと仮定した結果です。')
       :T('가장 좁은 문에서 '+short(worst.low)+' 남습니다.','The narrowest one leaves '+short(worst.low)+'.','最も狭いドアで '+short(worst.low)+' 余ります。')
     const button=bad.length?el('button',{type:'button',className:'primary',onclick:()=>{for(const c of bad) widened.set(c.door.id,target);change();focusAnswer()},
         textContent:bad.length===1?T(width(target)+'로 넓혀 보기','Try it with '+width(target),width(target)+' に広げてみる'):T(bad.length+'개 모두 넓혀 보기','Widen all '+bad.length,bad.length+'か所とも広げてみる')})
-      :tried.length?el('button',{type:'button',onclick:()=>{widened.clear();change();focusAnswer()},textContent:T('기록된 폭으로','Back to the record','記録の幅に戻す')}):null
+      :tried.length?el('button',{type:'button',onclick:()=>{widened.clear();change();focusAnswer()},textContent:T('원래 폭으로','Back to the record','記録の幅に戻す')}):null
     $('answer').replaceChildren(el('p',{className:'big '+(fail.length?'bad-text':unsure.length?'warm-text':'good-text'),textContent:big}),el('p',{textContent:text}),...(button?[button]:[]))
   }
   const focusAnswer=()=>$('answer').querySelector('button')?.focus({preventScroll:true})
@@ -447,9 +464,9 @@
     for(const {upTo,doors} of widthLimits(list)) add(share(upTo),doorCount(doors),'open')
     add(100,T('없음','none','なし'),'none')
     const first=measureFirst(list,rooms,start,need,error),note=$('measure')
-    note.textContent=!error?T('기록된 폭을 오차 없이 그대로 비교합니다.','Recorded widths are compared as they are.','記録された幅をそのまま比べます。')
-      :!first.length?T('이 오차로는 갈 수 있는 방이 달라지지 않습니다.','This error does not change which rooms can be reached.','この誤差では、行ける部屋は変わりません。')
-      :T('먼저 잴 문: ','Measure first: ','先に測るドア: ')+first.map(f=>nameOf(f.door)).join(', ')+
+    note.textContent=!error?T('설계도에 적힌 폭으로 비교합니다.','Recorded widths are compared as they are.','記録された幅をそのまま比べます。')
+      :!first.length?T('오차를 반영해도 결과가 같습니다.','This error does not change which rooms can be reached.','この誤差では、行ける部屋は変わりません。')
+      :T('먼저 확인할 문: ','Measure first: ','先に測るドア: ')+first.map(f=>nameOf(f.door)).join(', ')+
       T(' (방 '+first[0].rooms.length+'곳이 걸려 있음)',' ('+first[0].rooms.length+(first[0].rooms.length===1?' room depends':' rooms depend')+' on it)','（'+first[0].rooms.length+'部屋に関わる）')
   }
   function showEnds(){
@@ -465,8 +482,8 @@
     if(!trip.path.length) return box.replaceChildren(el('p',{textContent:T('같은 방입니다. 지날 문이 없습니다.','The same room: no door to pass.','同じ部屋です。通るドアはありません。')}))
     const {worst,state}=trip,stop=trip.checks[trip.stop],chain=[start,...trip.path.map(d=>d.next)].map(roomOf).join(' → ')
     const text=state==='fail'?T(doorNumber(place.get(stop.door.id).i)+'에서 막힙니다. '+short(stop.high)+' 모자랍니다.','Stops at door '+numberOf(stop.door.id)+', '+short(stop.high)+' too narrow.',doorNumber(place.get(stop.door.id).i)+'で止まります。'+short(stop.high)+' 足りません。')
-      :state==='unsure'?T('재 봐야 압니다: ','Measure first: ','計測が必要: ')+trip.checks.filter(c=>c.state==='unsure').map(c=>doorNumber(place.get(c.door.id).i)).join(', ')
-      :T('갈 수 있습니다. 가장 좁은 문에서 '+short(worst.low)+' 남습니다.','It works. The narrowest door leaves '+short(worst.low)+'.','通れます。最も狭いドアで '+short(worst.low)+' 余ります。')
+      :state==='unsure'?T('실측 필요: ','Measure first: ','計測が必要: ')+trip.checks.filter(c=>c.state==='unsure').map(c=>doorNumber(place.get(c.door.id).i)).join(', ')
+      :T('가장 좁은 문에서도 '+short(worst.low)+' 남습니다.','It works. The narrowest door leaves '+short(worst.low)+'.','通れます。最も狭いドアで '+short(worst.low)+' 余ります。')
     box.replaceChildren(el('p',{className:state==='fail'?'bad-text':state==='unsure'?'warm-text':'good-text'},el('b',{textContent:text})),
       el('p',{textContent:doorCount(trip.path.length)+': '+chain}))
   }
@@ -495,7 +512,7 @@
       const notes=[]
       if(!r.trip) notes.push(T('기록된 문으로 이어지지 않음','no recorded doors in between','記録されたドアでつながらない'))
       if(r.narrow) notes.push(nameOf(r.narrow.door)+T(': '+short(r.narrow.high)+' 모자람',': '+short(r.narrow.high)+' too narrow',': '+short(r.narrow.high)+' 不足'))
-      else if(r.unsure) notes.push(nameOf(r.unsure.door)+T(': 재 봐야 함',': to be measured',': 要計測'))
+      else if(r.unsure) notes.push(nameOf(r.unsure.door)+T(': 측정 필요',': to be measured',': 要計測'))
       if(r.skipped.length) notes.push(T('기록에 없는 방을 지남: ','passed a room without a reading: ','記録のない部屋を通過: ')+r.skipped.map(roomOf).join(', '))
       if(r.back) notes.push(T('4초 안에 되돌아옴: 신호가 겹쳤는지 확인','back within 4 seconds: check for overlapping signals','4秒以内に戻る: 電波の重なりを確認'))
       return el('button',{type:'button','aria-pressed':start===r.from&&end===r.to,onclick:()=>{start=r.from;end=r.to;change();$('way').scrollIntoView({block:'center'})}},

@@ -2,7 +2,7 @@ import { doorValue } from "./attributes.js";
 import { network } from "./building-core.js";
 import { directions } from "./directions.js";
 import { T, onLang } from "./lang.js";
-import { doorIssue, explain, roomPoint } from "./mobility.js";
+import { doorIssue, explain, landmarkAt, roomPoint } from "./mobility.js";
 import { keep, kept, openFile, openSample } from "./model-file.js";
 import { $, el, icon, reveal, whereKept } from "./shell.js";
 import { stage } from "./stage.js";
@@ -104,7 +104,7 @@ function update() {
           textContent: result
             ? metres(result.walk)
             : ask
-              ? T("재 봐야 함", "not known", "要計測")
+              ? T("실측 필요", "not known", "要計測")
               : T("길 없음", "no route", "経路なし"),
         }),
       );
@@ -204,12 +204,12 @@ function answer() {
         textContent:
           shortcut.saves > 0
             ? T(
-                `가까운 길보다 ${metres(shortcut.saves)} 더 걷습니다.`,
+                `지름길보다 ${metres(shortcut.saves)} 더 걷습니다.`,
                 `${metres(shortcut.saves)} longer than the nearest way.`,
                 `近い経路より ${metres(shortcut.saves)} 長く歩きます。`,
               )
             : T(
-                "더 가까운 길은 쓸 수 없습니다.",
+                "지름길로는 갈 수 없습니다.",
                 "A nearer way exists but cannot be used.",
                 "より近い経路は使えません。",
               ),
@@ -260,13 +260,25 @@ function walk() {
   preview.hidden = !number;
   preview.replaceChildren();
   if (number) {
+    const end = result.path[legs[step].end];
+    const room = landmarkAt(g, end);
+    const at = room == null ? null : roomOf(g, room);
+    const label = [floorName(g.nodes[end].f)];
+    if (at && (at.name || at.description)) label.push(roomTitle(at));
     preview.append(
       T("다음 지점 ", "Next point ", "次の地点 "),
       el("span", { textContent: String(number) }),
-      " ",
+      " " + label.join(" · ") + " — ",
       stepText(legs[step + 1], legs, step + 1),
     );
   }
+  const check = $("routeCheck");
+  check.hidden = !number;
+  check.textContent = number ? T(
+    "길이 다르면 층 표시와 주변 표지판을 확인하세요.",
+    "If the route looks different, check the floor and nearby signs.",
+    "道順が違うときは、階数と近くの案内表示を確認してください。",
+  ) : "";
   $("back").disabled = step < 0;
   $("next").disabled = step >= legs.length - 1;
   $("now").textContent = !result
@@ -288,7 +300,7 @@ function walk() {
       : noWay()
     : step < 0
       ? T(
-          "화살표로 한 단계씩 볼 수 있습니다.",
+          "오른쪽 화살표를 눌러 출발하세요.",
           "Use the arrows to go step by step.",
           "矢印で一歩ずつ確認できます。",
         )
@@ -378,7 +390,7 @@ function draw() {
       found.result
         ? T("길", "Route", "経路")
         : ask
-          ? T("재 봐야 아는 길", "Way to measure", "計測が必要な経路")
+          ? T("문 폭을 확인할 경로", "Way to measure", "計測が必要な経路")
           : T("막힌 길", "Blocked way", "通れない経路"),
     ],
     leg && ["step", "line", T("지금 구간", "This step", "今の区間")],

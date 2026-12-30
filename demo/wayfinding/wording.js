@@ -114,7 +114,7 @@ export function barrierText(g, b, width) {
       );
     if (b.type === "unknown")
       return T(
-        `문 ${name}: 유효 폭이 기록되어 있지 않습니다. 재어 보기 전에는 지나갈 수 있다고 보지 않습니다.`,
+        `문 ${name}: 통과 가능한 폭을 알 수 없습니다. 문을 열고 실제로 지나갈 수 있는 폭을 재세요.`,
         `Door ${name} has no recorded clear width, so it is not counted as passable until someone measures it.`,
         `扉 ${name} には有効幅の記録がありません。測るまでは通れるとみなしません。`,
       );
@@ -146,11 +146,11 @@ export function barrierText(g, b, width) {
 export const unmeasured = (barriers) =>
   barriers.length > 0 && barriers.every((b) => b.type === "unknown");
 export const mustMeasure = () =>
-  T("재 봐야 압니다", "Measure first", "計測が必要です");
+  T("문 폭을 확인하세요", "Measure first", "計測が必要です");
 // A way runs from the edge of one room to the edge of the other.
 export const edgeNote = () =>
   T(
-    "두 방 안에서 걷는 거리는 뺌",
+    "두 방 안에서 걷는 거리는 제외",
     "the walk inside the two rooms is left out",
     "2つの部屋の中を歩く分は含まない",
   );
@@ -179,8 +179,8 @@ export function stepText(leg, legs, i) {
   return {
     start: T(`앞으로 ${m}`, `Go ${m}`, `前へ ${m}`),
     ahead: T(`계속 ${m}`, `Continue ${m}`, `そのまま ${m}`),
-    left: T(`왼쪽으로 돌아 ${m}`, `Turn left, ${m}`, `左へ曲がって ${m}`),
-    right: T(`오른쪽으로 돌아 ${m}`, `Turn right, ${m}`, `右へ曲がって ${m}`),
+    left: T(`왼쪽으로 꺾어 ${m}`, `Turn left, ${m}`, `左へ曲がって ${m}`),
+    right: T(`오른쪽으로 꺾어 ${m}`, `Turn right, ${m}`, `右へ曲がって ${m}`),
     back: T(`뒤로 돌아 ${m}`, `Turn back, ${m}`, `引き返して ${m}`),
     exit: T(
       `${lift ? "승강기" : "계단"}에서 나와 ${m}`,

@@ -65,7 +65,7 @@
     svg.replaceChildren(...out)
     svg.setAttribute('aria-label',[...'ABC'].map(t=>{
       const all=[...impact].filter(([l])=>l[0]===t),lost=all.filter(([,i])=>i.lost).length,longer=all.filter(([,i])=>!i.lost&&i.longer).length
-      return T(t+'동: 끊긴 층 '+lost+', 멀어진 층 '+longer,'Tower '+t+': '+lost+' floors cut off, '+longer+' with a longer way',t+'棟: 行けない階 '+lost+'、遠くなる階 '+longer)
+      return T(t+'동: 막힌 층 '+lost+', 우회할 층 '+longer,'Tower '+t+': '+lost+' floors cut off, '+longer+' with a longer way',t+'棟: 行けない階 '+lost+'、遠くなる階 '+longer)
     }).join('. '))
   }
   function drawFloor(path,usual,shut,after,normal){
@@ -165,7 +165,7 @@
     $('answer').replaceChildren(el('p',{className:'big',textContent:T(name(single.name)+': '+num(total)+'곳 중 '+num(single.lost)+'곳',name(single.name)+': '+num(single.lost)+' of '+num(total)+' rooms',name(single.name)+': '+num(total)+'部屋中'+num(single.lost)+'部屋')}),
       el('p',{textContent:flat?T(start+'에서 계단 없이 갈 때입니다. 승강기 두 대가 함께 멈추면 '+num(both.lost)+'곳입니다.','From '+start.replace('T','t')+', without stairs. With both lifts closed: '+num(both.lost)+'.',start+'から階段なしの場合です。エレベーターが2基とも止まると'+num(both.lost)+'部屋です。')
         :T(start+'에서 갈 때입니다. 승강기가 모두 멈춰도 계단으로 갈 수 있습니다.','From '+start.replace('T','t')+'. With both lifts closed, the stairs still work.',start+'からの場合です。エレベーターが2基とも止まっても階段で行けます。')}))
-    heads.forEach((h,i)=>h.textContent=[T('막힌 곳','Closed','止まる場所'),T('끊긴 방','Cut off','行けない'),T('멀어진 방','Longer way','遠くなる')][i])
+    heads.forEach((h,i)=>h.textContent=[T('막힌 곳','Closed','止まる場所'),T('막힌 방','Cut off','行けない'),T('우회할 방','Longer way','遠くなる')][i])
     for(const [key,{button,cells}] of rows){
       const r=key?ranked.find(r=>r.name===key):{lost:0,longer:0}
       button.setAttribute('aria-pressed',key===closed)
@@ -186,7 +186,7 @@
       bad=true
       head=T(place(stop)+'에서 막힙니다','Blocked in '+place(stop).replace('T','t'),place(stop)+'で止まります')
       const open=c.reopeningOptions(from,to,{closed:shut,flat})
-      if(open.length) text=(open.length>1?T('다시 열면 ','If reopened: ','再開すれば: '):T('다시 열면 가는 길은 ','The way if reopened: ','再開後の経路: '))+open.map(o=>num(c.measure(c.route(from,to,{closed:shut.filter(s=>!o.reopen.includes(s)),flat})).metres)+' m ('+o.reopen.map(name).join(' + ')+')').join(' · ')
+      if(open.length) text=(open.length>1?T('다시 열면 ','If reopened: ','再開すれば: '):T('다시 열면 ','The way if reopened: ','再開後の経路: '))+open.map(o=>num(c.measure(c.route(from,to,{closed:shut.filter(s=>!o.reopen.includes(s)),flat})).metres)+' m ('+o.reopen.map(name).join(' + ')+')').join(' · ')
     }else{
       const now=c.measure(path).metres,then=c.measure(usual).metres
       head=now>then?num(then)+' m → '+num(now)+' m':distance(path)

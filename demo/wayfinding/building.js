@@ -281,7 +281,7 @@ function roomPanel() {
         `職員用の${staff}か所は数えていません。`,
       ),
     T(
-      "거리에는 두 방 안에서 걷는 길이가 들어 있지 않습니다.",
+      "두 방 안에서 걷는 거리는 제외했습니다.",
       "Distances leave out the walk inside the two rooms.",
       "距離に2つの部屋の中を歩く分は含みません。",
     ),
@@ -383,7 +383,7 @@ function advice(issue, width) {
           `幅の記録なし → ${need} 以上か測ってください`,
         ),
       lift: () =>
-        T("다시 움직이면 열림", "opens when it runs again", "動けば通れます"),
+        T("운행을 재개하면 통행 가능", "opens when it runs again", "動けば通れます"),
     }[issue.type]?.() ?? barrierText(g, issue, width)
   );
 }
@@ -417,7 +417,7 @@ function roomRow(row, expanded, p) {
               : state === "staff"
                 ? T("직원 구역", "staff only", "職員用")
                 : state === "ask"
-                  ? T("재 봐야 함", "measure first", "要計測")
+                  ? T("실측 필요", "measure first", "要計測")
                   : T("막힘", "blocked", "通れない"),
       }),
       extra > 0
@@ -482,7 +482,7 @@ function roomRow(row, expanded, p) {
           {},
           el("span", {
             className: "note",
-            textContent: T("드나들기", "Access", "出入り"),
+            textContent: T("출입 조건", "Access", "出入り"),
           }),
           access,
         ),
@@ -546,7 +546,7 @@ const why = {
     ),
   "missing-space": () =>
     T(
-      "옆 공간 기록 부족",
+      "인접 공간 정보 부족",
       "no room recorded on one side",
       "隣の空間の記録が足りない",
     ),
@@ -561,9 +561,9 @@ const why = {
   "no-geometry": () =>
     T("문 형상 없음", "the door has no shape", "扉の形状がない"),
   level: () =>
-    T("층을 정할 수 없음", "its floor is unclear", "階を特定できない"),
+    T("층을 확인할 수 없음", "its floor is unclear", "階を特定できない"),
   orientation: () =>
-    T("문 방향 불명확", "its direction is unclear", "扉の向きが不明"),
+    T("문 방향을 알 수 없음", "its direction is unclear", "扉の向きが不明"),
 };
 const origin = (source) =>
   ({
@@ -617,7 +617,7 @@ function doorPanel() {
             style: "padding: 14px 8px",
             textContent: all.length
               ? T(
-                  "걸리는 문이 없습니다.",
+                  "조건에 걸리는 문이 없습니다.",
                   "No door stands out.",
                   "問題のある扉はありません。",
                 )
@@ -1119,7 +1119,7 @@ function legend(doors) {
       rows.some((r) => stateOf(r) === "ask") && [
         "color-mix(in srgb, var(--warm) 25%, var(--room))",
         "",
-        T("재 봐야 아는 방", "Room to measure for", "計測が必要な部屋"),
+        T("문 폭을 확인할 방", "Room to measure for", "計測が必要な部屋"),
       ],
     states.includes("narrow") && [
       "var(--bad)",
@@ -1450,7 +1450,7 @@ $("csv").onclick = () => {
       {
         open: T("갈 수 있음", "reachable", "行ける"),
         staff: T("직원 구역", "staff only", "職員用"),
-        ask: T("재 봐야 함", "measure first", "要計測"),
+        ask: T("실측 필요", "measure first", "要計測"),
         shut: T("막힘", "blocked", "通れない"),
       }[stateOf(row)],
       row.walk,

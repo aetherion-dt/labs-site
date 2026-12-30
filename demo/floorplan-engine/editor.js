@@ -9,9 +9,9 @@ function startEditor(first='clinic',traveller='wheelchair'){
   const examples=()=>[
     [T('예시','Examples','サンプル'),[
       ['clinic',T('작은 의원','Small clinic','小さな診療所')],
-      ['six',T('방 여섯 개: 돌기 좁은 방','Six rooms: a tight turn','6部屋: 曲がりにくい部屋')],
-      ['six-block',T('방 여섯 개: 길을 막는 가구','Six rooms: furniture in the way','6部屋: 道をふさぐ家具')],
-      ['six-step',T('방 여섯 개: 길마다 단차','Six rooms: a step on every way','6部屋: どの道にも段差')]]],
+      ['six',T('방 6개 · 회전 공간 부족','Six rooms: a tight turn','6部屋: 曲がりにくい部屋')],
+      ['six-block',T('방 6개 · 가구가 막는 길','Six rooms: furniture in the way','6部屋: 道をふさぐ家具')],
+      ['six-step',T('방 6개 · 문턱이 있는 길','Six rooms: a step on every way','6部屋: どの道にも段差')]]],
     [T('잘못 그린 의원','Clinic with a fault','誤りのある診療所'),[
       ['clinic-offset',T('벽에서 떨어진 문','A door beside its wall','壁からずれたドア')],
       ['clinic-repeat',T('두 번 그린 문','A door entered twice','二重に描いたドア')],
@@ -172,7 +172,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
       const r=ready&&limits&&analyze(plan,nameAt(from),nameAt(to),flat,limits),n=plan.rooms.length
       const reached=r?n-r.blocked.length-r.isolated.length:0,open=r&&openQuestions(plan,nameAt(from),nameAt(to),flat,limits,r)
       rooms.textContent=r?reached+(open.rooms.length?'+':'')+' / '+n:'–'
-      rooms.title=open&&open.rooms.length?T('적어도 '+reached+'곳, 나머지는 재 봐야 압니다','At least '+reached+'. The rest must be measured.','少なくとも'+reached+'室、残りは計測が必要です'):''
+      rooms.title=open&&open.rooms.length?T('적어도 '+reached+'곳, 나머지는 실측 필요','At least '+reached+'. The rest must be measured.','少なくとも'+reached+'室、残りは計測が必要です'):''
       rooms.className=r&&reached<n?'warm-text':''
       way.textContent=r?(r.path?metres(r.length):open.path?T('모름','unsure','不明'):T('없음','none','なし')):'–'
       way.className=r&&!r.path?open.path?'warm-text':'bad-text':''
@@ -222,7 +222,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     // Wider than that nobody knows, as long as a door on the way is not measured.
     const exempt=unrecorded(analyze(plan,nameAt(from),nameAt(to),flat,{...rest,minWidthMm:most}))
     const hope=exempt.size?widthSteps(plan,nameAt(from),nameAt(to),flat,{...rest,exempt}).at(-1):null
-    if(hope) add(share(hope.upTo),T('재 봐야 함','measure first','要計測'),'ask')
+    if(hope) add(share(hope.upTo),T('측정 필요','measure first','要計測'),'ask')
     add(100,T('길 없음','no way','経路なし'),'none')
   }
   // Try a set of repairs. Positions stay while values change; furniture goes
@@ -236,7 +236,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
   }
   // Something was never recorded: the next step is to enter it, not to guess it.
   const unsure=({item})=>unrecorded(result).has(item)
-  const askText=({item})=>result.causes.get(item).some(c=>c.kind==='unknownWidth')?T('폭 넣기','Enter the width','幅を入れる'):T('입력하기','Enter it','入力する')
+  const askText=({item})=>result.causes.get(item).some(c=>c.kind==='unknownWidth')?T('폭 입력','Enter the width','幅を入れる'):T('입력하기','Enter it','入力する')
   function enter({item}){
     const wide=result.causes.get(item).some(c=>c.kind==='unknownWidth')
     choose({kind:'door',i:plan.doors.indexOf(item)})
@@ -295,7 +295,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(!plan.rooms.length) return show(big(tool==='scale'?T('사진의 크기부터 맞춰 주세요','Set the scale of the picture','まず画像の縮尺を合わせてください'):T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
     if(!result){
       const stop=faults.find(f=>f.stops)
-      return show(big(T('도면부터 고쳐야 합니다','Fix the drawing first','先に図面を直してください'),'bad-text'),el('p',{textContent:faultText(plan,stop).text}))
+      return show(big(T('도면을 먼저 고쳐 주세요','Fix the drawing first','先に図面を直してください'),'bad-text'),el('p',{textContent:faultText(plan,stop).text}))
     }
     const chain=result.path&&[nameAt(from),...result.path.map(p=>p.to)].map(roomName).join(' → ')
     if(result.path){
@@ -307,7 +307,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     }
     if(asks.path){
       const [first]=asks.doors.map(item=>({item,kind:'door'})),more=asks.doors.length-1
-      return show(big(T('재 봐야 압니다','Measure first','計測が必要です'),'warm-text'),
+      return show(big(T('실측 필요','Measure first','計測が必要です'),'warm-text'),
         el('p',{textContent:itemText(plan,result,current().limits,first)+(more?T(' 외 '+more+'곳',' and '+more+' more','、ほか'+more+'か所'):'')}),
         el('button',{type:'button',className:'primary',textContent:askText(first),onclick:()=>enter(first)}))
     }
@@ -317,7 +317,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(door){
       const {item}=door,need=result.causes.get(item).find(c=>c.kind==='width').need
       compare.hidden=false
-      compare.textContent=doorNumber(plan.doors.indexOf(item))+' · '+T('문폭 비교','Compare widths','幅を比較')+' (+'+num(need-item.widthMm,3)+' mm)'
+      compare.textContent=doorNumber(plan.doors.indexOf(item))+' · '+T('문 폭 비교','Compare widths','幅を比較')+' (+'+num(need-item.widthMm,3)+' mm)'
       compare.onclick=()=>compareDoor(item,need)
     }
     const fault=apart&&faults.length?faultText(plan,faults[0]):null,mended=fault?.fix&&repair(plan,faults[0])
@@ -336,7 +336,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
       const next=analyze(shut,nameAt(from),nameAt(to),flat,limits),more=next.path&&next.length-result.length
       return el('li',{},el('span',{textContent:doorName(plan,plan.doors.indexOf(d))}),
         next.path?el('b',{textContent:metres(next.length)+' (+'+metres(more)+')'})
-          :openQuestions(shut,nameAt(from),nameAt(to),flat,limits,next).path?el('b',{className:'warm-text',textContent:T('재 봐야 함','measure first','要計測')}):el('b',{className:'bad-text',textContent:T('다른 길 없음','no other way','ほかの経路なし')}))
+          :openQuestions(shut,nameAt(from),nameAt(to),flat,limits,next).path?el('b',{className:'warm-text',textContent:T('측정 필요','measure first','要計測')}):el('b',{className:'bad-text',textContent:T('다른 길 없음','no other way','ほかの経路なし')}))
     }))
   }
 
@@ -366,7 +366,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
       for(const {items,opened} of repairPlan(plan,nameAt(from),flat,limits)){
         items.forEach(({item})=>seen.add(item))
         const open=items.find(unsure),known=items.some(i=>!unsure(i)),text=items.map(i=>itemText(plan,result,limits,i)).join('\n')
-        row(text,open?T(list(opened)+'에 갈 수 있는지는 재 봐야 압니다','measure to know about '+list(opened),list(opened)+'へ行けるかは計測が必要'):opens(opened),
+        row(text,open?T(list(opened)+'에 갈 수 있는지는 실측 필요','measure to know about '+list(opened),list(opened)+'へ行けるかは計測が必要'):opens(opened),
           known?T('고쳐 보기','Try it','直してみる'):askText(open),()=>known?applyAll(items):enter(open),'',!known)
       }
       for(const i of improvements(plan,nameAt(from),nameAt(to),flat,limits)){
@@ -381,7 +381,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
       el('div',{},...title.split('\n').map(t=>el('div',{className:cls??'',textContent:t})),detail&&el('small',{className:open?'warm-text':'good-text',textContent:'→ '+detail})),
       el('button',{type:'button',textContent:label,onclick:act}))))
     if(!list_.length&&plan.rooms.length) box.append(el('li',{},el('span',{className:'good-text',textContent:
-      T('도면에 잘못이 없고, 모든 방에 갈 수 있습니다.','The drawing has no fault and every room can be reached.','図面に誤りはなく、すべての部屋へ行けます。')})))
+      T('도면 오류가 없고 모든 방이 연결됩니다.','The drawing has no fault and every room can be reached.','図面に誤りはなく、すべての部屋へ行けます。')})))
     if(focused) (box.querySelector('button')??map).focus({preventScroll:true})
   }
   $('all').onclick=()=>{
@@ -485,7 +485,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(!thing){
       const step=picture?{room:'2/3 · ',door:'3/3 · '}[tool]??'':''
       box.replaceChildren(...(tool==='pick'?[head]:[]),hint(step+{
-        pick:plan.rooms.length?T('문을 끌어 옮기거나, 눌러서 폭을 바꿔 보세요.','Drag a door to move it, or press it to change its width.','ドアをドラッグして動かすか、押して幅を変えてみてください。')
+        pick:plan.rooms.length?T('문을 끌어 옮기세요. 문을 누르면 폭을 바꿀 수 있습니다.','Drag a door to move it, or press it to change its width.','ドアをドラッグして動かすか、押して幅を変えてみてください。')
           :T('‘방’을 고르고 도면 위에서 끌어 그리세요.','Choose “Room” and drag on the sheet.','「部屋」を選び、図面の上でドラッグしてください。'),
         room:T('방의 한쪽 모서리에서 반대쪽까지 끄세요. 벽 두께의 가운데까지 그리면 이웃한 방과 저절로 붙습니다.','Drag from one corner of a room to the opposite one, up to the middle of its walls. Neighbours snap together.','部屋の角から反対の角までドラッグしてください。壁の中心まで描くと、隣の部屋と自動でつながります。'),
         door:T('두 방 사이의 벽을 누르면 문이 놓입니다.','Press a wall between two rooms to place a door.','2つの部屋の間の壁を押すとドアを置けます。'),

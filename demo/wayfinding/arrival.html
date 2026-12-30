@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title data-ko="도착과 퇴장 · Wayfinding" data-ja="到着と退場 · Wayfinding">
+    <title data-ko="방문과 출차 · Wayfinding" data-ja="到着と退場 · Wayfinding">
       Arrivals and departures · Wayfinding
     </title><script defer src="/visits.js"></script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Aetherion Open Source"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:title" content="Compare arrivals and exits · 입장·퇴장 흐름 비교"><meta property="og:description" content="Where do queues form? Play the scenario and follow people as they arrive and leave. 사람들이 어디서 기다릴까요?"><meta property="og:url" content="https://labs.atrn.ai/demo/wayfinding/arrival.html"><meta property="og:image" content="https://labs.atrn.ai/cards/wayfinding-arrival.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Compare arrivals and exits · 입장·퇴장 흐름 비교"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Where do queues form? Play the scenario and follow people as they arrive and leave. 사람들이 어디서 기다릴까요?"><link rel="canonical" href="https://labs.atrn.ai/demo/wayfinding/arrival.html">
     <meta
@@ -225,14 +225,14 @@
     <header class="mast"></header>
     <main>
       <h1
-        data-ko="회의 시간에 맞춰 도착할 수 있을까"
+        data-ko="회의 시간에 맞춰 도착할 수 있을까요?"
         data-ja="会議の時間に間に合うか"
       >
         Will everyone reach the meeting on time?
       </h1>
       <p
         class="lead"
-        data-ko="주차면에서 회의실까지, 합성 방문자 240명이 어디에서 기다리는지 봅니다."
+        data-ko="주차장에서 회의실까지 모의 방문자 240명이 어디서 기다리는지 확인하세요."
         data-ja="駐車場から会議室まで、合成した来客240人がどこで待つかを見ます。"
       >
         From the parking bay to the meeting room: where 240 synthetic visitors
@@ -245,7 +245,7 @@
           id="policies"
           class="choices outcomes"
           role="group"
-          data-label="방문객을 받는 방식|How visitors are received|受け入れ方"
+          data-label="방문 접수 방식|How visitors are received|受け入れ方"
         ></div>
         <div
           id="lanePick"
@@ -292,7 +292,7 @@
         </div>
         <div class="stack">
           <section class="card">
-            <h2 data-ko="한 명이 쓰는 시간" data-ja="1人にかかる時間">
+            <h2 data-ko="방문자별 소요 시간" data-ja="1人にかかる時間">
               Where one trip spends its time
             </h2>
             <div id="pickRow">
@@ -322,7 +322,7 @@
               style="margin-top: 10px"
             ></button>
             <details>
-              <summary data-ko="세 방식의 숫자" data-ja="3つの方式の数値">
+              <summary data-ko="접수 방식별 결과 비교" data-ja="3つの方式の数値">
                 The numbers side by side
               </summary>
               <div class="scroll">
@@ -331,10 +331,10 @@
                     <tr>
                       <th data-ko="방식" data-ja="方式">Way</th>
                       <th data-ko="중앙값" data-ja="中央値">Median</th>
-                      <th data-ko="90%가 이 안에" data-ja="90%がこの時間内">
+                      <th data-ko="90%가 도착하기까지" data-ja="90%がこの時間内">
                         90% within
                       </th>
-                      <th data-ko="승강기 대기" data-ja="エレベーター待ち">
+                      <th data-ko="평균 승강기 대기" data-ja="エレベーター待ち">
                         Lift wait
                       </th>
                       <th data-ko="지각" data-ja="遅刻">Late</th>
@@ -346,7 +346,7 @@
                 </table>
               </div>
               <small
-                data-ko="시간은 도착한 사람만 셉니다. 거절되거나 승인이 만료된 사람은 접수에서 돌아갑니다."
+                data-ko="도착한 방문자만 소요 시간에 포함합니다. 거절되거나 승인이 만료된 사람은 접수에서 돌아갑니다."
                 data-ja="時間は到着した人だけを数えます。拒否や期限切れの人は受付で引き返します。"
                 >Times count only those who arrived. Refused and expired
                 visitors turn back at reception.</small
@@ -369,14 +369,14 @@
               ><input id="pace" type="range" min="0.6" max="1.8" step="0.1"
             /></label>
             <label class="slide wide"
-              ><span data-ko="정시로 보는 시간" data-ja="時間内とみなす長さ"
+              ><span data-ko="정시 도착 기준" data-ja="時間内とみなす長さ"
                 >On time means within</span
               ><strong id="deadlineText"></strong
               ><input id="deadline" type="range" min="5" max="25" step="1"
             /></label>
             <label class="field"
               ><span
-                data-ko="주차 구역, 승강기까지"
+                data-ko="주차 후 승강기까지 거리"
                 data-ja="駐車区画と昇降機まで"
                 >Parking, walk to lift</span
               ><select id="distance"></select
@@ -387,7 +387,7 @@
             ></label>
             <label class="field wide"
               ><span
-                data-ko="한 팀이 차지하는 승강기 자리"
+                data-ko="팀당 승강기 탑승 공간"
                 data-ja="1組が使うエレベーターの場所"
                 >Lift space per party</span
               ><select id="units"></select
@@ -395,7 +395,7 @@
             <small id="tripNote" class="wide" hidden></small>
             <details class="wide">
               <summary
-                data-ko="합성 집계로 속도 맞추기"
+                data-ko="모의 집계값으로 시간 조정"
                 data-ja="合成集計で速さを合わせる"
               >
                 Set speeds from a synthetic total
@@ -412,7 +412,7 @@
                 <button
                   id="sampleStats"
                   type="button"
-                  data-ko="예시 합계 쓰기"
+                  data-ko="예시 값 적용"
                   data-ja="サンプルの合計を使う"
                 >
                   Use the example
@@ -497,32 +497,32 @@
               Change the conditions
             </h2>
             <label class="field wide"
-              ><span data-ko="들어온 방식" data-ja="入ったときの方式"
+              ><span data-ko="방문 접수 방식" data-ja="入ったときの方式"
                 >How they came in</span
               ><select id="way"></select
             ></label>
             <label class="field"
-              ><span data-ko="회의가 끝나는 때" data-ja="会議が終わる時"
+              ><span data-ko="회의 종료 시점" data-ja="会議が終わる時"
                 >Meetings end after</span
               ><select id="meeting"></select
             ></label>
             <label class="field"
-              ><span data-ko="끝나는 시각 차이" data-ja="終了時刻のばらつき"
+              ><span data-ko="회의 종료 시각 차이" data-ja="終了時刻のばらつき"
                 >Spread over</span
               ><select id="spread"></select
             ></label>
             <label class="field"
-              ><span data-ko="여는 차로" data-ja="開く車線">Open lanes</span
+              ><span data-ko="운영할 출구 차로" data-ja="開く車線">Open lanes</span
               ><select id="lanes"></select
             ></label>
             <label class="field"
-              ><span data-ko="한 대 정산 시간" data-ja="1台の精算時間"
+              ><span data-ko="차량 한 대당 정산 시간" data-ja="1台の精算時間"
                 >Payment per car</span
               ><select id="service"></select
             ></label>
             <label class="field wide"
               ><span
-                data-ko="램프에 설 수 있는 차"
+                data-ko="램프 대기 가능 대수"
                 data-ja="スロープに並べる台数"
                 >Cars the ramp can hold</span
               ><select id="ramp"></select
@@ -538,10 +538,10 @@
                     <th data-ko="최대 대기" data-ja="最大待ち">
                       Longest queue
                     </th>
-                    <th data-ko="90%가 이 안에" data-ja="90%がこの時間内">
+                    <th data-ko="90%가 나가기까지" data-ja="90%がこの時間内">
                       90% out within
                     </th>
-                    <th data-ko="램프가 넘친 시간" data-ja="スロープ超過の時間">
+                    <th data-ko="램프 밖 대기 발생 시간" data-ja="スロープ超過の時間">
                       Ramp full for
                     </th>
                   </tr>
@@ -555,7 +555,7 @@
       </div>
       <footer>
         <p
-          data-ko="방문자, 권한, 승강기 시간표, 정산 시간은 모두 만든 값입니다. 실제 건물의 운영 예측이나 접근성 판정에 쓸 수 없습니다."
+          data-ko="방문자와 출입 권한, 승강기 운행 시각, 정산 시간은 모두 모의 값입니다. 실제 건물의 운영 예측이나 접근성 판정에 쓸 수 없습니다."
           data-ja="来客、権限、エレベーターの時刻、精算時間はすべて作った値です。実際の建物の運用予測やバリアフリーの判定には使えません。"
         >
           Visitors, approvals, lift timetables and payment times are all made
@@ -563,11 +563,11 @@
           accessibility.
         </p>
         <details>
-          <summary data-ko="쓴 가정" data-ja="使った仮定">
+          <summary data-ko="계산에 사용한 가정" data-ja="使った仮定">
             Assumptions used
           </summary>
           <p
-            data-ko="방문자는 고정된 난수로 한 번 만들어 세 방식에 똑같이 넣습니다. 도착 간격은 지수분포, 걷는 속도는 기준의 85~115%입니다. 주차장 승강기는 60초마다 8명을 태웁니다. 업무층 승강기는 두 대가 90초마다 함께 12명을, 번갈아 출발하면 45초마다 6명을 태웁니다. 접수 창구는 3곳이고 한 사람에 32~60초가 걸립니다. 미리 승인된 사람의 QR 확인은 8초입니다. ‘섞임’은 사전 승인 70%, 담당자 확인 24%, 거절 6%이고, 담당자의 답이 180초를 넘으면 만료됩니다."
+            data-ko="세 방식 모두 같은 모의 방문자와 도착 시각으로 비교합니다. 도착 간격은 지수분포, 걷는 속도는 기준의 85~115%입니다. 주차장 승강기는 60초마다 8명을 태웁니다. 업무층 승강기는 두 대가 90초마다 함께 12명을, 번갈아 출발하면 45초마다 6명을 태웁니다. 접수 창구는 3곳이고 한 사람에 32~60초가 걸립니다. 미리 승인된 사람의 QR 확인은 8초입니다. ‘혼합’은 사전 승인 70%, 담당자 확인 24%, 거절 6%이고, 담당자의 답이 180초를 넘으면 만료됩니다."
             data-ja="来客は固定した乱数で一度だけ作り、3つの方式に同じように使います。到着間隔は指数分布、歩く速さは基準の85～115%です。駐車場のエレベーターは60秒ごとに8人を運びます。業務階のエレベーターは2台が90秒ごとに一緒に12人、交互なら45秒ごとに6人を運びます。受付窓口は3つで、1人に32～60秒かかります。事前承認済みの人のQR確認は8秒です。「混在」は事前承認70%、担当者確認24%、拒否6%で、担当者の返事が180秒を超えると期限切れになります。"
           >
             Visitors are drawn once from a fixed seed and used unchanged for all
@@ -580,7 +580,7 @@
             later than 180 s expires.
           </p>
           <p
-            data-ko="한 팀이 차 한 대로 옵니다. 회의가 끝난 시각과 도착한 시각 중 늦은 때에 출발하고, 돌려보내진 팀은 바로 돌아갑니다. 정산 중인 차는 대기에 넣지 않으며, 램프가 차면 그 밖에서 기다립니다."
+            data-ko="한 팀이 차 한 대로 옵니다. 회의가 끝난 시각과 도착한 시각 중 늦은 때에 출발하고, 입장하지 못한 팀은 바로 돌아갑니다. 정산 중인 차는 대기에 넣지 않으며, 램프가 차면 그 밖에서 기다립니다."
             data-ja="1組が車1台で来ます。会議の終了と到着のうち遅い時刻に出発し、引き返した組はすぐ戻ります。精算中の車は待ちに数えず、スロープが埋まるとその外で待ちます。"
           >
             Each party comes in one car and leaves at the end of the meeting or

@@ -19,6 +19,19 @@ function checkTrip(edges,from,to,need,error){
     // Where somebody of this width stops for certain.
     stop:checks.findIndex(c=>c.state==='fail'),first:checks.findIndex(c=>c.state!=='pass')}
 }
+// Search recorded openings only. No hypothetical widening or uncertain edges.
+function widthOption(record,start,end,need,error,preferred){
+  const clear=record.filter(d=>checkDoor(d,need,error).state==='pass')
+  const to=room=>checkTrip(clear,start,room,need,error)
+  const direct=to(end)
+  if(direct?.path.length) return {room:end,trip:direct}
+  const other=preferred&&to(preferred)
+  if(other?.path.length) return {room:preferred,trip:other}
+  const first=clear.find(d=>d.a===start||d.b===start)
+  if(!first) return null
+  const room=first.a===start?first.b:first.a
+  return {room,trip:to(room)}
+}
 // Every other room, seen from one of them.
 function reachable(edges,rooms,from,need,error){
   return rooms.filter(r=>r!==from).map(room=>({room,trip:checkTrip(edges,from,room,need,error)}))
@@ -67,4 +80,4 @@ function checkReadings(edges,readings,need,error){
       back:!!before&&before[1]===to&&from!==to&&until-before[0]<=4}
   })
 }
-if(typeof module!=='undefined') module.exports={checkDoor,checkTrip,reachable,widenOne,measureFirst,widthLimits,checkReadings}
+if(typeof module!=='undefined') module.exports={widthOption,checkDoor,checkTrip,reachable,widenOne,measureFirst,widthLimits,checkReadings}

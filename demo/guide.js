@@ -64,7 +64,7 @@
   "급식실 담당자",
   "후드를 언제 켜야 조리실에 남는 입자가 줄어들까요?",
   "2D 분석을 누른 뒤 후드 지연을 5분에서 0분으로 옮겨 보세요.",
-  "60분 최고 농도가 306에서 187 µg/m³로 낮아집니다. 초록은 후드가 잡은 입자, 주황은 실내에 남은 입자, 파랑은 환기 공기입니다. 모형으로 계산한 값입니다.",
+  "60분 동안의 최고 농도가 306에서 187 µg/m³로 낮아집니다. 초록은 후드가 잡은 입자, 주황은 실내에 남은 입자, 파랑은 환기 공기입니다. 모형으로 계산한 값입니다.",
   "flatView",
   "/demo/building-failure-lab/",
   "/ko/building-failure-lab/"
@@ -99,7 +99,7 @@
  "/demo/building-failure-lab/index.html": [
   "시설 담당자",
   "환기팬 두 대가 멈추면 어느 방부터 환기가 돌아올까요?",
-  "재생을 누르고, 25분이 지나면 기동 실패로 바꿔 영향 인원을 비교하세요.",
+  "재생을 누르세요. 25분이 지나면 기동 실패로 바꿔 몇 명이 영향을 받는지 비교하세요.",
   "예비 팬이 돌면 25분부터 북측 방에 바깥공기가 들어와 영향 인원이 32명으로 줄어듭니다. 돌지 않으면 50분까지 72명입니다. 주황색은 사람이 있는데 바깥공기가 끊긴 방입니다.",
   "play",
   "/ko/building-failure-lab/",
@@ -143,9 +143,9 @@
  ],
  "/demo/building-gym/lighting/index.html": [
   "조명 관리자",
-  "빈 구역과 햇빛이 드는 구역의 조명을 줄이면 하루 전력이 얼마나 달라질까요?",
+  "빈 곳과 햇빛이 드는 곳의 조명을 낮추면 하루 전력량이 얼마나 달라질까요?",
   "조명 정책에서 시간 예약과 재실 + 일광을 번갈아 고르고, 층별 점등 분포에서 구역을 하나 누르세요.",
-  "정책마다 하루 전력량이 막대로 나오고, 구역을 누르면 그 밝기가 된 이유가 보입니다. 재실 미상을 켜면 비었는지 알 수 없는 구역은 불을 끄지 않습니다.",
+  "막대그래프로 제어 방식별 하루 전력량을 비교하세요. 구역을 누르면 밝기가 달라진 이유를 볼 수 있습니다. 재실 미상을 켜면 비었는지 알 수 없는 구역은 불을 끄지 않습니다.",
   "mode",
   "/demo/building-gym/",
   "/ko/building-gym/"
@@ -180,7 +180,7 @@
  "/demo/building-gym/lighting/twin.html": [
   "조명 관리자",
   "햇빛이 드는 만큼 조명을 줄일 수 있는 방은 어디일까요?",
-  "안내 따라 체험하기를 누르거나, 공간별 절감 지도에서 방을 하나 고르세요.",
+  "‘따라 해보기’를 누르거나 ‘공간별 절감 지도’에서 방을 하나 고르세요.",
   "창가 쪽과 안쪽의 조명 출력이 따로 나오고, 자연광에 맞춰 줄일 때와 아닐 때의 하루 전력량을 비교합니다. 도면은 실제 건물이고 사람과 조명은 가상입니다.",
   "startWalk",
   "/demo/building-gym/lighting/",
@@ -216,7 +216,7 @@
  "/demo/elevator-lab/campus/peak.html": [
   "시설 기획자",
   "구역을 나누면 어느 층이 덜 기다릴까요?",
-  "층당 40명과 200명을 바꿔 가며 두 방식의 대기를 비교하세요.",
+  "층당 40명과 200명을 바꿔 가며 두 방식의 대기 시간을 비교하세요.",
   "48층에 층당 40명이면 2–13층만 빨리 타고, 건물 전체의 95%가 타는 시간은 1분 14초에서 2분 32초로 늘어납니다. 층당 200명인 과부하에서는 18분 2초에서 14분 15초로 줄어듭니다.",
   "staff",
   "/demo/elevator-lab/campus/",
@@ -244,7 +244,7 @@
   "시설 담당자",
   "지금 확인할 층은 어디일까요?",
   "‘미상’인 층을 누르고 ‘현장에서 확인하기’를 누르세요.",
-  "미상은 비어 있다는 뜻이 아니라 센서만으로 인원을 정할 수 없다는 뜻입니다. 위의 역할을 바꾸면 같은 시각이 그 역할에 맞게 보입니다. 인원은 실험용으로 만든 값입니다.",
+  "‘미상’은 센서 정보만으로 몇 명이 있는지 알 수 없는 상태입니다. 빈방으로 보지 마세요. 화면 위에서 역할을 바꿔 같은 시각의 정보를 비교하세요. 인원은 실험용으로 만든 값입니다.",
   "levels",
   "/demo/occupancy-engine/",
   "/ko/occupancy-engine/"
@@ -253,7 +253,7 @@
   "관제 담당자",
   "센서가 끊긴 층은 어디일까요?",
   "‘다음’을 눌러 인원을 모르는 구역이 많은 층부터 보세요.",
-  "한 층은 18구역입니다. ‘미상 18곳’이면 층 전체가 끊긴 것이므로 구역보다 층 통신 장비를 먼저 확인합니다. 인원은 실험용으로 만든 값입니다.",
+  "각 층은 18개 구역으로 나뉩니다. ‘미상 18곳’이면 층 전체가 끊긴 것이므로 구역보다 층 통신 장비를 먼저 확인합니다. 인원은 실험용으로 만든 값입니다.",
   "next",
   "/demo/occupancy-engine/campus/",
   "/ko/occupancy-engine/"
@@ -278,7 +278,7 @@
  ],
  "/demo/room-intelligence/campus/campus.html": [
   "입주사 직원",
-  "600실 중 빈방은 어디일까요?",
+  "회의실 600개 중 어디가 비어 있을까요?",
   "‘시작’과 ‘이용 시간’, ‘인원’을 고르세요.",
   "처음 조건에서는 ‘예약 가능 400 / 600실’입니다. 추천한 방의 ‘예약 정보 확인’을 누르면 예약을 연습할 수 있습니다. 방과 예약은 실험용으로 만든 것입니다.",
   "start",
@@ -306,7 +306,7 @@
  "/demo/room-intelligence/index.html": [
   "회의실 관리자",
   "예약자가 오지 않으면 언제 방을 다시 열까요?",
-  "‘해제 유예 시간’을 10분보다 길게 옮겨 보세요.",
+  "‘예약을 풀기 전 대기 시간’을 10분보다 길게 설정해 보세요.",
   "센서가 멈춘 방은 해제하지 않는 ‘장애 시 보류’에서 10분을 14분으로 늘리면, 되찾는 시간은 50분에서 46분으로 줄고, 늦게 온 팀의 방을 잘못 해제하는 일은 1건에서 0건이 됩니다. ‘실측 하루’에서는 실제 사무실의 하루 기록으로 같은 시험을 합니다.",
   "g",
   "/ko/room-intelligence/",
@@ -475,7 +475,7 @@
  <div class="anchor"><nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}?lang=${lang}">${arrow}${ui('에테리온 오픈소스', 'Aetherion Open Source', 'エテリオンの<wbr>オープンソース')}</a><i class="sep"></i><a class="up" href="${parent}">${ui(...places[up]||['프로젝트 소개','Project','概要'])}</a></div>
  <div class="langtools"><span class="pick"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select></span><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav></div>
  ${titled?'':`<div class="intro"><div class="lead"><${tag}>${topic}</${tag}><p>${action}</p></div></div>`}
- <div id="more" hidden>${titled?`${named?'':`<strong>${topic}</strong>`}<p>${action}</p>`:''}<b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui('첫 조작 위치 보기 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
+ <div id="more" hidden>${titled?`${named?'':`<strong>${topic}</strong>`}<p>${action}</p>`:''}<b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui('시작할 곳으로 이동 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
  const more=shadow.getElementById('more')
  // A restored tab and a direct link can both start on a secondary study.
