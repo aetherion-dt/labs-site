@@ -93,3 +93,39 @@
  })
  addEventListener('hashchange',()=>{if(location.hash==='#demos')show()})
 })()
+
+// Remember the selected set when returning from a replay. Without JS both
+// lists stay accessible as ordinary links.
+;(()=>{
+ function init(){
+  const root=document.getElementById('replays')
+  const nav=root?.querySelector('.studyOptions')
+  if(!nav)return
+  const options=[...nav.querySelectorAll('button[aria-controls]')]
+  function show(key){
+   for(const button of options){
+    const id=button.getAttribute('aria-controls')
+    const selected=key===id
+    button.setAttribute('aria-pressed',String(selected))
+    document.getElementById(id).hidden=!selected
+   }
+  }
+  function read(){
+   let saved
+   try{saved=sessionStorage.getItem('recordings')}catch{}
+   const path=location.hash.slice(1)
+   if(['experiments','observations'].includes(path))show(path)
+   else show(saved==='experiments'?saved:'observations')
+  }
+  nav.hidden=false
+  read()
+  for(const b of options)b.addEventListener('click',()=>{
+   const key=b.getAttribute('aria-controls')
+   show(key)
+   try{sessionStorage.setItem('recordings',key)}catch{}
+  })
+  addEventListener('hashchange',read)
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
+ else init()
+})()

@@ -1,0 +1,17 @@
+Aetherion Open City · Kitakyushu
+https://github.com/aetherion-dt/open-city-oss/tree/main/experiments/kitakyushu
+
+
+**Foot traffic.** [Kitakyushu City’s Kokura pedestrian survey](https://data.bodik.jp/dataset/401005_hokousyatsuukoutyousa), fiscal 2025, station workbook, CC BY. The city counts for 50 minutes and scales to one hour. Survey totals for sites 1 and 2 take precedence over rounded subcounts. Directions follow the survey sketch. The third sheet has an older year in the tab name. The survey description and date in the table both give 4 November 2025. There are 375 observations on 2, 3 and 4 November. Only sites 6, 11 and 12 have evening observations. Coordinates and bearings were manually approximated from the survey sketch. Counts can include repeated crossings. They do not measure unique visitors, route choice or ad impressions.
+
+**District heating and cooling.** Wei Liao, Xiaoyu Jin and Yanxue Li, [20-year Data of Energy Station at Kitakyushu Campus, v2](https://doi.org/10.6084/m9.figshare.24978645.v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See also the [dataset paper](https://doi.org/10.1038/s41597-024-04244-6). The extractor checks all 61,320 hourly observations in the seven 2018 workbooks. The signed load agrees with (supply °C − return °C) × flow in m³/h × 7/6 to within 0.000001 kW before rounding. The sample keeps 216 rows for three series on 24 January, 18 July and 4 August. This check verifies consistency with the source calculation. It cannot validate the physical sensors or estimate electricity savings.
+
+Building associations use the [KSRP campus guide](https://www.ksrp.or.jp/info/map.html) and the [University of Kitakyushu facilities map](https://www.kitakyu-u.ac.jp/env/lang-en/map.html). These are approximate name matches. The map does not establish meter coordinates or the extent served.
+
+| Source series | PLATEAU geometry used as a locator |
+| --- | --- |
+| Media building | bldg_fa1e6e94-6fac-4040-9ff3-7413964a0c42 |
+| GYM | bldg_7c9b3850-0a9d-4002-967f-f8573d8b5b45 |
+| Measurement building | bldg_32c8911b-934e-4378-9ac9-fcb03f1c9a70 |
+
+**City geometry.** Adapted from MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/faq/), Kitakyushu City, 2020 LOD1 buildings and 2023 roads and land use. The extractor reads Draco-compressed leaf tiles with the original geocentric offsets and converts them to local east/south coordinates. It simplifies roof or footprint rings, retains height, clips road, park and water polygons and flattens the ground. The two extracts contain 1,451 and 375 distinct building IDs. Some IDs have more than one component. Map shadows and the columns above the sites are illustrative. The map and measurement years differ.

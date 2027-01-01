@@ -320,11 +320,57 @@
   "stPeople",
   "/demo/room-intelligence/",
   "/ko/room-intelligence/"
+ ],
+ "/demo/building-gym/operations/office/index.html": [
+  "시설 관리자",
+  "불을 켜면 바로 밝아질까요?",
+  "A실의 12:40과 13:05를 눌러 점등 신호, 밝기 설정, 천장 조도를 비교하세요.",
+  "천장 센서에는 자연광과 조명이 함께 반영됩니다. 설정값만으로 실제 책상 위 밝기를 판단하기 어렵습니다.",
+  "stories",
+  "/demo/building-gym/operations/",
+  "/ko/building-gym/"
+ ],
+ "/demo/building-gym/lighting/workplane/index.html": [
+  "조명 관리자",
+  "책상을 높이면 구석도 밝아질까요?",
+  "80 cm에서 120 cm로 높인 뒤 가운데와 모서리의 측정값을 비교하세요.",
+  "높이에 따른 변화는 위치마다 다릅니다. 자연광 탭에서는 층 평균과 개별 지점의 차이를 따로 확인하세요.",
+  "levels",
+  "/demo/building-gym/lighting/",
+  "/ko/building-gym/"
+ ],
+ "/demo/building-failure-lab/air-replay/classroom/index.html": [
+  "학교 시설 관리자",
+  "창가와 반대편의 CO₂는 얼마나 달라졌을까요?",
+  "C 교실에서 맞통풍을 시작한 뒤 10분 동안 2구역과 5구역의 변화를 보세요.",
+  "각 센서가 기록한 변화량을 비교하세요. 교실 모형은 측정 위치를 설명하기 위한 예시입니다.",
+  "play",
+  "/demo/building-failure-lab/air-replay/",
+  "/ko/building-failure-lab/"
+ ],
+ "/demo/building-gym/operations/school/index.html": [
+  "학교 시설 관리자",
+  "같은 공조기를 쓰는 세 교실의 차이는?",
+  "13:45의 교실별 CO₂를 비교하세요. 전력량은 22실을 담당하는 공조기 전체 값입니다.",
+  "세 교실의 농도 차이와 공조기 전체의 전력량을 구분하세요. 개별 교실의 소비량은 측정되지 않았습니다.",
+  "events",
+  "/demo/building-gym/operations/",
+  "/ko/building-gym/"
+ ],
+ "/demo/city/kitakyushu/index.html": [
+  "도시·시설 운영자",
+  "같은 지점도 시간에 따라 어떻게 달라질까요?",
+  "역 앞과 캠퍼스 중 한 곳을 고른 뒤 재생하거나 비교 카드를 눌러 시점을 바꿔 보세요.",
+  "역 앞은 2025년의 방향별 통행량, 캠퍼스는 2018년의 냉난방 열 부하입니다. 연도와 단위가 달라 두 지역을 직접 비교할 수 없습니다.",
+  "play",
+  "/ko/city/",
+  "/ko/city/"
  ]
 }
  const key=location.pathname.replace(/\/$/,'/index.html')
  // Names of the pages that the bar leads back to.
  const places={
+  '/demo/building-gym/operations/':['통합 운영','Operations','建物運用'],
   '/demo/wayfinding/':['길찾기','Routes','経路'],
   '/demo/floorplan-engine/':['도면','Plans','図面'],
   '/demo/building-failure-lab/':['환기 장애','Fan outage','換気障害'],
@@ -385,23 +431,66 @@
  ["Meeting room manager", "Is anyone really in the booked room?", "Compare “R1” and “R78” under “Check now 3”.", "R78 has been empty for 12 minutes, so “Release simulated booking” is available. R1 lost its sensor at 10:05, so nobody can tell whether it is empty and the booking stays. “Visit (simulated)” shows how many people were in R1. The floor plan is a real building. People and bookings are made up for this experiment. Only the CO₂ under “Recorded CO₂” comes from a real sensor.", "会議室の管理者", "予約された部屋に本当に人はいる？", "「要確認 3」の「R1」と「R78」を比べます。", "R78は12分間無人なので「模擬予約を解除」を押せます。R1は10時5分にセンサーが途切れて無人かどうか分からないため、予約をそのまま残します。「現地で確認（模擬）」を押すと、R1に何人いたかが分かります。図面は実際の建物、人と予約は実験用に作った値です。「実測再生」のCO₂だけが実際のセンサーの記録です。"],
  ["Tenant or control desk", "How does each role see a booking?", "Press “Book demo”, then open “Control desk”.", "A change made in one role appears in the others at once. This is practice, so no real booking is made.", "入居企業・管理室", "同じ予約は役割ごとにどう見える？", "「模擬予約」を押し、「管理室」を開きます。", "ある役割での変更は、ほかの役割の画面にもすぐ表示されます。練習用のため、実際の予約は行いません。"],
  ["Meeting room manager", "How long to wait for a late team?", "Move “Wait before releasing” above 10 min.", "With “Hold on outage”, which never releases a room while its sensor is down, going from 10 to 14 minutes lowers the time won back from 50 to 46 minutes, and wrong releases of a late team’s room from 1 to 0. “One recorded day” repeats the test on a day recorded in a real office.", "会議室の管理者", "来ない予約の部屋をいつ開放する？", "「解除までの猶予時間」を10分より長くしてみます。", "センサーが止まった部屋は解除しない「障害時は保留」では、10分を14分に延ばすと、取り戻す時間は50分から46分に減り、遅れて来たチームの部屋を誤って解除する件数は1件から0件になります。「実測の1日」では実際の事務室の1日の記録で同じ試験をします。"],
- ["Tenant employee", "Can you book a room and find it?", "Choose “People” and a time, then press “Book demo”.", "“My bookings” shows the room, the time and the way from the lobby. This is practice, so no real booking is made.", "入居企業の社員", "空き会議室を予約して行ってみよう", "「人数」と時間を選び、「模擬予約」を押します。", "「自分の予約」に部屋、時間、ロビーからの行き方が表示されます。練習用のため、実際の予約は行いません。"]
+ ["Tenant employee", "Can you book a room and find it?", "Choose “People” and a time, then press “Book demo”.", "“My bookings” shows the room, the time and the way from the lobby. This is practice, so no real booking is made.", "入居企業の社員", "空き会議室を予約して行ってみよう", "「人数」と時間を選び、「模擬予約」を押します。", "「自分の予約」に部屋、時間、ロビーからの行き方が表示されます。練習用のため、実際の予約は行いません。"],
+ ["Facility manager", "Did the light level follow the switch?", "Compare the signal, setpoint and ceiling sensor at 12:40 and 13:05 in Room A.", "The ceiling sensor responds to both daylight and electric light. The setpoint alone cannot tell you the light level at the desk.", "施設管理者", "点灯信号の後、すぐに明るくなる？", "A室の12:40と13:05を選び、点灯信号、調光設定、天井照度を比べます。", "天井センサーは昼光と照明の両方を捉えます。設定値だけでは机上の明るさは分かりません。"],
+ ["Lighting manager", "Are the corners brighter at standing height?", "Raise the desk from 80 to 120 cm. Tap the middle and an edge to compare the readings.", "The change varies by location. In the daylight study, compare the floor average with an individual reading.", "照明管理者", "机を高くすると隅まで明るくなる？", "机の高さを80 cmから120 cmに変え、中央と隅の照度を比べます。", "高さによる変化は場所ごとに異なります。昼光の画面ではフロア平均と各地点の差を比べてください。"],
+ ["School facilities manager", "Does fresh air reach every desk equally?", "Play ten minutes in classroom C and compare the sensors in zones 2 and 5.", "Compare the change at each sensor. The model illustrates the measurement locations.", "学校の施設管理者", "窓側と反対側でCO₂の下がり方は違う？", "C教室で通風を始めてからの10分間を再生し、区画2と5を比べます。", "各センサーの変化量を比べてください。教室の模型は測定位置を示すための模式図です。"],
+ ["School facilities manager", "One air handler, three CO₂ readings?", "Compare the rooms at 13:45. The meter serves 22 rooms in total.", "Compare classroom CO₂ separately from the shared unit’s energy. There are no individual room meters in this view.", "学校の施設管理者", "同じ空調機でも教室によって差が出る？", "13:45の各教室のCO₂を比較します。電力量は22室を担当する空調機全体の値です。", "教室ごとのCO₂濃度と空調機全体の使用電力量を分けて見てください。各室の電力量は示していません。"],
+ ["City and facility managers", "How does one place change over time?", "Choose the station or the campus. Play the day or use the comparison card to jump to the other time.", "The station shows directional foot traffic in 2025. The campus shows thermal load in 2018. Compare times within each record.", "都市・施設の運営担当者", "同じ場所でも時間帯によってどう変わる？", "駅前かキャンパスを選び、再生するか比較カードで時刻を移動します。", "駅前は2025年の方向別通行量、キャンパスは2018年の冷暖房負荷です。年と単位が異なるため、それぞれの記録の中で比べてください。"]
  ]
  if(en||ja)record.splice(0,4,...rows[Object.keys(pages).indexOf(shown)].slice(ja?4:0,ja?8:4))
  const [role,topic,action,result,id,up,source]=record
  const home=ui('/ko/','/','/ja/'),parent=up.replace('/ko/',home),project=source.replace('/ko/',home)
  const root=document.documentElement
- // These two pages keep their own design and share only the bar and the theme.
- const plain=['/demo/building-failure-lab/index.html','/demo/occupancy-engine/index.html'].includes(key)
+ // Recorded-data pages render their own charts and 3D scenes. Reuse their
+ // native theme switch so a color change also repaints the canvases.
+ const field=/^\/demo\/(?:city\/kitakyushu|building-gym\/(?:lighting\/workplane|operations\/(?:office|school))|building-failure-lab\/air-replay\/classroom)\/index\.html$/.test(key)
+ const nativeTheme=field?document.getElementById('theme'):null
+ const darkClass=key.endsWith('/classroom/index.html')||key.endsWith('/kitakyushu/index.html')
+ if(field){
+  const own=document.getElementById('back')?.closest('header,nav')
+  const bar=own?.closest('header')||own
+  const method=bar?.querySelector('#source,#method')
+  const line=document.querySelector('main .lead .small,main .intro .label')
+  if(method&&line){
+   const caption=document.createElement('div')
+   caption.className='fieldCaption'
+   line.before(caption)
+   caption.append(line,method)
+  }
+  if(bar)bar.style.display='none'
+  const rules=document.createElement('style')
+  rules.textContent=`.fieldCaption{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:3px}
+  .fieldCaption :is(.label,.small){margin:0}
+  .fieldCaption :is(#source,#method){display:inline-flex;align-items:center;gap:4px;min-height:34px;margin:0;border:0;background:transparent;color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+  .fieldCaption :is(#source,#method){width:auto;max-width:none;min-width:max-content;white-space:nowrap}
+  .fieldCaption svg{width:16px;height:16px}
+  @media(max-width:759px){
+    body>main .fieldCaption{justify-content:space-between;gap:4px}
+    body>main .fieldCaption :is(.label,.small){display:block;flex:1;line-height:1.35}
+    main.bound .lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin-block:10px 8px}
+    main.bound .lead>div,main.bound .fieldCaption{display:contents}
+    .lead .fieldCaption .small{grid-area:1/1}
+    main.bound .lead #pickDay{grid-area:1/2;position:static;justify-self:end;align-self:center}
+    main.bound .lead h1{grid-area:2/1}
+    .lead .fieldCaption #method{grid-area:2/2;justify-self:end}
+  }
+  body>main h1{font-size:24px;line-height:1.26;letter-spacing:-.035em;text-wrap:balance}
+  @media(max-width:759px){body>main h1{font-size:20px}}
+  @media(max-width:600px){html body>main:is(.page,.bound,.wrap,main){box-sizing:border-box;width:100%;margin-inline:auto;padding-inline:12px}}`
+  document.head.append(rules)
+ }
+ const plain=field||['/demo/building-failure-lab/index.html','/demo/occupancy-engine/index.html'].includes(key)
  const system=matchMedia('(prefers-color-scheme: dark)')
  const valid=value=>value==='light'||value==='dark'
  const loadTheme=()=>{try{return localStorage.getItem('labs-theme')}catch{return null}}
- let preference=loadTheme()
+ const initialTheme=field&&new URL(location.href).searchParams.get('theme')
+ let preference=valid(initialTheme)?initialTheme:loadTheme()
  const current=()=>valid(preference)?preference:system.matches?'dark':'light'
  const compact=document.createElement('link');compact.rel='stylesheet';compact.href='/demo/compact.css'
 
  const routes=/^\/demo\/(wayfinding|floorplan-engine)\//.test(key)
- if(!routes&&!document.getElementById('guideSkin')&&!attachStyle(document,'compact'))document.head.append(compact)
+ if(!field&&!routes&&!document.getElementById('guideSkin')&&!attachStyle(document,'compact'))document.head.append(compact)
 
  const host=document.createElement('div')
  host.id='labsPath'
@@ -533,6 +622,10 @@
   const value=current()
   const night=value==='dark'
   host.toggleAttribute('data-night',night)
+  if(nativeTheme){
+   const dark=darkClass?root.classList.contains('dark'):root.dataset.theme==='dark'
+   if(dark!==night)nativeTheme.click()
+  }
   root.dataset.theme=value
   const next=themeName(night?'light':'dark')
   const label=ui(next+' 테마로 전환','Switch to '+next.toLowerCase()+' theme',next+'テーマに切り替える')

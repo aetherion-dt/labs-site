@@ -1,0 +1,61 @@
+Aetherion Open Source
+Recorded samples · 실측과 영상 · 実測と映像
+
+The gallery shows captures of interactive charts, models and recorded video frames.
+Aetherion selected and transformed the data and drew the views. The sources are not endorsements.
+Unless stated separately, the records and annotations below use CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Lighting · height and diffuser comparisons using the 45-point grids.
+Low-cost modular monitoring system for indoor lighting assessment
+Rosti, Behnam (2026)
+https://doi.org/10.5281/zenodo.18770001
+
+Daylight · measured and modelled pairs grouped by room and time.
+Point level measured and simulated illuminance data for cellular classrooms and an open plan design studio
+Hande Apak · Ibrahim Erol (2026)
+https://doi.org/10.17632/n8vyf75696.1
+
+Six offices · selected daytime records, diagrams reconstructed from the study.
+A Danish high-resolution dataset for six office rooms with occupancy, indoor environment , heating, ventilation, lighting and room control monitoring
+Melgaard, Simon Pommerencke · Johra, Hicham · Nyborg, Victor Ørsøe · Marszal-Pomianowska, Anna · Jensen, Rasmus Lund · Kantas, Christos · Larsen, Olena Kalyanova · Hu, Yue · Frandsen, Kirstine Meyer · Larsen, Tine Steen · Svidt, Kjeld · Andersen, Kamilla Heimar · Leiria, Daniel · Schaffer, Markus · Frandsen, Martin · Veit, Martin · Ussing, Lene Faber · Lindhard, Søren Munch · Pomianowski, Michael Zbigniew · Rohde, Lasse · Hansen, Anders Rhiger · Heiselberg, Per Kvols (2024)
+https://doi.org/10.5281/zenodo.10673763
+
+Classroom · three sensor traces per case and a schematic room.
+Study of sensor positioning and ventilation strategies in classrooms
+Universitat Politècnica de Catalunya (2025)
+https://doi.org/10.5281/zenodo.14621677
+
+School · three classroom traces and changes in a shared energy register.
+School data: electricity, temperature, CO2
+Tallinn University of Technology (2024)
+https://doi.org/10.5281/zenodo.23317530
+
+Ventilation · seven-day device samples, independent of the site diagram.
+SmartlivingEPC public building BIM model and measurements
+Veliskaki, Angeliki · Koltsios, Stavros · Giannopoulos, Georgios · Klonis, Panagiotis · Bazakas, Charalampos · Papadopoulou, Georgia · Kuivjõgi, Helena · Võsa, Karl-Villem · Ferrantelli, Andrea · Kurnitski, Jarek · Ioannidis, Dimosthenis · Tzovaras, Dimitrios (2025)
+https://doi.org/10.5281/zenodo.15782433
+
+Office replay · five-minute groups drawn for one room and day.
+ROBOD, Room-level Occupancy and Building Operation Dataset
+Tekler, Zeynep Duygu · Ono, Eikichi · Peng, Yuzhen · Zhang, Sicheng · Lasternas, Bertrand · Chong, Adrian (2022)
+https://doi.org/10.6084/m9.figshare.19234530.v7
+
+USB-A · synchronized extracts from episode 0. Frames were selected, compressed and paired with reference annotations.
+REBOOT (2026) · Nana Yaw Owusu Ofori-Ampofo, Samira Ebrahimi Kahou, Joseph Thekinen
+https://nanayawoa.github.io/REBOOT/
+https://huggingface.co/datasets/REBOOT26/USB-A_recovery_install/tree/cfa3498a3982eb24554e88e77140247871eee3eb
+The project lists CC BY 4.0. The dataset card also lists Apache 2.0. See REBOOT-LICENSE.txt alongside this file.
+
+Kokura pedestrian counts and Hibikino district load
+Kitakyushu City · 2025 pedestrian survey (CC BY)
+https://data.bodik.jp/dataset/401005_hokousyatsuukoutyousa
+Wei Liao, Xiaoyu Jin and Yanxue Li · 20-year Data of Energy Station at Kitakyushu Campus, v2 (CC BY 4.0)
+https://doi.org/10.6084/m9.figshare.24978645.v2
+City geometry adapted from Kitakyushu City / MLIT Project PLATEAU (CC BY 4.0).
+Directional counts and hourly thermal loads are shown on separate simplified maps.
+https://github.com/aetherion-dt/open-city-oss/tree/main/experiments/kitakyushu
+
+AddArt Billboards · Rennes · Vincent Ogloblinsky (CC BY 4.0)
+Selected phone video frames with tracking overlays and a simulated occluder.
+https://huggingface.co/datasets/vogloblinsky/addart-billboards/tree/5ed4324ced2fe163fcf9a11c7b9ffba2e5b982e7
