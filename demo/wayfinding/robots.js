@@ -1,6 +1,6 @@
 import { doorValue } from "./attributes.js";
 import { network } from "./building-core.js";
-import { dispatch, place, timing, liftTrips, liftReplay, separationTime, doorDetour } from "./fleet.js";
+import { dispatch, place, timing, liftTrips, liftReplay, separationTime, doorDetour, cornerExperiment } from "./fleet.js";
 import { T, onLang, lang } from "./lang.js";
 import { roomAt, roomPoint } from "./mobility.js";
 import { kept, openSample } from "./model-file.js";
@@ -1250,3 +1250,105 @@ onLang(() => {
 });
 onTheme(() => g && plan && render());
 start().finally(reveal);
+
+// An isolated two-route fixture, independent of the user's building and queue.
+function crossingDemo() {
+  let priority = "A", wall = true, run;
+  const timeBar = $("crossTime");
+  const colors = ["var(--r1)", "var(--r2)"];
+  const xy = ([x,y]) => [176+x*25, 143+y*25];
+  const label = i => ["A","B"][i];
+  function seek(t) {
+    timeBar.value = t;
+    paintFrame();
+  }
+  function paintFrame() {
+    const frame = run.frames[Math.round(+timeBar.value*2)];
+    const { t, visible } = frame;
+    const points = frame.points.map(xy);
+    for (const id of ["crossSight","crossWait","crossPass"]) {
+      const button = $(id);
+      if (+button.dataset.time === t) button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+    }
+    const sight = visible ? T("서로 보임","In sight","互いに見える") :
+      T("벽에 가림","View blocked","壁で見えない");
+    const waiting = run.actors.findIndex(r => r.wait && r.start<=t && t<r.start+r.wait);
+    const passing = run.actors.flatMap((r,i) => r.enter===t ? [label(i)] : []);
+    const status = [seconds(t),sight];
+    if (waiting>=0) status.push(label(waiting)+T(" 대기 중"," waiting"," 待機中"));
+    if (passing.length===2) status.push(T("동시 진입","Shared cell","同時進入"));
+    else if (passing.length) status.push(passing[0]+T(" 통과"," crossing"," 通過"));
+    $("crossStatus").textContent = status.join(" · ");
+    timeBar.setAttribute("aria-valuetext",seconds(t));
+    const svg = $("crossMap");
+    svg.setAttribute("aria-label",status.join(" · ")+" · "+T("A는 오른쪽, B는 아래로 이동","A travels right, B travels down","Aは右へ、Bは下へ移動"));
+    const conflict = passing.length===2;
+    const corner = wall && xy(run.walls[0][1]);
+    const tracks = run.actors.map((r,i) => {
+      const a = xy(r.path[0]), b = xy(r.path.at(-1));
+      return `<path d="M${a} L${b}" stroke="${colors[i]}" stroke-width="3" stroke-dasharray="5 4"/>
+        <path d="M${a} L${points[i]}" stroke="${colors[i]}" stroke-width="4"/>
+        <path transform="translate(${b}) rotate(${90*i})" d="M-5 -6 L6 0 -5 6Z" fill="${colors[i]}"/>`;
+    });
+    const bots = points.map(([x,y],i) => `<g transform="translate(${x} ${y})">
+      ${waiting===i?'<circle r="14" fill="none" stroke="var(--warm)" stroke-width="2" stroke-dasharray="3 2"/>':""}
+      <circle r="10.5" fill="${colors[i]}" stroke="var(--card)" stroke-width="1.5"/>
+      <text y="5" fill="var(--card)">${label(i)}</text></g>`);
+    svg.innerHTML = `<defs><pattern id="brick" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 8L8 0" stroke="var(--wall)" stroke-opacity=".25"/></pattern></defs>
+      <path d="M15 143H285 M176 0V240" stroke="var(--card)" stroke-width="66"/>
+      <rect x="162" y="129" width="28" height="28" rx="6" stroke="var(--mut)" fill="var(--line)"/>
+      ${tracks.join("")}
+      ${wall?`<rect x="51" y="18" width="${corner[0]-51}" height="${corner[1]-18}" fill="url(#brick)"/>
+        <path d="M${xy(run.walls[0][0])} L${corner} L${xy(run.walls[1][1])}" fill="none" stroke="var(--wall)" stroke-width="6"/>
+        <text x="92" y="64" fill="var(--ink)">${T("벽","Wall","壁")}</text>`:""}
+      <path d="M${points[0]} L${points[1]}" stroke="${visible?"var(--green)":"var(--bad)"}" stroke-width="2" stroke-dasharray="3 3"/>
+      ${conflict?'<circle cx="176" cy="143" r="21" fill="var(--bad)"/><text x="176" y="148" fill="var(--card)">A+B</text>':bots.join("")}
+      <text x="65" y="202" fill="var(--ink)">${seconds(t)}</text>
+      <path d="M53 216h25m-25 -4v8m25 -8v8" stroke="var(--mut)" stroke-width="2"/>
+      <text x="65" y="235" fill="var(--mut)">1 m</text>`;
+  }
+  function refresh() {
+    run = cornerExperiment(priority,wall);
+    timeBar.max = run.end;
+    const yielding = run.actors.find(r=>r.wait);
+    const last = Math.max(...run.actors.map(r=>r.enter));
+    const modes = [T("각자 이동","No priority","個別に移動"),T("A 먼저","A first","A優先"),T("B 먼저","B first","B優先")];
+    ["free","A","B"].forEach((mode,i)=>{
+      const btn=$(["crossFree","crossA","crossB"][i]);
+      btn.textContent=modes[i];
+      btn.setAttribute("aria-pressed",String(priority===mode));
+      btn.onclick=()=>{ priority=mode; refresh(); };
+    });
+    $("crossStats").replaceChildren(...run.actors.map((r,i)=>{
+      const row=el("div",{},el("b",{textContent:label(i)+" · "+T("대기 ","Wait ","待機 ")+seconds(r.wait)}),
+        T("교차점 도착 ","At crossing ","交差点到着 ")+seconds(r.enter));
+      row.style.setProperty("--team",colors[i]);
+      return row;
+    }));
+    $("crossWall").textContent=wall ? T("벽 없이 비교","Compare without wall","壁なしで比較") :
+      T("벽 다시 세우기","Restore wall","壁を戻す");
+    $("crossSight").textContent=T("처음 보임 ","First sight ","初めて見える ")+seconds(run.first);
+    $("crossSight").dataset.time=run.first;
+    $("crossWait").dataset.time=yielding?.start ?? -1;
+    $("crossPass").dataset.time=last;
+    $("crossSight").onclick=()=>seek(run.first);
+    $("crossWait").disabled=!yielding;
+    $("crossWait").textContent=yielding ? T("대기 시작 ","Wait starts ","待機開始 ")+seconds(yielding.start) :
+      T("대기 없음","No wait","待機なし");
+    $("crossWait").onclick=()=>yielding && seek(yielding.start);
+    $("crossPass").textContent=(run.conflicts?T("동시 진입 ","Overlap ","同時進入 "):T("후속 통과 ","Second pass ","後続通過 "))+seconds(last);
+    $("crossPass").onclick=()=>seek(last);
+    $("crossNote").textContent=T(
+      "별도 모의 경로 · 초속 1 m, 0.5초마다 두 점 사이의 시야를 확인합니다. 양보 순서는 출발 전에 정합니다. 벽은 시야에만 영향을 줍니다.",
+      "Separate simulation at 1 m/s. Sight is sampled every 0.5 s. Priority is scheduled before departure. The wall affects visibility only.",
+      "独立した模擬経路です。秒速1 mで、0.5秒ごとに見通しを確認します。優先順は出発前に決まり、壁は視界にのみ影響します。");
+    paintFrame();
+  }
+  timeBar.oninput=paintFrame;
+  $("crossWall").onclick=()=>{ wall=!wall; refresh(); };
+  onLang(refresh);
+  refresh();
+}
+crossingDemo();

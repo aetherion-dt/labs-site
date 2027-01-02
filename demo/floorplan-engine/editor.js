@@ -122,6 +122,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     showWho(ready)
     showLimits()
     showAnswer()
+    showLens()
     showSteps()
     showClosures()
     showFixes()
@@ -249,6 +250,114 @@ function startEditor(first='clinic',traveller='wheelchair'){
       return T(to+'로 넓혀 보기','Try it with '+to,to+' に広げてみる')
     }
     return T('고쳐 보기','Try it','直してみる')
+  }
+  // Inspect the original plan without editing it or the door-width trial.
+  const lens=el('dialog',{id:'lens','aria-labelledby':'lensTitle'})
+  const inspectRoute=el('button',{id:'inspectRoute',type:'button'})
+  document.body.append(lens)
+  function showLens(){
+    inspectRoute.remove()
+    const {minWidthMm,minTurnMm}=current().limits
+    if(!result?.baseline?.length||(!minWidthMm&&!minTurnMm)||document.body.dataset.role) return
+    const rows=[]
+    function collect(path,alt){
+      let room=plan.rooms[from],entry
+      for(const {to,d} of path){
+        if(entry&&minTurnMm&&turnIn(room,entry,d).bend){
+          const diameter=result.turnDiameter(room)
+          rows.push({alt,turn:true,label:roomName(room.name),x:room.x+room.w/2,y:room.y+room.h/2,
+            have:Number.isFinite(diameter)?diameter:null,need:minTurnMm,estimate:room.turnMm==null})
+        }
+        if(minWidthMm) rows.push({alt,label:doorNumber(plan.doors.indexOf(d)),x:d.x,y:d.y,
+          have:d.widthMm||null,need:minWidthMm,door:d})
+        room=plan.rooms.find(r=>r.name===to)
+        entry=d
+      }
+    }
+    for(const location of result.bottleneck?.locations??[]){
+      if(location.kind!=='passage') continue
+      const room=location.room
+      rows.push({passage:room,label:roomName(room.name),x:room.x+room.w/2,y:room.y+room.h/2,
+        have:minWidthMm-location.mm,need:minWidthMm})
+    }
+    collect(result.baseline,false)
+    const detour=result.path&&result.length>result.shortest+1e-6
+    if(detour) collect(result.path,true)
+    if(!rows.length) return
+    const trial=!$('compareDoor').hidden
+    inspectRoute.textContent=trial?T('원래 도면에서 확인','Inspect original plan','元の図面で確認'):T('문과 코너 확대','Inspect doors and turns','ドアと曲がり角を拡大')
+    if(trial) $('trial').append(inspectRoute)
+    else $('planHint').before(inspectRoute)
+    inspectRoute.onclick=()=>{
+      inspectRoute.focus({preventScroll:true})
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.id='lensMap'
+      svg.setAttribute('aria-hidden','true')
+      const drawing=sheet(svg),list=el('div',{id:'lensList'}),status=el('div',{id:'lensStatus',role:'status'})
+      const overview=el('button',{id:'overview',textContent:T('전체','Overview','全体'),onclick:()=>draw()})
+      const base=T('최단','Shortest','最短'),other=T('우회','Detour','迂回')
+      const title=el('strong',{id:'lensTitle',textContent:travellerName(who)})
+      const summary=el('div',{id:'lensKey'},el('span',{textContent:base+' '+metres(result.shortest)}),
+        el('span',{textContent:detour?other+' '+metres(result.length):asks.path?T('확인 필요','Unverified','要確認'):result.path?T('같은 경로','Same route','同じ経路'):T('조건에 맞는 길 없음','No matching route','条件に合う経路なし')}))
+      const mm=n=>num(n,3)+' mm'
+      const buttons=rows.map((r,i)=>el('button',{type:'button','data-kind':r.passage?'passage':r.turn?'turn':'door','data-route':r.alt?'alt':'base',
+        textContent:(r.passage?T('통로','Gap','通路'):r.alt?other:base)+' · '+r.label+' '+(r.have==null?'?':(r.have>=r.need?'+':'')+mm(r.have-r.need)),onclick:()=>draw(i)}))
+      list.append(...buttons)
+      lens.replaceChildren(el('div',{className:'row'},title,overview,el('button',{className:'quiet',textContent:T('닫기','Close','閉じる'),onclick:()=>lens.close()})),
+        summary,svg,list,status,el('small',{textContent:T('도면 기준 예시입니다. 회전 원의 위치는 예시이며 실제 유효폭과 회전 공간은 현장에서 확인하세요.',
+        'Plan values only. Circle locations are illustrative. Verify clear openings and turning space on site.',
+        '図面上の比較です。円の位置は例です。有効幅と旋回スペースは現地で確認してください。')}))
+      function draw(index){
+        const r=rows[index]
+        drawing.fit(plan,picture)
+        if(r){
+          drawing.zoom(3,r)
+          drawing.focusAt(r)
+        }
+        drawing.draw({plan,result,from:plan.rooms[from],to:plan.rooms[to],picture})
+        const u=drawing.unit()
+        function shape(tag,attrs){
+          const n=document.createElementNS(svg.namespaceURI,tag)
+          for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v)
+          svg.append(n)
+          return n
+        }
+        const original=[...result.baseline.flatMap(p=>p.way),...result.baselineTail]
+        shape('polyline',{points:original.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'var(--bad)','stroke-width':3*u,'stroke-dasharray':7*u+' '+5*u})
+        buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+        if(!r){
+          status.textContent=T('원이나 아래 항목을 눌러 확대하세요.','Select a ring or a stop below to zoom in.','円か下の項目を押すと拡大します。')
+          rows.forEach((p,i)=>{
+            if(rows.slice(0,i).some(q=>q.x===p.x&&q.y===p.y)) return
+            const ring=shape('circle',{cx:p.x,cy:p.y,r:20*u,fill:'transparent','data-stop':i,stroke:p.have==null||p.have<p.need?'var(--bad)':'var(--blue)','stroke-width':2*u})
+            ring.style.cursor='pointer'
+            ring.onclick=()=>{buttons[i].focus({preventScroll:true});draw(i)}
+          })
+          return
+        }
+        const deficit=r.need-r.have
+        const metric=r.passage?T('통로 추정 폭','Estimated gap','推定通路幅'):r.turn?T('회전 지름','Turn diameter','旋回直径'):T('문 폭','Door width','ドア幅')
+        const value=r.have==null?T('미확인','Unknown','不明'):(r.estimate?T('미확인 · 짧은 변으로 추정 ','Unverified · short-side estimate ','未確認・短辺から推定 '):'')+mm(r.have)
+        const diff=r.have==null?T('판단 보류','Unverified','判定保留'):(deficit>0?T('부족 ','Short by ','不足 '):T('여유 ','Spare ','余裕 '))+mm(Math.abs(deficit))
+        status.replaceChildren(el('strong',{textContent:r.label+' · '+metric+' '+value}),el('div',{textContent:T('필요 ','Required ','必要 ')+mm(r.need)+' · '+diff}))
+        if(r.turn||r.door) status.append(el('small',{textContent:T('진한 선은 도면 값, 색 선은 필요한 크기입니다.','Ink shows the plan value. Color shows the requirement.','濃い線は図面の値、色付きの線は必要な寸法です。')}))
+        if(r.door) for(const cause of result.causes.get(r.door)??[]) if(cause.kind!=='width') status.append(' '+causeText(plan,cause))
+        const color=deficit>0?'var(--bad)':'var(--blue)'
+        if(r.passage){
+          const {x,y,w,h}=r.passage
+          shape('rect',{x,y,width:w,height:h,fill:'none',stroke:color,'stroke-width':4*u})
+        }else if(r.turn){
+          for(const [diameter,dash] of [[r.have,false],[r.need,true]]) if(diameter)
+            shape('circle',{cx:r.x,cy:r.y,r:diameter/2,fill:'none',stroke:dash?color:'var(--ink)','stroke-width':3*u,'stroke-dasharray':dash?6*u+' '+4*u:'none'})
+        }else{
+          const vertical=plan.rooms.some(a=>(a.x===r.x||a.x+a.w===r.x)&&r.y>a.y&&r.y<a.y+a.h)
+          for(const [length,offset] of [[r.have,-1],[r.need,1]]) if(length)
+            shape('line',{x1:-length/2,x2:length/2,y1:offset*22*u,y2:offset*22*u,transform:'translate('+r.x+' '+r.y+') rotate('+(vertical?90:0)+')',stroke:offset<0?'var(--ink)':color,'stroke-width':5*u})
+        }
+      }
+      lens.showModal()
+      draw()
+    }
   }
   function compareDoor(item,need){
     const i=plan.doors.indexOf(item),before=item.widthMm
@@ -746,7 +855,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     else if(e.key==='Escape') tool==='pick'?choose(null):use('pick')
   }
   addEventListener('keydown',e=>{
-    if($('trial').open||!(e.ctrlKey||e.metaKey)||inField(e)) return
+    if(lens.open||$('trial').open||!(e.ctrlKey||e.metaKey)||inField(e)) return
     const key=e.key.toLowerCase()
     if(key==='z'||key==='y'){
       e.preventDefault()

@@ -32,6 +32,28 @@
         --r6: #cfdc6a;
         --stop: #ff5c4d;
       }
+      #corner { margin-bottom: 14px; padding: 0 14px; }
+      #corner summary { min-height: 48px; padding: 12px 0; font-weight: 700; color: var(--blue); }
+      #crossGrid { display: grid; grid-template-columns:minmax(270px, 2fr) minmax(0, 3fr);
+        gap: 16px; align-items:center; padding-bottom:14px; }
+      #crossMap { display:block; width:100%; max-width:430px; margin:auto; background:var(--bg); border-radius:12px; }
+      #crossMap text { font: bold 14px system-ui,sans-serif; text-anchor:middle; }
+      .crossRow { display:flex; gap:5px; flex-wrap:wrap; }
+      #corner button { flex:1 1 auto; padding:5px 8px; font-size:14px; min-height:44px; }
+      #corner button[aria-pressed=true] { color:var(--on-blue); background:var(--blue); }
+      #corner button[aria-current] { border-color:var(--blue); box-shadow: inset 0 -3px var(--blue); }
+      #crossRead { display:flex; flex-direction:column; gap:8px; min-width:0; font-variant-numeric:tabular-nums; }
+      #crossRead input { width:100%; margin:0; min-height:40px; }
+      #crossStats { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+      #crossStats div { padding:8px; border-left:4px solid var(--team); background:var(--bg); font-size:14px; }
+      #crossStats b { color:var(--team); display:block; }
+      #crossStatus { font-weight:700; }
+      #crossNote { font-size:14px; line-height:1.45; }
+      @media(max-width:740px) {
+        #crossGrid { grid-template-columns:minmax(0,1fr); gap:8px; }
+        #crossMap { max-height:245px; }
+        #corner { padding:0 9px; }
+      }
       .fleet {
         display: grid;
         grid-template: "see jobs" auto "see limits" 1fr / minmax(0, 1fr) minmax(
@@ -373,6 +395,26 @@
       >
         Give each robot a job and see who waits for whom, and where.
       </p>
+      <details id="corner" class="card">
+        <summary data-ko="가려진 교차로에서 누가 먼저 갈까요?" data-ja="見通しの悪い交差点で、どちらが先に進む？">Who goes first at a blind crossing?</summary>
+        <div id="crossGrid">
+          <svg id="crossMap" viewBox="0 0 300 240" role="img"></svg>
+          <div id="crossRead">
+            <div class="crossRow" id="crossModes">
+              <button id="crossFree"></button><button id="crossA"></button><button id="crossB"></button>
+            </div>
+            <div id="crossStats"></div>
+            <div id="crossStatus" role="status"></div>
+            <input id="crossTime" type="range" min="0" step=".5" value="5"
+              data-label="교차로 경과 시간|Crossing elapsed time|交差点の経過時間">
+            <div class="crossRow">
+              <button id="crossSight"></button><button id="crossWait"></button><button id="crossPass"></button>
+            </div>
+            <button id="crossWall"></button>
+            <small id="crossNote"></small>
+          </div>
+        </div>
+      </details>
       <div class="fleet">
         <section id="see" class="stack">
           <div

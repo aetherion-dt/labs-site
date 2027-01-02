@@ -364,7 +364,7 @@ function analyze(plan,start,end,flat,{minWidthMm,maxSlopePct,minTurnMm,requireSt
         }
         if(!scale||!need||fits(0)) return
         const n=short.find(fits)
-        if(n) locations.push({label:room.name+' passage',mm:n,room})
+        if(n) locations.push({kind:'passage',label:room.name+' passage',mm:n,room})
       }
       for(const {to,d} of route.path){
         const room=byName.get(from)
@@ -381,7 +381,7 @@ function analyze(plan,start,end,flat,{minWidthMm,maxSlopePct,minTurnMm,requireSt
     }
   }
   const best=ways.get(end)
-  return {path:best?.path,tail:best?.tail,length:best?.length,baseline:all.get(end)?.path,shortest:all.get(end)?.length,
+  return {path:best?.path,tail:best?.tail,length:best?.length,baseline:all.get(end)?.path,baselineTail:all.get(end)?.tail,turnDiameter:circle,shortest:all.get(end)?.length,
     edges,errors,exclusions,causes,turns,tight,passages,bottleneck:diagnose(),
     repairs:()=>search(true,{repair:true}),
     isolated:rooms.filter(r=>!all.has(r.name)),

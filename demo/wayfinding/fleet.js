@@ -1,4 +1,4 @@
-import { length } from "./geometry.js";
+import { length, blocked as sightBlocked } from "./geometry.js";
 import { explain, filterGraph, roomAt, roomPoint } from "./mobility.js";
 
 /* Several robots on one walking grid. Time runs in ticks of one cell, so at
@@ -748,4 +748,53 @@ export function doorDetour(g, before, after, door) {
   if (right <= left) return null;
   return { original:a.slice(start,end+1), alternative:b.slice(left,right+1),
     crossing:edge-start, floor:g.nodes[a[start]].f };
+}
+
+// Synthetic orthogonal approaches. Visibility is a readout, not a dispatch input.
+export function cornerExperiment(priority = "A", wall = true) {
+  const nodes = [], moves = [], robots = [];
+  const add = p => {
+    moves.push([]);
+    return nodes.push({p, f: 0}) - 1;
+  };
+  const center = add([0,0]);
+  for (const axis of [0,1]) {
+    let dock, previous;
+    for (let m = -5; m <= 3; m++) {
+      const node = m === 0 ? center : add(axis ? [0,m] : [m,0]);
+      if (previous == null) dock = node;
+      else {
+        moves[node].push(previous);
+        moves[previous].push(node);
+      }
+      previous = node;
+    }
+    robots.push({dock, stops: [{node:previous, stay:0}]});
+  }
+  const floor = {
+    g:{nodes,step:1}, moves, rides:new Map(), shafts:[], cars:new Set(),
+    tick:1/timing.speed, ticks:s=>Math.ceil(s*timing.speed), near:i=>[i],
+  };
+  const reverse = priority === "B";
+  const result = schedule(floor, reverse ? robots.reverse() : robots);
+  const plans = priority === "free" ? result.alone : result.plans;
+  if (reverse) plans.reverse();
+  const walls = wall ? [[[-5,-1.5],[-1.5,-1.5]],[[-1.5,-1.5],[-1.5,-5]]] : [];
+  const actors = plans.map(plan => {
+    const pause = plan.visits.find(v=>v.out>v.ready && v.out!==FOREVER);
+    return {
+      path:plan.visits.map(v=>nodes[v.node].p),
+      enter:plan.visits.find(v=>v.node===center).in*floor.tick,
+      wait:pause ? (pause.out-pause.ready)*floor.tick : 0,
+      start:pause ? pause.ready*floor.tick : null,
+    };
+  });
+  const end = Math.max(...plans.map(p=>p.finish))*floor.tick;
+  const frames = [];
+  for (let t=0; t<=end; t+=.5) {
+    const points = plans.map(p=>place(floor,p,t).p);
+    frames.push({t, points, visible:!sightBlocked(points[0],points[1],walls,0)});
+  }
+  return {actors, frames, walls, end, first:frames.find(f=>f.visible)?.t ?? null,
+    conflicts:(priority==="free" ? result.before : result.after).length};
 }

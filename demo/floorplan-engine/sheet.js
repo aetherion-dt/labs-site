@@ -33,6 +33,9 @@ function sheet(svg){
     const w=view.w*k,h=view.h*k
     look({w,h,x:Math.max(home.x,Math.min(home.x+home.w-w,at.x-(at.x-view.x)*k)),y:Math.max(home.y,Math.min(home.y+home.h-h,at.y-(at.y-view.y)*k))})
   }
+  function focusAt(point){
+    look({...view,x:point.x-view.w/2,y:point.y-view.h/2})
+  }
   const pan=(dx,dy)=>look({...view,x:Math.max(home.x,Math.min(home.x+home.w-view.w,view.x-dx)),y:Math.max(home.y,Math.min(home.y+home.h-view.h,view.y-dy))})
   function at(event){
     const {x,y}=new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse())
@@ -149,5 +152,5 @@ function sheet(svg){
       node('text',{x:x-6*u,y:y,'font-size':text*u,class:'scale','text-anchor':'end'},num(bar/1000,1)+' m'))
     svg.replaceChildren(...out.filter(Boolean))
   }
-  return {draw,fit,zoom,pan,at,unit,handles,zoomed:()=>view.w<home.w*.999}
+  return {draw,fit,zoom,focusAt,pan,at,unit,handles,zoomed:()=>view.w<home.w*.999}
 }

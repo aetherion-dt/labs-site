@@ -11,3 +11,7 @@ The [Taltech.zip dataset](https://zenodo.org/api/records/15782433/files/Taltech.
 - 08e2d921-2317-4642-b003-90bc1fce878a · PM25SENSOR (µg/m³), separate device.
 
 Device placement relative to the floor plan is unverified. The replay does not establish room identity, occupancy, an emission event or actual ventilation operation. Any selected-room initialization is a hypothetical scenario.
+
+## Simultaneous spread
+
+The comparison reuses the three archived CO₂ series above. Each quarter-hour spread is the highest minus the lowest of three valid device means. The largest increase compares endpoints one hour apart only when all five slots are complete within the day. A separate search counts consecutive missing PM₂.₅ bins within each day. Ties use the earliest occurrence. On 17 March 2025, 17:30 and 18:30 both read zero around three missing bins from 17:45 to 18:30 (end excluded). These are gaps in archived values, with no inference about sensor failure. Device differences cannot establish room differences or a ventilation response.
