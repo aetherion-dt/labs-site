@@ -1253,12 +1253,38 @@
      list.append(a)
    }
  }
+ if (active.project === 'acoustic') active.items.unshift(
+   ['https://acoustic.atrn.ai/', '좌석별 소리', 'Listening position', '座席と音の違い'],
+   ['https://acoustic.atrn.ai/rooms/', '공간별 소음', 'Room noise', '部屋の騒音']
+ )
  section(active)
  for (const group of groups) if (group !== active && group.project === active.project) section(group)
- if (['building-gym','occupancy-engine','building-failure-lab','room-intelligence'].includes(active.project)) {
-   section({names:['함께 보기','Related demos','関連デモ'],items:groups.filter(g=>g.project!==active.project)
-     .flatMap(g=>g.items).filter(([url])=>['building-gym/operations/','building-gym/lighting/twin.html','room-intelligence/campus/twin/','occupancy-engine/','building-failure-lab/air-replay/'].includes(url.slice(6)))})
+ // Link to the next task using the labels from its own project.
+ const related = {
+   'room-intelligence': ['occupancy-engine/room.html', 'acoustic/room-decay/replay.html',
+                         'building-gym/operations/'],
+   'occupancy-engine': ['room-intelligence/', 'building-gym/lighting/twin.html',
+                        'building-gym/operations/', 'building-failure-lab/campus/'],
+   'building-gym': ['occupancy-engine/room.html', 'room-intelligence/campus/twin/',
+                    'building-failure-lab/'],
+   'building-failure-lab': ['building-gym/operations/', 'occupancy-engine/'],
+   'elevator-lab': ['wayfinding/robots.html', 'wayfinding/'],
+   'wayfinding': ['floorplan-engine/', 'elevator-lab/', 'room-intelligence/visitor.html'],
+   'floorplan-engine': ['wayfinding/building.html', 'wayfinding/robots.html'],
  }
+ const routes = {
+   '/demo/room-intelligence/visitor.html': ['wayfinding/', 'wayfinding/arrival.html'],
+   '/demo/building-gym/operations/school/': ['building-failure-lab/air-replay/classroom/'],
+   '/demo/building-failure-lab/air-replay/classroom/': ['building-gym/operations/school/'],
+   '/demo/building-gym/lighting/ble.html': ['occupancy-engine/', 'occupancy-engine/room.html'],
+   '/demo/wayfinding/robots.html': ['elevator-lab/', 'floorplan-engine/'],
+   '/demo/wayfinding/grid.html': [],
+   '/demo/wayfinding/arrival.html': ['room-intelligence/visitor.html'],
+ }
+ const next = routes[path] || related[active.project] || []
+ const items = next.map(key => groups.filter(g=>g.project!==active.project)
+   .flatMap(g=>g.items).find(([url])=>url==='/demo/'+key)).filter(Boolean)
+ if (items.length) section({names:['함께 보기','Related demos','関連デモ'],items})
  button.onclick = () => {
    host.toggleAttribute('night',guide?.hasAttribute('data-night')||document.documentElement.dataset.theme==='dark')
    dialog.showModal()
