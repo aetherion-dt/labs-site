@@ -1221,39 +1221,17 @@
      link.textContent = t('프로젝트 소개','Project','プロジェクト概要')
    } else link.href = dest(parent)
  }
- const sheet = document.createElement('style')
- sheet.textContent = `
-  *{box-sizing:border-box}
-  :host{--fg:#163238;--muted:#45616b;--line:#d7e4e5;--bg:#fff;--fill:#e5f5f0;--accent:#006559}
-  :host([night]){--fg:#ebf8f9;--muted:#a5bbc8;--line:#344957;--bg:#10222e;--fill:#173e40;--accent:#80e6cb}
-  button,a{display:flex;align-items:center;gap:9px;min-height:44px;font:550 14px/1.4 system-ui;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
-  button{justify-content:center;padding:0 9px;border-radius:9px}
-  a{padding:9px 12px;border-radius:8px}
-  button:hover,a:hover{background:var(--fill)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-  #open{color:inherit;min-width:44px;font-size:13px;gap:7px;border:1px solid color-mix(in srgb,currentColor 22%,transparent)}
-  #open:hover{color:var(--accent)}
-  dialog{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(370px,94vw);max-width:none;max-height:100dvh;height:100dvh;
-    background:var(--bg);color:var(--fg);border:0;box-shadow:8px 0 30px #061e3620;overflow:hidden;text-align:left;
-    font:14px/1.4 system-ui;letter-spacing:normal;word-break:normal;overscroll-behavior:contain}
-  dialog[open]{display:flex;flex-direction:column}
-  dialog::backdrop{background:#071b2c80}
-  header,footer{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-  header{border-bottom:1px solid var(--line);padding-top:max(9px,env(safe-area-inset-top))}
-  header b{font-size:17px;padding-left:6px}
-  header button{font-size:24px;min-width:44px}
-  footer{border-top:1px solid var(--line);padding-bottom:max(9px,env(safe-area-inset-bottom));flex-wrap:wrap}
-  footer a{color:var(--accent);padding:5px 6px;font-size:13px}
-  nav{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 20px;overscroll-behavior:contain;scrollbar-width:thin}
-  h2{margin:8px 12px 6px;font-size:13px;color:var(--muted)}
-  h2:not(:first-child){border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
-  nav a::after{content:'›';margin-left:auto;font-size:17px;color:var(--muted)}
-  [aria-current=page]{background:var(--fill);color:var(--accent);font-weight:700}
-  [aria-current=page]::after{content:'✓';color:inherit}
-  @media(max-width:740px){#open{padding:0}#open span{display:none}}
-  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{transform:translateX(-24px);opacity:.5}}}
- `
- root.append(sheet)
+ const css = "*{box-sizing:border-box}\n:host{--fg:#163238;--muted:#45616b;--line:#d7e4e5;--bg:#fff;--fill:#e5f5f0;--accent:#006559}\n:host([night]){--fg:#ebf8f9;--muted:#a5bbc8;--line:#344957;--bg:#10222e;--fill:#173e40;--accent:#80e6cb}\nbutton,a{display:flex;align-items:center;gap:9px;min-height:44px;font:550 14px/1.4 system-ui;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}\nbutton{justify-content:center;padding:0 9px;border-radius:9px}\na{padding:9px 12px;border-radius:8px}\nbutton:hover,a:hover{background:var(--fill)}\n:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}\n#open{color:inherit;min-width:44px;font-size:13px;gap:7px;border:1px solid color-mix(in srgb,currentColor 22%,transparent)}\n#open:hover{color:var(--accent)}\ndialog{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(370px,94vw);max-width:none;max-height:100dvh;height:100dvh;\n  background:var(--bg);color:var(--fg);border:0;box-shadow:8px 0 30px #061e3620;overflow:hidden;text-align:left;\n  font:14px/1.4 system-ui;letter-spacing:normal;word-break:normal;overscroll-behavior:contain}\ndialog[open]{display:flex;flex-direction:column}\ndialog::backdrop{background:#071b2c80}\nheader,footer{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px}\nheader{border-bottom:1px solid var(--line);padding-top:max(9px,env(safe-area-inset-top))}\nheader b{font-size:17px;padding-left:6px}\nheader button{font-size:24px;min-width:44px}\nfooter{border-top:1px solid var(--line);padding-bottom:max(9px,env(safe-area-inset-bottom));flex-wrap:wrap}\nfooter a{color:var(--accent);padding:5px 6px;font-size:13px}\nnav{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 20px;overscroll-behavior:contain;scrollbar-width:thin}\nh2{margin:8px 12px 6px;font-size:13px;color:var(--muted)}\nh2:not(:first-child){border-top:1px solid var(--line);padding-top:16px;margin-top:14px}\nnav a::after{content:'›';margin-left:auto;font-size:17px;color:var(--muted)}\n[aria-current=page]{background:var(--fill);color:var(--accent);font-weight:700}\n[aria-current=page]::after{content:'✓';color:inherit}\n@media(max-width:740px){#open{padding:0}#open span{display:none}}\n@media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{transform:translateX(-24px);opacity:.5}}}\n"
+ if (css && 'adoptedStyleSheets' in root && window.CSSStyleSheet?.prototype.replaceSync) {
+   const sheet = new CSSStyleSheet()
+   sheet.replaceSync(css)
+   root.adoptedStyleSheets = [sheet]
+ } else {
+   const link = document.createElement('link')
+   link.rel = 'stylesheet'
+   link.href = '/demo/sections.css'
+   root.append(link)
+ }
  const box = document.createElement('div')
  box.innerHTML = `<button id="open" type="button" aria-haspopup="dialog" aria-controls="scenes" aria-expanded="false" aria-label="${label}" title="${label}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg><span>${label}</span></button>
   <dialog id="scenes" aria-labelledby="label"><header><b id="label">${label}</b><button type="button" aria-label="${t('닫기','Close','閉じる')}" autofocus>×</button></header>
