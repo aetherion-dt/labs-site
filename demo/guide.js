@@ -1,7 +1,7 @@
 ;(()=>{
  // The release build includes both stylesheets in the cached guide script.
  // Keep the stylesheet links for unbundled previews and older browsers.
- const styles={"compact": "\n @media(min-width:900px){\n body:not(:has(iframe)){font-size:15px}\n body h1:not([class]){margin-block:12px 8px}\n body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}\n body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}\n body :is(th,td){font-size:13px;padding-block:6px}\n body main>section:not([class]){padding-block:14px}\n }\n @media(max-width:600px){\n body h1:not([class]){margin-block:9px}\n body h2:not([class]){font-size:17px}\n }\n\n /* One title size on every demo, the same as the question in the shared bar. */\n html:has(#labsPath) body h1{font-size:20px!important;line-height:1.3!important;letter-spacing:-.03em!important}\n @media(min-width:760px){html:has(#labsPath) body h1{font-size:24px!important}}\n\n :where(main,article,section) :where(input[type=range],input[type=checkbox]){accent-color:#08796d}\n :where(main,article,section) :is(select,button,a,input,summary):focus-visible{outline:3px solid #cd8626;outline-offset:2px}\n :where(main,article,section) :is(th,td,output){font-variant-numeric:tabular-nums}\n @media(hover:hover){:where(article,section) button:enabled:hover{filter:brightness(.95)}}\n @media(pointer:coarse){:where(main,article,section) input[type=range]{min-height:28px}}\n @media(prefers-reduced-motion:no-preference){\n #profile i,#chart progress,.bars b{transition:width .24s,height .24s,background-color .2s}\n #plan button{transition:background-color .2s,border-color .2s}\n }\n #chart progress{border-radius:10px;overflow:hidden}\n #chart progress::-webkit-progress-bar{background:#cfe2df}\n #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}\n #board #plan button.free{box-shadow:inset 0 -3px #349582}\n #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}\n\n/* Only installed standalone guides reserve a navigation inset. */\nhtml:has(#labsPath){scroll-padding-top:var(--labs-clearance,0px)}\nhtml[data-labs-skin] :is(#clock,#clockB,#time,#stamp,time,#at,#elapsed,#hour,#metrics,output){\n font-variant-numeric:tabular-nums;letter-spacing:normal;line-height:1.4;overflow-wrap:anywhere\n}\nhtml[data-labs-skin] :is(#clock,#clockB,#time,time){font-weight:650}\nhtml[data-labs-skin] :is(#clock,#clockB){font-size:clamp(15px,1.2vw,18px)}\nhtml[data-labs-skin] :is(.transport,.quickFilters,.actions){row-gap:8px}\nhtml[data-labs-skin] :is(#toggleQuick,#tools,#workViz,#roles:not([hidden]),#message:not(:empty)){\n scroll-margin-block:6px\n}\nhtml[data-labs-skin=\"building-gym\"] :is(#toggleQuick,#workViz),\nhtml[data-labs-skin=\"room-intelligence\"] :is(#tools,#message:not(:empty)),\nhtml[data-labs-skin=\"occupancy-engine\"] #roles{top:var(--labs-clearance,0px)}\n@media(max-width:680px),(pointer:coarse){\n html[data-labs-skin] :is(.transport,.quickFilters,.actions,nav:not(#tabs)) :is(button,select):not([class]),\n html[data-labs-skin] :is(#play,#step,#next,#prev,#reset,#run,#confirm,#diff,#refresh,#example,#point){min-height:44px}\n html[data-labs-skin] input[type=range]{min-height:32px}\n}\n\n/* Keep the guide, transport and analysis panel on the same visual grid. */\n@media screen{\n html[data-labs-skin]{\n  --desk:#f1f5f8;--pane:#fff;--panel:#f1f6fa;--edge:#d6e2eb;--text:#152f45;--sub:#50677c;--focus:#006e66;\n  --data:#195cbb;--warn:#9a4518;--tint:#e2f4f0;--notice:#fff3de\n }\n html[data-labs-skin][data-theme=dark]{\n  color-scheme:dark;--desk:#0b1723;--pane:#142639;--panel:#1d3449;--edge:#38536c;\n  --text:#eff6ff;--sub:#b0c7dc;--focus:#78e0c7;--data:#90c7ff;--warn:#ffc087;\n  --tint:#123e42;--notice:#463428;--ls-paper:var(--desk);--ls-ink:var(--text);\n  --ls-pane:var(--pane);--ls-note:var(--sub);--ls-edge:var(--edge);--ls-mint:var(--focus)\n }\n html[data-labs-skin] :where(button,select,input,a,summary){touch-action:manipulation}\n html[data-labs-skin] :where(button,select,summary){cursor:pointer}\n html[data-labs-skin] button:disabled{cursor:default}\n html[data-labs-skin] :where(h1,h2,h3,p){text-wrap:pretty}\n html[data-labs-skin] :where(input[type=range]){accent-color:var(--focus);margin-inline:0}\n html[data-labs-skin] :is(#play,#dayPlay,#stAuto,#time,#clock,#dayHour,#speed){font-variant-numeric:tabular-nums;white-space:nowrap}\n html[data-labs-skin] :is(#play,#dayPlay,#stAuto){border-radius:9px;min-height:40px;padding-inline:12px}\n html[data-labs-skin] :is(.transport,.controls,#controls,.opts,.actions){align-items:center}\n html[data-labs-skin] :is(.transport,.controls,.opts,#controls) :is(button,select){min-height:38px;border-radius:8px}\n html[data-labs-skin] :is(#clock,time,#time,#clockB){letter-spacing:-.015em;font-weight:740}\n html[data-labs-skin] :is(td,th,output,.values,.metric,.stats,#numbers){font-variant-numeric:tabular-nums}\n html[data-labs-skin] :is(#controls,.transport,#deck,#viewer,.layout,#workspace) :is(input[type=range],button,select){box-sizing:border-box}\n html[data-labs-skin] #numbers strong{line-height:1.25;letter-spacing:-.025em}\n html[data-labs-skin] :where(table) tr{transition:background-color .18s}\n html[data-labs-skin] :where(input[type=range]){max-width:100%}\n html[data-labs-skin] :where(button,select,summary,a,input):focus-visible{outline:3px solid var(--data);outline-offset:3px}\n html[data-labs-skin] :is(.transport,#controls) input[type=range]{margin-inline:0}\n html[data-labs-skin][data-theme=dark] body{background:var(--desk);color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(main,article,section,aside,form,nav,header,footer,.workspace,.panel,.sheet,.paper,.layout,.transport,.controls,.filters,.inputs,.actions,.options,.stats,.opts,.row,#metrics,#viewer,#controls,#content,#tabs,#deck,#overview,#analysisPanel,#chart,#panel,#quality,#replayPanel,#detail,#floorSummary,#audit,#review,#workspace,#board,#why,#nearby,#tools,#comparison,#plan,#view,#experiment,#stData,.sitePaths,.roomLinks,#entryLinks,.links,#settings,#study,.tripLead,#jump,#story,.st-nav,#workViz,details){\n  color:var(--text);background-color:var(--pane);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(header,footer,.actions,.opts,.controls,.line,.row,.layout,.workspace,main>.legend,.links,.roomLinks,.sitePaths,#entryLinks,.filters,.st-nav,#settings,#jump,#study){background-color:transparent}\n html[data-labs-skin][data-theme=dark] body :is(#campus,#clockB,#time,time,#clock,#stamp,output,header b,header strong,header em,footer a,a:not([data-campus-entry]),summary,.mint,.good,#numbers strong){color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(h1,h2,h3,.title,#title,#headline,#zoneName,#status,#heading){color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(p,small,label,.key,footer,.meta,.note,.caption,.legend,.explain,#reason,#context,#scope,#scale,#stamp,#recordStatus,#nextStep){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] body :is(.blue,.data,.solo,#stats strong){color:var(--data)}\n html[data-labs-skin][data-theme=dark] body :is(.gold,.bad,.amber,.warning,.warn,#stats .bad){color:var(--warn)}\n html[data-labs-skin][data-theme=dark] body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea,button:not([aria-pressed=true],[aria-selected=true],[data-z],.on,.active,.primary,.chosen,.selected,.floor,.seat,.busy,.free)){\n  color:var(--text);background-color:var(--panel);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]):is(.on,.active,.chosen,.selected,.primary,[aria-pressed=true],[aria-selected=true]):not([data-z],.floor,.free,.busy),\n html[data-labs-skin][data-theme=dark] body :is(#play,#stAuto,#dayPlay,#go,#startWalk,#send,#confirm,#apply,#advance,#load,#locate,#suggestion,#peakLink){\n  background-color:var(--focus);color:#0c272d;border-color:var(--focus)\n }\n html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]) :is(small,label,strong,b,em,span){color:inherit}\n html[data-labs-skin][data-theme=dark] body :is(table,tbody,td,th,tr,.metric,.metrics>div,.stats>div,.summary>div,.line,#stats,#numbers,#numbers>div,#values>div,.cells>div,.kpis>div,.plot,.paper){color:var(--text);border-color:var(--edge)}\n html[data-labs-skin][data-theme=dark] body :is(thead,th,#tourIntro,#experiment,#impact,#memo,#preview,#ticket,#numbers>div,#values>div,#feedback:not(:empty),#walk,#reason:not(:empty),#stData,#chart .head,#ab,#status:not(:empty),.metric.head,.air,.summary>div,.card,.stats>div,.kpis>div){\n  background-color:var(--panel);color:var(--text);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(tbody,td,tr,table){background-color:transparent}\n html[data-labs-skin][data-theme=dark] body :is(tr.chosen,tr.focus,tr.active,tr.selected,td.chosen,th.chosen,tr:hover,#review,#profile,.current){background-color:var(--tint);color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(.warn,.bad,.alert,.warning,#why){background-color:var(--notice);color:var(--warn)}\n html[data-labs-skin][data-theme=dark] :is(#zoneBox,#numbers,#impact,#view,#detail,#summary,#summaryBox,#floorSummary,#stats,#panel,#viewer,#actions,.paper,.stats) :is(h2,h3,b,strong):not(button *){color:var(--text)}\n html[data-labs-skin][data-theme=dark] :is(#tourIntro,#experiment,#walk) :is(p,b,strong){color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(#zones,#zones button,#zones b,#zones span,#plan button,.floor){color:#19364b}\n html[data-labs-skin][data-theme=dark] body :is(.floor,#plan button):not([aria-pressed=true]){background-color:#d8e7ef}\n html[data-labs-skin][data-theme=dark] body :is(input[type=range],.transport input[type=range]){background-color:transparent;accent-color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(#chart svg,svg#chart,svg#plot,#trend,canvas#chart){border-radius:8px;background:#e1ecf3}\n html[data-labs-skin][data-theme=dark] body :is(#plan,#chart,#viewer,#detail,main) :is(th,td) :is(a,small){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] :is(#zoneBox,#desk,#impact,#chart,.shell){border-color:var(--edge)}\n html[data-labs-skin][data-theme=dark] :is(#info,#sunPanel,#experiment,.paper,.card,#viewer,#review,#plan) :is(p,small,label,summary){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] .metric.gold :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .gold{color:var(--warn)}\n html[data-labs-skin][data-theme=dark] .metric.mint :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .mint{color:var(--focus)}\n}\n@media(prefers-reduced-motion:no-preference){\n html[data-labs-skin] :is(.bars b,#profile i,.bar>i,#plan button,progress,#floorTrack i,#summary i){transition:width .32s,height .32s,background-color .24s,transform .24s}\n html[data-labs-skin] :is(button,a,select){transition:background-color .16s,border-color .16s,color .16s}\n}\n@media(max-width:620px){\n html[data-labs-skin] :is(.transport,#controls,.controls) :is(select,button){min-height:40px}\n}\n\n/* Chart labels and status annotations keep their meaning in a dark panel. */\n@media screen{\n html[data-labs-skin][data-theme=dark] body :is(#story .st-label,#story .st-title,#story #stRead,#story #stWhy,#story #stStep,#story #stStamp,#story .st-fine,#bRead,#summary,#clarityChange,#panel #guide,#crossCaption,#floorSummary>*,#studioRead,.ls-note,.ls-note .context,.sun,#levelLabel,.timeHead #at,#lux,#lux b,#head,#sub,#difference,#pager #rank,.decision,.decision em,#events,#state,#peakCoverage,#pattern,#rainSlots,#wetRun,#rainTrend,#windowRain #recovery,#comparison #common,#coverage,#conditions,#msg,.axis span,#notice,.sheet strong,#dataState,#gv,#lv,#lv2,#sv,.sheet aside,.sheet aside b,.row>b,article>div>strong,#rooms label strong,#map label strong,#controls #reviewRooms>strong,#trend:not(canvas),.legend span){color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(.st-main .st-guide label,#request label,.st-main .st-guide p,details summary,#floorSummary a,#qname,#qsub,#selectors label,#panel #guide,#effect,#tradeoff,#zoneDetail,#estimates,#wetBounds,#detourResult,#uncertain,#rampResult,#skyDelta,#trend:not(canvas),.decision,.decision em,#travel #detour,#hour>div,.roomLinks a,.ls a,.ls a strong,.sitePaths a,.sitePaths a span){\n  color:var(--text)!important;background-color:var(--panel)!important;border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(.sun,#qname,#qsub,#selectors label,#request label,#floorSummary a,details summary,.st-main .st-guide p){background-color:transparent!important}\n html[data-labs-skin][data-theme=dark] body :is(#metrics>div,.metrics>div,#hour>div,#bleRows>div,#workBox,#skyDelta,#effect,#sunPanel,#workViz,#levelLabel,#tradeoff,#zoneDetail,#estimates,.zoneReview,.st-guide){background-color:var(--panel)!important;color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#tradeoff,#metrics,.metrics,#hour,#bleRows,#detour,#zoneDetail,#estimates,#effect,#skyDelta,#workBox,#levelLabel) :is(div,strong,b,small,span,label){color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#bleRows>div,#floors .floor):not(.warn) :is(b,small){color:inherit!important}\n html[data-labs-skin][data-theme=dark] body :is(.mistake,#zones .bad b,#zoneBox .key>span,.rust,#pm,#readouts .inside,#inside){color:var(--warn)!important}\n html[data-labs-skin][data-theme=dark] body :is(.purple,#co2,#readouts .out,#out){color:var(--data)!important}\n html[data-labs-skin][data-theme=dark] body :is(#scene .key,#levels button,#filters button,#pager button,td button,aside>#guide,#views button:not([aria-pressed=true]),#quick #reset){\n  background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(#levels,#views,#filters,#pager) button[aria-pressed=true]{background-color:var(--focus)!important;color:#112b35!important}\n html[data-labs-skin][data-theme=dark] body #levels button :is(span,b){color:inherit!important}\n html[data-labs-skin][data-theme=dark] body :is(#levels button .dots,#levels button .dots *){color:revert}\n html[data-labs-skin][data-theme=dark] body :is(.floor.warn,#floors button.floor.warn){background:#733c22;color:#fff}\n html[data-labs-skin][data-theme=dark] body :is(#stateRows,#lampRows,#lightImpact,#dailyRows) tr:not(.chosen,.focus,.active,.selected,.warn) td{color:var(--text);background-color:var(--pane)}\n html[data-labs-skin][data-theme=dark] body :is(.zoneReview,.ls-note,#filters,.st-nav,.stage .overlay,.roomLinks){color:var(--text)}\n html[data-labs-skin][data-theme=dark] .stage .overlay{background:var(--pane);border-radius:8px;padding:6px 9px}\n html[data-labs-skin][data-theme=dark] #studio #view{color:var(--text)}\n html[data-labs-skin][data-theme=dark] body .ls a *{color:var(--text)}\n html[data-labs-skin][data-theme=dark] body .ls a[aria-current]{border-color:var(--focus)!important}\n}\n\n@media screen{\n html[data-labs-skin][data-theme=dark] body :is(#windowRain,#floorSummary,#recovery:not(button),#rooms main aside,#map details,.sheet details,#filters #quick,#workBox){background:var(--panel)!important;color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#rooms main aside b,details p>strong,#recovery>b,#recovery>small,#windowRain>*,#floorSummary>*):not(button){color:var(--text)!important}\n html[data-labs-skin=building-failure-lab][data-theme=dark] body main>a{color:var(--focus)!important}\n html[data-labs-skin][data-theme=dark] body #trend:not(canvas){border-color:var(--edge)}\n}\n\n@media screen {\n html[data-labs-skin=occupancy-engine][data-theme=dark] body #overview tr td:last-child{color:#ffdc93;background:#4a361d}\n html[data-labs-skin=occupancy-engine][data-theme=dark] body #trend #chart #series{background:#172b38}\n}\nhtml[data-labs-skin=building-gym][data-theme=dark] body .stage .hint{\n color:#f5faff;background:#192e40;padding:3px 8px;border-radius:6px\n}\n\n/* Match the top controls without resizing the viewports below them. */\nhtml[data-labs-skin=city] body:has(>#labsPath){padding-top:min(4vw,16px)}\nhtml[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:max(10px,2%)}\n@media(max-width:980px){\n html[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:10px}\n}\n@media(min-width:820px){\n html[data-labs-skin=occupancy-engine] body:has(>#labsPath):has(>main#viewer){padding-top:16px}\n}\n\nbody:has(>#labsPath) #searchBar:has(#query) #query{flex:1 1 0;width:0;min-width:0}\nbody:has(>#labsPath) #searchBar:has(#query) #clear{flex:none;white-space:nowrap}\n\n/* These pages start right below the bar. Give the title the same room as elsewhere. */\nhtml[data-labs-skin=\"occupancy-engine\"] #labsPath{padding-bottom:8px}\n", "guide": "\n :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}\n :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}\n *{box-sizing:border-box}\n section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}\n nav,.actions,a,button,.crumbs,.intro{display:flex;align-items:center}\n nav{justify-content:space-between;gap:8px;padding:6px 0}\n .crumbs{gap:12px}\n a,button{font:600 13px/1.35 system-ui;gap:6px;color:var(--accent);cursor:pointer;text-decoration:none;min-height:36px;padding:0;background:none;border:0}\n .up{font-weight:500;color:var(--muted)}\n .sep{width:6px;height:6px;border-right:1px solid var(--muted);border-top:1px solid var(--muted);transform:rotate(45deg);opacity:.65}\n #toggle{border:1px solid var(--line);border-radius:9px;padding:0 11px;color:var(--ink)}\n #toggle:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 5px}\n #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}\n #toggle:hover,#toggle[aria-expanded=true]{background:var(--wash)}\n a:hover{text-decoration:underline}\n button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}\n .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}\n strong,h1{display:block;margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.03em;text-wrap:balance}\n @media(min-width:760px){.intro :is(strong,h1){font-size:24px}}\n p{margin:4px 0 0;color:var(--muted);line-height:1.5}\n .inner{border-bottom:1px solid var(--line)}\n #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}\n #more b{font-size:13px;color:var(--accent)}\n #more p{max-width:78ch}\n .actions{gap:20px;flex-wrap:wrap;margin-top:10px}\n #go,#launch,#float{background:var(--button);color:var(--label);border-radius:9px;padding:0 15px;min-height:40px;flex:none}\n #float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 3px 12px #102c3924}\n [hidden]{display:none!important}\n @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}\n @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}\n  .langtools{display:flex;gap:6px;align-items:center}select{appearance:none;-webkit-appearance:none;height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 22px 0 9px;margin:0;cursor:pointer}\n  /* Our own arrow: Safari draws a wider one over the last letter of the language. */\n  .pick{position:relative;display:flex}.pick::after{content:\"\";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-5px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}\n @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.pick select{padding:0 19px 0 7px}.pick::after{right:7px}.intro{gap:6px}}\n\n #toggle[aria-expanded=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}\n #more{border-inline-start:3px solid var(--accent);padding:10px 14px;margin-bottom:12px;border-radius:0 9px 9px 0;background:var(--wash)}\n #more p{margin:4px 0 0;line-height:1.55}\n .actions a:hover,.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}\n select:focus-visible{outline:3px solid #da962d;outline-offset:3px}\n @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}\n @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}\n\n #toggle:after{transition:transform .2s}\n #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}\n .actions a{min-height:36px}\n @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}\n\n/* Shared guide navigation */\n:host{--paper:#f8fbfb;color-scheme:light}\n:host([data-night]){--paper:#102027;color-scheme:dark}\nsection{background:transparent}\n.inner{padding-top:1px}\nnav:not([data-pinned]){background:transparent}\n:host([data-console]) :is(#toggle,#language,#theme){background:var(--paper)}\n.anchor{width:100%}\nnav{background:var(--paper);padding-block:5px}\nnav[data-pinned]{position:fixed;top:0;z-index:2;box-shadow:0 1px var(--line),0 6px 14px #001a2514}\nnav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:44px}\n#theme{width:44px;flex:none;justify-content:center;font:24px/1 system-ui;border:1px solid var(--line);border-radius:10px;color:var(--accent)}\n#theme:hover,#theme:focus-visible{background:var(--wash)}\n#systemTheme{padding-inline:10px;border:1px solid var(--line);border-radius:9px}\n#systemTheme[aria-pressed=true]{color:var(--label);background:var(--button)}\n.actions{gap:4px 14px}\n.intro{padding-bottom:12px}\n@container(max-width:425px){\n .crumbs{gap:5px}\n .crumbs a{min-width:44px}\n .crumbs a svg,#toggle:after{display:none}\n .langtools{gap:4px}\n #toggle{padding-inline:7px}\n}\n@container(max-width:320px){\n .crumbs .up,.crumbs .sep{display:none}\n #toggle{font-size:11px;padding-inline:5px}\n .langtools{gap:3px}\n}\n@media(forced-colors:active){#theme,#toggle{border:1px solid ButtonText}}\n\n.crumbs a:first-child{white-space:normal;text-wrap:balance;line-height:1.2}\n@container(max-width:525px){\n .crumbs .up,.crumbs .sep{display:none}\n .crumbs a:first-child{font-size:12px;letter-spacing:-.02em}\n .langtools{flex:none}\n}\n\n@container(max-width:440px){\n nav{flex-wrap:nowrap;gap:6px}\n .crumbs,.crumbs a:first-child{min-width:0}\n .crumbs a:first-child{overflow-wrap:break-word;word-break:keep-all}\n}\n\n/* One primary action. Links share an even grid on phones and the theme choice stays quiet. */\n#systemTheme[aria-pressed=true]{color:var(--accent);background:transparent;border-color:var(--accent)}\n.actions #systemTheme{margin-left:auto}\n@container(max-width:600px){\n .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}\n .actions #go{grid-column:1/-1;justify-content:center}\n .actions #systemTheme{margin-left:0;justify-content:center}\n}\n\n/* One-line bar above pages with their own title */\n#more strong{font-size:17px;margin-bottom:2px}\n#more strong~b{display:block;margin-top:8px}\n\n/* The line closes the bar on every demo. A title in the bar starts where a page's own title does. */\n.inner{border:0}\n.anchor{box-sizing:content-box;border-bottom:1px solid var(--line)}\n.intro{padding:10px 0 4px}\n#more{margin:12px 0}\n"}
+ const styles={"compact": "\n @media(min-width:900px){\n body:not(:has(iframe)){font-size:15px}\n body h1:not([class]){margin-block:12px 8px}\n body h2:not([class]){font-size:18px;line-height:1.35;margin-block:8px}\n body :is(button,select):not([class]):not([role=tab]):not(:has(svg,img,canvas)){font-size:13px;min-height:34px;padding-block:6px}\n body :is(th,td){font-size:13px;padding-block:6px}\n body main>section:not([class]){padding-block:14px}\n }\n @media(max-width:600px){\n body h1:not([class]){margin-block:9px}\n body h2:not([class]){font-size:17px}\n }\n\n /* One title size on every demo, the same as the question in the shared bar. */\n html:has(#labsPath) body h1{font-size:20px!important;line-height:1.3!important;letter-spacing:-.03em!important}\n @media(min-width:760px){html:has(#labsPath) body h1{font-size:24px!important}}\n\n :where(main,article,section) :where(input[type=range],input[type=checkbox]){accent-color:#08796d}\n :where(main,article,section) :is(select,button,a,input,summary):focus-visible{outline:3px solid #cd8626;outline-offset:2px}\n :where(main,article,section) :is(th,td,output){font-variant-numeric:tabular-nums}\n @media(hover:hover){:where(article,section) button:enabled:hover{filter:brightness(.95)}}\n @media(pointer:coarse){:where(main,article,section) input[type=range]{min-height:28px}}\n @media(prefers-reduced-motion:no-preference){\n #profile i,#chart progress,.bars b{transition:width .24s,height .24s,background-color .2s}\n #plan button{transition:background-color .2s,border-color .2s}\n }\n #chart progress{border-radius:10px;overflow:hidden}\n #chart progress::-webkit-progress-bar{background:#cfe2df}\n #chart progress::-webkit-progress-value{background:linear-gradient(90deg,#01786c,#40b4a3);border-radius:10px}\n #board #plan button.free{box-shadow:inset 0 -3px #349582}\n #board #plan button.busy{background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4766870a 6px 8px)}\n\n/* Only installed standalone guides reserve a navigation inset. */\nhtml:has(#labsPath){scroll-padding-top:var(--labs-clearance,0px)}\nhtml[data-labs-skin] :is(#clock,#clockB,#time,#stamp,time,#at,#elapsed,#hour,#metrics,output){\n font-variant-numeric:tabular-nums;letter-spacing:normal;line-height:1.4;overflow-wrap:anywhere\n}\nhtml[data-labs-skin] :is(#clock,#clockB,#time,time){font-weight:650}\nhtml[data-labs-skin] :is(#clock,#clockB){font-size:clamp(15px,1.2vw,18px)}\nhtml[data-labs-skin] :is(.transport,.quickFilters,.actions){row-gap:8px}\nhtml[data-labs-skin] :is(#toggleQuick,#tools,#workViz,#roles:not([hidden]),#message:not(:empty)){\n scroll-margin-block:6px\n}\nhtml[data-labs-skin=\"building-gym\"] :is(#toggleQuick,#workViz),\nhtml[data-labs-skin=\"room-intelligence\"] :is(#tools,#message:not(:empty)),\nhtml[data-labs-skin=\"occupancy-engine\"] #roles{top:var(--labs-clearance,0px)}\n@media(max-width:680px),(pointer:coarse){\n html[data-labs-skin] :is(.transport,.quickFilters,.actions,nav:not(#tabs)) :is(button,select):not([class]),\n html[data-labs-skin] :is(#play,#step,#next,#prev,#reset,#run,#confirm,#diff,#refresh,#example,#point){min-height:44px}\n html[data-labs-skin] input[type=range]{min-height:32px}\n}\n\n/* Keep the guide, transport and analysis panel on the same visual grid. */\n@media screen{\n html[data-labs-skin]{\n  --desk:#f1f5f8;--pane:#fff;--panel:#f1f6fa;--edge:#d6e2eb;--text:#152f45;--sub:#50677c;--focus:#006e66;\n  --data:#195cbb;--warn:#9a4518;--tint:#e2f4f0;--notice:#fff3de\n }\n html[data-labs-skin][data-theme=dark]{\n  color-scheme:dark;--desk:#0b1723;--pane:#142639;--panel:#1d3449;--edge:#38536c;\n  --text:#eff6ff;--sub:#b0c7dc;--focus:#78e0c7;--data:#90c7ff;--warn:#ffc087;\n  --tint:#123e42;--notice:#463428;--ls-paper:var(--desk);--ls-ink:var(--text);\n  --ls-pane:var(--pane);--ls-note:var(--sub);--ls-edge:var(--edge);--ls-mint:var(--focus)\n }\n html[data-labs-skin] :where(button,select,input,a,summary){touch-action:manipulation}\n html[data-labs-skin] :where(button,select,summary){cursor:pointer}\n html[data-labs-skin] button:disabled{cursor:default}\n html[data-labs-skin] :where(h1,h2,h3,p){text-wrap:pretty}\n html[data-labs-skin] :where(input[type=range]){accent-color:var(--focus);margin-inline:0}\n html[data-labs-skin] :is(#play,#dayPlay,#stAuto,#time,#clock,#dayHour,#speed){font-variant-numeric:tabular-nums;white-space:nowrap}\n html[data-labs-skin] :is(#play,#dayPlay,#stAuto){border-radius:9px;min-height:40px;padding-inline:12px}\n html[data-labs-skin] :is(.transport,.controls,#controls,.opts,.actions){align-items:center}\n html[data-labs-skin] :is(.transport,.controls,.opts,#controls) :is(button,select){min-height:38px;border-radius:8px}\n html[data-labs-skin] :is(#clock,time,#time,#clockB){letter-spacing:-.015em;font-weight:740}\n html[data-labs-skin] :is(td,th,output,.values,.metric,.stats,#numbers){font-variant-numeric:tabular-nums}\n html[data-labs-skin] :is(#controls,.transport,#deck,#viewer,.layout,#workspace) :is(input[type=range],button,select){box-sizing:border-box}\n html[data-labs-skin] #numbers strong{line-height:1.25;letter-spacing:-.025em}\n html[data-labs-skin] :where(table) tr{transition:background-color .18s}\n html[data-labs-skin] :where(input[type=range]){max-width:100%}\n html[data-labs-skin] :where(button,select,summary,a,input):focus-visible{outline:3px solid var(--data);outline-offset:3px}\n html[data-labs-skin] :is(.transport,#controls) input[type=range]{margin-inline:0}\n html[data-labs-skin][data-theme=dark] body{background:var(--desk);color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(main,article,section,aside,form,nav,header,footer,.workspace,.panel,.sheet,.paper,.layout,.transport,.controls,.filters,.inputs,.actions,.options,.stats,.opts,.row,#metrics,#viewer,#controls,#content,#tabs,#deck,#overview,#analysisPanel,#chart,#panel,#quality,#replayPanel,#detail,#floorSummary,#audit,#review,#workspace,#board,#why,#nearby,#tools,#comparison,#plan,#view,#experiment,#stData,.sitePaths,.roomLinks,#entryLinks,.links,#settings,#study,.tripLead,#jump,#story,.st-nav,#workViz,details){\n  color:var(--text);background-color:var(--pane);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(header,footer,.actions,.opts,.controls,.line,.row,.layout,.workspace,main>.legend,.links,.roomLinks,.sitePaths,#entryLinks,.filters,.st-nav,#settings,#jump,#study){background-color:transparent}\n html[data-labs-skin][data-theme=dark] body :is(#campus,#clockB,#time,time,#clock,#stamp,output,header b,header strong,header em,footer a,a:not([data-campus-entry]),summary,.mint,.good,#numbers strong){color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(h1,h2,h3,.title,#title,#headline,#zoneName,#status,#heading){color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(p,small,label,.key,footer,.meta,.note,.caption,.legend,.explain,#reason,#context,#scope,#scale,#stamp,#recordStatus,#nextStep){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] body :is(.blue,.data,.solo,#stats strong){color:var(--data)}\n html[data-labs-skin][data-theme=dark] body :is(.gold,.bad,.amber,.warning,.warn,#stats .bad){color:var(--warn)}\n html[data-labs-skin][data-theme=dark] body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea,button:not([aria-pressed=true],[aria-selected=true],[data-z],.on,.active,.primary,.chosen,.selected,.floor,.seat,.busy,.free)){\n  color:var(--text);background-color:var(--panel);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]):is(.on,.active,.chosen,.selected,.primary,[aria-pressed=true],[aria-selected=true]):not([data-z],.floor,.free,.busy),\n html[data-labs-skin][data-theme=dark] body :is(#play,#stAuto,#dayPlay,#go,#startWalk,#send,#confirm,#apply,#advance,#load,#locate,#suggestion,#peakLink){\n  background-color:var(--focus);color:#0c272d;border-color:var(--focus)\n }\n html[data-labs-skin][data-theme=dark] body :is(button,[role=tab]) :is(small,label,strong,b,em,span){color:inherit}\n html[data-labs-skin][data-theme=dark] body :is(table,tbody,td,th,tr,.metric,.metrics>div,.stats>div,.summary>div,.line,#stats,#numbers,#numbers>div,#values>div,.cells>div,.kpis>div,.plot,.paper){color:var(--text);border-color:var(--edge)}\n html[data-labs-skin][data-theme=dark] body :is(thead,th,#tourIntro,#experiment,#impact,#memo,#preview,#ticket,#numbers>div,#values>div,#feedback:not(:empty),#walk,#reason:not(:empty),#stData,#chart .head,#ab,#status:not(:empty),.metric.head,.air,.summary>div,.card,.stats>div,.kpis>div){\n  background-color:var(--panel);color:var(--text);border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(tbody,td,tr,table){background-color:transparent}\n html[data-labs-skin][data-theme=dark] body :is(tr.chosen,tr.focus,tr.active,tr.selected,td.chosen,th.chosen,tr:hover,#review,#profile,.current){background-color:var(--tint);color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(.warn,.bad,.alert,.warning,#why){background-color:var(--notice);color:var(--warn)}\n html[data-labs-skin][data-theme=dark] :is(#zoneBox,#numbers,#impact,#view,#detail,#summary,#summaryBox,#floorSummary,#stats,#panel,#viewer,#actions,.paper,.stats) :is(h2,h3,b,strong):not(button *){color:var(--text)}\n html[data-labs-skin][data-theme=dark] :is(#tourIntro,#experiment,#walk) :is(p,b,strong){color:var(--text)}\n html[data-labs-skin][data-theme=dark] body :is(#zones,#zones button,#zones b,#zones span,#plan button,.floor){color:#19364b}\n html[data-labs-skin][data-theme=dark] body :is(.floor,#plan button):not([aria-pressed=true]){background-color:#d8e7ef}\n html[data-labs-skin][data-theme=dark] body :is(input[type=range],.transport input[type=range]){background-color:transparent;accent-color:var(--focus)}\n html[data-labs-skin][data-theme=dark] body :is(#chart svg,svg#chart,svg#plot,#trend,canvas#chart){border-radius:8px;background:#e1ecf3}\n html[data-labs-skin][data-theme=dark] body :is(#plan,#chart,#viewer,#detail,main) :is(th,td) :is(a,small){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] :is(#zoneBox,#desk,#impact,#chart,.shell){border-color:var(--edge)}\n html[data-labs-skin][data-theme=dark] :is(#info,#sunPanel,#experiment,.paper,.card,#viewer,#review,#plan) :is(p,small,label,summary){color:var(--sub)}\n html[data-labs-skin][data-theme=dark] .metric.gold :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .gold{color:var(--warn)}\n html[data-labs-skin][data-theme=dark] .metric.mint :is(h2,strong,.hours),html[data-labs-skin][data-theme=dark] .legend .mint{color:var(--focus)}\n}\n@media(prefers-reduced-motion:no-preference){\n html[data-labs-skin] :is(.bars b,#profile i,.bar>i,#plan button,progress,#floorTrack i,#summary i){transition:width .32s,height .32s,background-color .24s,transform .24s}\n html[data-labs-skin] :is(button,a,select){transition:background-color .16s,border-color .16s,color .16s}\n}\n@media(max-width:620px){\n html[data-labs-skin] :is(.transport,#controls,.controls) :is(select,button){min-height:40px}\n}\n\n/* Chart labels and status annotations keep their meaning in a dark panel. */\n@media screen{\n html[data-labs-skin][data-theme=dark] body :is(#story .st-label,#story .st-title,#story #stRead,#story #stWhy,#story #stStep,#story #stStamp,#story .st-fine,#bRead,#summary,#clarityChange,#panel #guide,#crossCaption,#floorSummary>*,#studioRead,.ls-note,.ls-note .context,.sun,#levelLabel,.timeHead #at,#lux,#lux b,#head,#sub,#difference,#pager #rank,.decision,.decision em,#events,#state,#peakCoverage,#pattern,#rainSlots,#wetRun,#rainTrend,#windowRain #recovery,#comparison #common,#coverage,#conditions,#msg,.axis span,#notice,.sheet strong,#dataState,#gv,#lv,#lv2,#sv,.sheet aside,.sheet aside b,.row>b,article>div>strong,#rooms label strong,#map label strong,#controls #reviewRooms>strong,#trend:not(canvas),.legend span){color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(.st-main .st-guide label,#request label,.st-main .st-guide p,details summary,#floorSummary a,#qname,#qsub,#selectors label,#panel #guide,#effect,#tradeoff,#zoneDetail,#estimates,#wetBounds,#detourResult,#uncertain,#rampResult,#skyDelta,#trend:not(canvas),.decision,.decision em,#travel #detour,#hour>div,.roomLinks a,.ls a,.ls a strong,.sitePaths a,.sitePaths a span){\n  color:var(--text)!important;background-color:var(--panel)!important;border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(.sun,#qname,#qsub,#selectors label,#request label,#floorSummary a,details summary,.st-main .st-guide p){background-color:transparent!important}\n html[data-labs-skin][data-theme=dark] body :is(#metrics>div,.metrics>div,#hour>div,#bleRows>div,#workBox,#skyDelta,#effect,#sunPanel,#workViz,#levelLabel,#tradeoff,#zoneDetail,#estimates,.zoneReview,.st-guide){background-color:var(--panel)!important;color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#tradeoff,#metrics,.metrics,#hour,#bleRows,#detour,#zoneDetail,#estimates,#effect,#skyDelta,#workBox,#levelLabel) :is(div,strong,b,small,span,label){color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#bleRows>div,#floors .floor):not(.warn) :is(b,small){color:inherit!important}\n html[data-labs-skin][data-theme=dark] body :is(.mistake,#zones .bad b,#zoneBox .key>span,.rust,#pm,#readouts .inside,#inside){color:var(--warn)!important}\n html[data-labs-skin][data-theme=dark] body :is(.purple,#co2,#readouts .out,#out){color:var(--data)!important}\n html[data-labs-skin][data-theme=dark] body :is(#scene .key,#levels button,#filters button,#pager button,td button,aside>#guide,#views button:not([aria-pressed=true]),#quick #reset){\n  background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--edge)\n }\n html[data-labs-skin][data-theme=dark] body :is(#levels,#views,#filters,#pager) button[aria-pressed=true]{background-color:var(--focus)!important;color:#112b35!important}\n html[data-labs-skin][data-theme=dark] body #levels button :is(span,b){color:inherit!important}\n html[data-labs-skin][data-theme=dark] body :is(#levels button .dots,#levels button .dots *){color:revert}\n html[data-labs-skin][data-theme=dark] body :is(.floor.warn,#floors button.floor.warn){background:#733c22;color:#fff}\n html[data-labs-skin][data-theme=dark] body :is(#stateRows,#lampRows,#lightImpact,#dailyRows) tr:not(.chosen,.focus,.active,.selected,.warn) td{color:var(--text);background-color:var(--pane)}\n html[data-labs-skin][data-theme=dark] body :is(.zoneReview,.ls-note,#filters,.st-nav,.stage .overlay,.roomLinks){color:var(--text)}\n html[data-labs-skin][data-theme=dark] .stage .overlay{background:var(--pane);border-radius:8px;padding:6px 9px}\n html[data-labs-skin][data-theme=dark] #studio #view{color:var(--text)}\n html[data-labs-skin][data-theme=dark] body .ls a *{color:var(--text)}\n html[data-labs-skin][data-theme=dark] body .ls a[aria-current]{border-color:var(--focus)!important}\n}\n\n@media screen{\n html[data-labs-skin][data-theme=dark] body :is(#windowRain,#floorSummary,#recovery:not(button),#rooms main aside,#map details,.sheet details,#filters #quick,#workBox){background:var(--panel)!important;color:var(--text)!important}\n html[data-labs-skin][data-theme=dark] body :is(#rooms main aside b,details p>strong,#recovery>b,#recovery>small,#windowRain>*,#floorSummary>*):not(button){color:var(--text)!important}\n html[data-labs-skin=building-failure-lab][data-theme=dark] body main>a{color:var(--focus)!important}\n html[data-labs-skin][data-theme=dark] body #trend:not(canvas){border-color:var(--edge)}\n}\n\n@media screen {\n html[data-labs-skin=occupancy-engine][data-theme=dark] body #overview tr td:last-child{color:#ffdc93;background:#4a361d}\n html[data-labs-skin=occupancy-engine][data-theme=dark] body #trend #chart #series{background:#172b38}\n}\nhtml[data-labs-skin=building-gym][data-theme=dark] body .stage .hint{\n color:#f5faff;background:#192e40;padding:3px 8px;border-radius:6px\n}\n\n/* Match the top controls without resizing the viewports below them. */\nhtml[data-labs-skin=city] body:has(>#labsPath){padding-top:min(4vw,16px)}\nhtml[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:max(10px,2%)}\n@media(max-width:980px){\n html[data-labs-skin=building-gym] body:has(>#labsPath)>nav:has(~iframe){padding-inline:10px}\n}\n@media(min-width:820px){\n html[data-labs-skin=occupancy-engine] body:has(>#labsPath):has(>main#viewer){padding-top:16px}\n}\n\nbody:has(>#labsPath) #searchBar:has(#query) #query{flex:1 1 0;width:0;min-width:0}\nbody:has(>#labsPath) #searchBar:has(#query) #clear{flex:none;white-space:nowrap}\n\n/* These pages start right below the bar. Give the title the same room as elsewhere. */\nhtml[data-labs-skin=\"occupancy-engine\"] #labsPath{padding-bottom:8px}\n", "guide": ":host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}\n :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}\n *{box-sizing:border-box}\n section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}\n nav,.actions,a,button,.crumbs,.intro{display:flex;align-items:center}\n nav{justify-content:space-between;gap:8px;padding:6px 0}\n .crumbs{gap:12px}\n a,button{font:600 13px/1.35 system-ui;gap:6px;color:var(--accent);cursor:pointer;text-decoration:none;min-height:36px;padding:0;background:none;border:0}\n .up{font-weight:500;color:var(--muted)}\n .sep{width:6px;height:6px;border-right:1px solid var(--muted);border-top:1px solid var(--muted);transform:rotate(45deg);opacity:.65}\n #toggle{border:1px solid var(--line);border-radius:9px;padding:0 11px;color:var(--ink)}\n #toggle:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 5px}\n #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}\n #toggle:hover,#toggle[aria-expanded=true]{background:var(--wash)}\n a:hover{text-decoration:underline}\n button:focus-visible,a:focus-visible{outline:3px solid #da962d;outline-offset:3px}\n .intro{justify-content:space-between;gap:18px;padding:5px 0 16px}\n strong,h1{display:block;margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.03em;text-wrap:balance}\n @media(min-width:760px){.intro :is(strong,h1){font-size:24px}}\n p{margin:4px 0 0;color:var(--muted);line-height:1.5}\n .inner{border-bottom:1px solid var(--line)}\n #more{padding:15px 18px;background:var(--wash);border-radius:12px;margin:0 0 14px}\n #more b{font-size:13px;color:var(--accent)}\n #more p{max-width:78ch}\n .actions{gap:20px;flex-wrap:wrap;margin-top:10px}\n #go,#launch,#float{background:var(--button);color:var(--label);border-radius:9px;padding:0 15px;min-height:40px;flex:none}\n #float{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;box-shadow:0 3px 12px #102c3924}\n [hidden]{display:none!important}\n @container(max-width:680px){nav{padding:6px 0}.intro{align-items:start;flex-direction:column;gap:9px;padding:4px 0 12px}p{font-size:13px}a,button{font-size:12px;min-height:40px}#toggle{padding:0 9px}.crumbs{gap:9px}#more{padding:12px}.actions{gap:6px 14px}#launch{min-height:40px}}\n @container(max-width:350px){#toggle svg{display:none}.crumbs{gap:6px}#toggle{padding:0 6px}}\n  .langtools{display:flex;gap:6px;align-items:center}select{appearance:none;-webkit-appearance:none;height:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;font:600 12px system-ui;color:var(--ink);background:var(--wash);padding:0 22px 0 9px;margin:0;cursor:pointer}\n  /* Our own arrow: Safari draws a wider one over the last letter of the language. */\n  .pick{position:relative;display:flex}.pick::after{content:\"\";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-5px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}\n @container(max-width:440px){nav{flex-wrap:wrap}.langtools{margin-left:auto;gap:3px}.crumbs{gap:7px}#toggle svg{display:none}#toggle{padding:0 5px}.pick select{padding:0 19px 0 7px}.pick::after{right:7px}.intro{gap:6px}}\n\n #toggle[aria-expanded=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}\n #more{border-inline-start:3px solid var(--accent);padding:10px 14px;margin-bottom:12px;border-radius:0 9px 9px 0;background:var(--wash)}\n #more p{margin:4px 0 0;line-height:1.55}\n .actions a:hover,.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}\n select:focus-visible{outline:3px solid #da962d;outline-offset:3px}\n @media(pointer:coarse){.actions a,#go,#toggle,#language{min-height:44px}}\n @container(max-width:440px){.actions{gap:6px 14px}#more{padding:9px 10px}}\n\n #toggle:after{transition:transform .2s}\n #toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}\n .actions a{min-height:36px}\n @media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}\n\n/* Shared guide navigation */\n:host{--paper:#f8fbfb;color-scheme:light}\n:host([data-night]){--paper:#102027;color-scheme:dark}\nsection{background:transparent}\n.inner{padding-top:1px}\nnav:not([data-pinned]){background:transparent}\n:host([data-console]) :is(#toggle,#language,#theme){background:var(--paper)}\n.anchor{width:100%}\nnav{background:var(--paper);padding-block:5px}\nnav[data-pinned]{position:fixed;top:0;z-index:2;box-shadow:0 1px var(--line),0 6px 14px #001a2514}\nnav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:44px}\n#theme{width:44px;flex:none;justify-content:center;font:24px/1 system-ui;border:1px solid var(--line);border-radius:10px;color:var(--accent)}\n#theme:hover,#theme:focus-visible{background:var(--wash)}\n#systemTheme{padding-inline:10px;border:1px solid var(--line);border-radius:9px}\n#systemTheme[aria-pressed=true]{color:var(--label);background:var(--button)}\n.actions{gap:4px 14px}\n.intro{padding-bottom:12px}\n@container(max-width:425px){\n .crumbs{gap:5px}\n .crumbs a{min-width:44px}\n .crumbs a svg,#toggle:after{display:none}\n .langtools{gap:4px}\n #toggle{padding-inline:7px}\n}\n@container(max-width:320px){\n .crumbs .up,.crumbs .sep{display:none}\n #toggle{font-size:11px;padding-inline:5px}\n .langtools{gap:3px}\n}\n@media(forced-colors:active){#theme,#toggle{border:1px solid ButtonText}}\n\n.crumbs a:first-child{white-space:normal;text-wrap:balance;line-height:1.2}\n@container(max-width:525px){\n .crumbs .up,.crumbs .sep{display:none}\n .crumbs a:first-child{font-size:12px;letter-spacing:-.02em}\n .langtools{flex:none}\n}\n\n@container(max-width:440px){\n nav{flex-wrap:nowrap;gap:6px}\n .crumbs,.crumbs a:first-child{min-width:0}\n .crumbs a:first-child{overflow-wrap:break-word;word-break:keep-all}\n}\n\n/* One primary action. Links share an even grid on phones and the theme choice stays quiet. */\n#systemTheme[aria-pressed=true]{color:var(--accent);background:transparent;border-color:var(--accent)}\n.actions #systemTheme{margin-left:auto}\n@container(max-width:600px){\n .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}\n .actions #go{grid-column:1/-1;justify-content:center}\n .actions #systemTheme{margin-left:0;justify-content:center}\n}\n\n/* One-line bar above pages with their own title */\n#more strong{font-size:17px;margin-bottom:2px}\n#more strong~b{display:block;margin-top:8px}\n\n/* The line closes the bar on every demo. A title in the bar starts where a page's own title does. */\n.inner{border:0}\n.anchor{box-sizing:content-box;border-bottom:1px solid var(--line)}\n.intro{padding:10px 0 4px}\n#more{margin:12px 0}\n@container(max-width:800px){\n .crumbs .up,.crumbs .sep{display:none}\n .crumbs a:first-child{font-size:12px}\n}\n@container(max-width:360px){\n .langtools{gap:3px}\n #toggle{font-size:0;gap:0;min-width:44px;justify-content:center}\n #toggle svg{display:block;width:18px;height:18px}\n .crumbs a:first-child{font-size:11px;word-break:normal}\n}\n"}
  function attachStyle(target,name){
   if(!styles||!('adoptedStyleSheets' in target)||!window.CSSStyleSheet?.prototype.replaceSync)return false
   const sheet=new CSSStyleSheet()
@@ -562,7 +562,7 @@
  host.toggleAttribute('data-slim',titled)
  shadow.innerHTML=`${skin}<section aria-label="${ui('데모 안내','Demo guide','デモガイド')}"><div class="inner">
  <div class="anchor"><nav aria-label="${ui('페이지 이동','Navigation','ナビゲーション')}"><div class="crumbs"><a href="${home}?lang=${lang}">${arrow}${ui('에테리온 오픈소스', 'Aetherion Open Source', 'エテリオンの<wbr>オープンソース')}</a><i class="sep"></i><a class="up" href="${parent}">${ui(...places[up]||['프로젝트 소개','Project','概要'])}</a></div>
- <div class="langtools"><span class="pick"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select></span><button id="toggle" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav></div>
+ <div class="langtools"><span class="pick"><select aria-label="Language / 언어 / 言語" id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select></span><button id="toggle" aria-label="${ui('체험 가이드','Guide','ガイド')}" aria-expanded="false" aria-controls="more">${book}${ui('체험 가이드','Guide','ガイド')}</button></div></nav></div>
  ${titled?'':`<div class="intro"><div class="lead"><${tag}>${topic}</${tag}><p>${action}</p></div></div>`}
  <div id="more" hidden>${titled?`${named?'':`<strong>${topic}</strong>`}<p>${action}</p>`:''}<b>${role} · ${ui('확인할 점','What to look for','確認すること')}</b><p>${result}</p><div class="actions"><button id="go">${ui('시작할 곳으로 이동 ↓','Show controls ↓','操作箇所を表示 ↓')}</button><a href="${project}">${ui('기술과 소스 보기 ↗','Technology & source ↗','技術とソース ↗')}</a></div></div>
  </div></section><button hidden id="float">↑ ${ui('가이드','Guide','ガイド')}</button>`
@@ -725,9 +725,17 @@
  function queueNav(){
   if(!scheduled){scheduled=true;requestAnimationFrame(positionNav)}
  }
+ // Recalculate the rail before paint when a layout change precedes window.resize.
+ let railWidth = 0
+ new ResizeObserver(([entry])=>{
+  if(entry.contentRect.width===railWidth)return
+  railWidth=entry.contentRect.width
+  alignGuide()
+  positionNav()
+ }).observe(host)
  new ResizeObserver(queueNav).observe(nav)
- addEventListener('load',queueNav,{once:true})
- addEventListener('resize',queueNav)
+ addEventListener('load',positionNav,{once:true})
+ addEventListener('resize',positionNav)
  addEventListener('scroll',queueNav,{passive:true})
  positionNav()
  get('language').value=lang
@@ -801,5 +809,497 @@
   }
   new ResizeObserver(fit).observe(host)
   fit()
+ }
+})()
+
+// Each location owns its controls. The selector only changes the destination.
+;(() => {
+ if (self !== top) return
+ const groups = [
+ {
+  "project": "acoustic",
+  "names": [
+   "음향",
+   "Acoustics",
+   "音響"
+  ],
+  "items": [
+   [
+    "/demo/acoustic/room-decay/replay.html",
+    "회의실과 복도의 잔향",
+    "Room and corridor echo",
+    "会議室と廊下の残響"
+   ]
+  ]
+ },
+ {
+  "project": "building-failure-lab",
+  "names": [
+   "환기·공기질",
+   "Ventilation & air quality",
+   "換気・空気質"
+  ],
+  "items": [
+   [
+    "/demo/building-failure-lab/",
+    "환기 장애와 복구",
+    "Fan failure and recovery",
+    "換気の停止と復旧"
+   ],
+   [
+    "/demo/building-failure-lab/air-replay/",
+    "조리실 후드 작동 시점",
+    "When to start the hood",
+    "厨房フードの起動時刻"
+   ],
+   [
+    "/demo/building-failure-lab/air-replay/classroom/",
+    "교실 좌석별 환기 효과",
+    "Ventilation by classroom seat",
+    "教室の座席別の換気効果"
+   ],
+   [
+    "/demo/building-failure-lab/air-replay/outdoor.html",
+    "실외 미세먼지와 환기",
+    "Outdoor PM₂.₅ and ventilation",
+    "屋外のPM₂.₅と換気"
+   ],
+   [
+    "/demo/building-failure-lab/campus/",
+    "환기 요청과 점검",
+    "Ventilation requests",
+    "換気の依頼と点検"
+   ],
+   [
+    "/demo/building-failure-lab/campus/campus.html",
+    "100층 건물 환기 장애",
+    "Ventilation across 100 floors",
+    "100階建てビルの換気障害"
+   ]
+  ]
+ },
+ {
+  "project": "building-gym",
+  "names": [
+   "통합 운영·에너지",
+   "Operations & energy",
+   "ビル運用・エネルギー"
+  ],
+  "items": [
+   [
+    "/demo/building-gym/operations/",
+    "통합 3D 운영실",
+    "3D operations room",
+    "3D統合管理室"
+   ],
+   [
+    "/demo/building-gym/",
+    "빈 사무실 냉난방",
+    "HVAC in an empty office",
+    "無人のオフィスの空調"
+   ],
+   [
+    "/demo/building-gym/operations/office/",
+    "사무실 조명 실측",
+    "Measured office lighting",
+    "オフィス照明の実測"
+   ],
+   [
+    "/demo/building-gym/operations/school/",
+    "교실 세 곳의 공조기",
+    "Three classrooms, one air handler",
+    "3教室で共有する空調機"
+   ],
+   [
+    "/demo/building-gym/campus/",
+    "조명 운영비와 밝기 요청",
+    "Lighting costs and requests",
+    "照明費と明るさの要望"
+   ],
+   [
+    "/demo/building-gym/campus/fleet.html",
+    "건물 세 동의 조명 점검",
+    "Lighting across three buildings",
+    "3棟の照明点検"
+   ]
+  ]
+ },
+ {
+  "project": "building-gym",
+  "names": [
+   "무선조명",
+   "Wireless lighting",
+   "無線照明"
+  ],
+  "items": [
+   [
+    "/demo/building-gym/lighting/",
+    "조명 정책 비교",
+    "Lighting policies",
+    "照明制御の比較"
+   ],
+   [
+    "/demo/building-gym/lighting/twin.html",
+    "탈린공대 3D 조명 트윈",
+    "TalTech lighting twin",
+    "タリン工科大学の照明ツイン"
+   ],
+   [
+    "/demo/building-gym/lighting/studio.html",
+    "조명 스튜디오",
+    "Lighting studio",
+    "照明スタジオ"
+   ],
+   [
+    "/demo/building-gym/lighting/sites.html",
+    "도시별 햇빛과 창가 조명",
+    "Daylight across cities",
+    "都市別の日射と窓際の照明"
+   ],
+   [
+    "/demo/building-gym/lighting/solar-replay/",
+    "일조 기록이 끊긴 구간",
+    "Gaps in sunlight records",
+    "日射記録の欠測"
+   ],
+   [
+    "/demo/building-gym/lighting/workplane/",
+    "책상 높이와 조도",
+    "Desk height and illuminance",
+    "机の高さと照度"
+   ],
+   [
+    "/demo/building-gym/lighting/ble.html",
+    "BLE 기기와 재실 여부",
+    "BLE devices and occupancy",
+    "BLE端末と在室状況"
+   ]
+  ]
+ },
+ {
+  "project": "city",
+  "names": [
+   "도시 데이터",
+   "City data",
+   "都市データ"
+  ],
+  "items": [
+   [
+    "/demo/city/kitakyushu/",
+    "기타큐슈 역세권과 캠퍼스",
+    "Kitakyushu station and campus",
+    "北九州の駅周辺とキャンパス"
+   ],
+   [
+    "/demo/city/rain/rain.html",
+    "싱가포르 강우 관측",
+    "Rainfall in Singapore",
+    "シンガポールの雨量"
+   ]
+  ]
+ },
+ {
+  "project": "elevator-lab",
+  "names": [
+   "승강기",
+   "Elevators",
+   "エレベーター"
+  ],
+  "items": [
+   [
+    "/demo/elevator-lab/",
+    "로봇과 화물 배차",
+    "Robot and freight dispatch",
+    "ロボット・貨物の配車"
+   ],
+   [
+    "/demo/elevator-lab/recovery.html",
+    "운행 재개 후 대기 시간",
+    "Waits after service resumes",
+    "運転再開後の待ち時間"
+   ],
+   [
+    "/demo/elevator-lab/campus/peak.html",
+    "고층 건물 출근 시간대",
+    "High-rise morning rush",
+    "高層ビルの通勤時間"
+   ],
+   [
+    "/demo/elevator-lab/campus/",
+    "역할별 운행 관리",
+    "Operations by role",
+    "役割別の運行管理"
+   ],
+   [
+    "/demo/elevator-lab/alerts.html",
+    "역 승강기 폐쇄 공지",
+    "Station elevator closures",
+    "駅の運転休止情報"
+   ]
+  ]
+ },
+ {
+  "project": "floorplan-engine",
+  "names": [
+   "도면 분석",
+   "Floor plans",
+   "図面解析"
+  ],
+  "items": [
+   [
+    "/demo/floorplan-engine/",
+    "길을 막는 문 찾기",
+    "Blocked doors",
+    "通れないドア"
+   ],
+   [
+    "/demo/floorplan-engine/ifc.html",
+    "실제 주택의 문 폭",
+    "Door widths in a real home",
+    "実住宅のドア幅"
+   ],
+   [
+    "/demo/floorplan-engine/campus.html",
+    "100개 층의 통행 장애",
+    "Blocked routes across 100 floors",
+    "100フロアの通行障害"
+   ]
+  ]
+ },
+ {
+  "project": "occupancy-engine",
+  "names": [
+   "재실 관리",
+   "Occupancy",
+   "在室管理"
+  ],
+  "items": [
+   [
+    "/demo/occupancy-engine/",
+    "5개 층의 재실 추정",
+    "Occupancy on five floors",
+    "5フロアの在室推定"
+   ],
+   [
+    "/demo/occupancy-engine/campus/",
+    "역할별 재실 관리",
+    "Occupancy by role",
+    "役割別の在室管理"
+   ],
+   [
+    "/demo/occupancy-engine/campus/scale.html",
+    "100개 층의 신호 누락",
+    "Signal gaps on 100 floors",
+    "100フロアの信号欠落"
+   ],
+   [
+    "/demo/occupancy-engine/room.html",
+    "실측 기록과 자동 소등",
+    "Sensor records and lights off",
+    "実測記録と自動消灯"
+   ]
+  ]
+ },
+ {
+  "project": "room-intelligence",
+  "names": [
+   "회의실",
+   "Meeting rooms",
+   "会議室"
+  ],
+  "items": [
+   [
+    "/demo/room-intelligence/",
+    "미사용 예약 감지",
+    "Unused bookings",
+    "未使用の予約"
+   ],
+   [
+    "/demo/room-intelligence/campus/twin/",
+    "회의실 3D 운영실",
+    "3D room management",
+    "会議室の3D管理"
+   ],
+   [
+    "/demo/room-intelligence/campus/campus.html",
+    "회의실 600개 검색",
+    "Find a room among 600",
+    "600室から検索"
+   ],
+   [
+    "/demo/room-intelligence/campus/visitor.html",
+    "예약 한 건을 역할별로 보기",
+    "One booking, different roles",
+    "予約を役割別に確認"
+   ],
+   [
+    "/demo/room-intelligence/visitor.html",
+    "예약과 길 안내",
+    "Book and find a room",
+    "予約と道案内"
+   ]
+  ]
+ },
+ {
+  "project": "wayfinding",
+  "names": [
+   "길찾기·로봇",
+   "Wayfinding & robots",
+   "経路案内・ロボット"
+  ],
+  "items": [
+   [
+    "/demo/wayfinding/",
+    "건물 안 길찾기",
+    "Indoor navigation",
+    "館内経路案内"
+   ],
+   [
+    "/demo/wayfinding/building.html",
+    "도면과 경로 점검",
+    "Check a floor plan",
+    "図面と経路の確認"
+   ],
+   [
+    "/demo/wayfinding/robots.html",
+    "로봇의 복도·승강기 이동",
+    "Robots in halls and lifts",
+    "廊下とエレベーターでのロボット移動"
+   ],
+   [
+    "/demo/wayfinding/arrival.html",
+    "방문과 출차",
+    "Arrival and departure",
+    "来訪と出庫"
+   ],
+   [
+    "/demo/wayfinding/studio.html",
+    "안내판 배치",
+    "Sign placement",
+    "案内板の配置"
+   ],
+   [
+    "/demo/wayfinding/grid.html",
+    "주차장 30곳의 안내판",
+    "Signs in 30 car parks",
+    "駐車場30か所の案内板"
+   ]
+  ]
+ }
+]
+ const path = location.pathname.replace(/index\.html$/, '')
+ const active = groups.find(g => g.items.some(([url]) => url === path))
+ if (!active) return
+ const guide = document.getElementById('labsPath')
+ const scope = guide?.shadowRoot
+ const operations = path === '/demo/building-gym/operations/'
+ const slot = operations ? document.querySelector('header nav') : scope?.querySelector('.crumbs')
+ if (!slot) return
+ const host = document.createElement('div')
+ host.id = 'scenePicker'
+ host.style.cssText = 'display:flex;flex:none;align-items:center'
+ const root = host.attachShadow({mode:'open'})
+ const lang = guide?.lang || document.documentElement.lang
+ const t = (ko,en,ja) => ({en,ja,ko})[lang] || en
+ const label = t('데모 목록','Demos','デモ一覧')
+ const base = lang === 'en' ? '/' : '/' + lang + '/'
+ const dest = url => url + '?lang=' + lang
+ const home = slot.querySelector('a')
+ const link = slot.querySelector('a:last-child')
+ if (operations) {
+   link.href = base + 'building-gym/'
+   slot.style.flex = '1'
+   const fit = document.createElement('style')
+   fit.textContent = '@media(max-width:370px){header:has(#scenePicker){gap:4px}header:has(#scenePicker) .right select{max-width:68px}header:has(#scenePicker) #home{font-size:11px;word-break:normal}}'
+   document.head.append(fit)
+ } else if (link && link !== home) {
+   // Use the project overview when the first experiment isn't the parent.
+   const parent = link.pathname.replace(/index\.html$/,'')
+   const entry = active.items.find(([url]) => url === parent)
+   if (!entry || parent === path || parent === '/demo/'+active.project+'/') {
+     link.href = base + active.project + '/'
+     link.textContent = t('프로젝트 소개','Project','プロジェクト概要')
+   } else link.href = dest(parent)
+ }
+ const sheet = document.createElement('style')
+ sheet.textContent = `
+  *{box-sizing:border-box}
+  :host{--fg:#163238;--muted:#45616b;--line:#d7e4e5;--bg:#fff;--fill:#e5f5f0;--accent:#006559}
+  :host([night]){--fg:#ebf8f9;--muted:#a5bbc8;--line:#344957;--bg:#10222e;--fill:#173e40;--accent:#80e6cb}
+  button,a{display:flex;align-items:center;gap:9px;min-height:44px;font:550 14px/1.4 system-ui;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+  button{justify-content:center;padding:0 9px;border-radius:9px}
+  a{padding:9px 12px;border-radius:8px}
+  button:hover,a:hover{background:var(--fill)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #open{color:inherit;min-width:44px;font-size:13px;gap:7px;border:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+  #open:hover{color:var(--accent)}
+  dialog{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(370px,94vw);max-width:none;max-height:100dvh;height:100dvh;
+    background:var(--bg);color:var(--fg);border:0;box-shadow:8px 0 30px #061e3620;overflow:hidden;text-align:left;
+    font:14px/1.4 system-ui;letter-spacing:normal;word-break:normal;overscroll-behavior:contain}
+  dialog[open]{display:flex;flex-direction:column}
+  dialog::backdrop{background:#071b2c80}
+  header,footer{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  header{border-bottom:1px solid var(--line);padding-top:max(9px,env(safe-area-inset-top))}
+  header b{font-size:17px;padding-left:6px}
+  header button{font-size:24px;min-width:44px}
+  footer{border-top:1px solid var(--line);padding-bottom:max(9px,env(safe-area-inset-bottom));flex-wrap:wrap}
+  footer a{color:var(--accent);padding:5px 6px;font-size:13px}
+  nav{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 20px;overscroll-behavior:contain;scrollbar-width:thin}
+  h2{margin:8px 12px 6px;font-size:13px;color:var(--muted)}
+  h2:not(:first-child){border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+  nav a::after{content:'›';margin-left:auto;font-size:17px;color:var(--muted)}
+  [aria-current=page]{background:var(--fill);color:var(--accent);font-weight:700}
+  [aria-current=page]::after{content:'✓';color:inherit}
+  @media(max-width:740px){#open{padding:0}#open span{display:none}}
+  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{transform:translateX(-24px);opacity:.5}}}
+ `
+ root.append(sheet)
+ const box = document.createElement('div')
+ box.innerHTML = `<button id="open" type="button" aria-haspopup="dialog" aria-controls="scenes" aria-expanded="false" aria-label="${label}" title="${label}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg><span>${label}</span></button>
+  <dialog id="scenes" aria-labelledby="label"><header><b id="label">${label}</b><button type="button" aria-label="${t('닫기','Close','閉じる')}" autofocus>×</button></header>
+  <nav aria-label="${label}"></nav><footer><a href="${base+active.project}/">${t('프로젝트 소개','Project','プロジェクト概要')}</a><a href="${dest(base)}#demos">${t('전체 데모 찾기','Find all demos','すべてのデモ')} →</a></footer></dialog>`
+ root.append(box)
+ const button = root.getElementById('open'), dialog = root.getElementById('scenes'), list = dialog.querySelector('nav')
+ function section(group) {
+   const heading = document.createElement('h2')
+   heading.textContent = t(...group.names)
+   list.append(heading)
+   for (const [url,...names] of group.items) {
+     const a = document.createElement('a')
+     a.textContent = t(...names)
+     a.href = dest(url)
+     if (url === path) {
+       a.setAttribute('aria-current','page')
+       a.onclick = e => { e.preventDefault(); dialog.close() }
+     }
+     list.append(a)
+   }
+ }
+ section(active)
+ for (const group of groups) if (group !== active && group.project === active.project) section(group)
+ if (['building-gym','occupancy-engine','building-failure-lab','room-intelligence'].includes(active.project)) {
+   section({names:['함께 보기','Related demos','関連デモ'],items:groups.filter(g=>g.project!==active.project)
+     .flatMap(g=>g.items).filter(([url])=>['building-gym/operations/','building-gym/lighting/twin.html','room-intelligence/campus/twin/','occupancy-engine/','building-failure-lab/air-replay/'].includes(url.slice(6)))})
+ }
+ button.onclick = () => {
+   host.toggleAttribute('night',guide?.hasAttribute('data-night')||document.documentElement.dataset.theme==='dark')
+   dialog.showModal()
+   list.scrollTop = 0
+   list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+   button.setAttribute('aria-expanded','true')
+ }
+ dialog.onclose = () => { button.setAttribute('aria-expanded','false');button.focus({preventScroll:true}) }
+ dialog.querySelector('button').onclick = () => dialog.close()
+ dialog.onclick = e => { if (e.target === dialog && e.clientX >= dialog.getBoundingClientRect().right) dialog.close() }
+ dialog.addEventListener('keydown',e=>e.stopPropagation())
+ addEventListener('pageshow', () => {
+   if (dialog.open) dialog.close()
+ })
+ if (operations) slot.before(host)
+ else {
+   const tools = slot.closest('nav')
+   tools.prepend(host)
+   tools.style.justifyContent = 'flex-start'
+   slot.style.marginInlineEnd = 'auto'
  }
 })()

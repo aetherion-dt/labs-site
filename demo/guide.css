@@ -1,5 +1,4 @@
-
- :host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
+:host(:lang(ja)) section{word-break:normal}:host{--ink:#142f38;--muted:#49616b;--accent:#066b60;--line:#cedddc;--wash:#eaf3f1;--button:#08675d;--label:#fff}
  :host([data-night]){--ink:#edf5f3;--muted:#b3c6c6;--accent:#87e0c0;--line:#344b4b;--wash:#1c2e2f;--button:#95e2c9;--label:#102523}
  *{box-sizing:border-box}
  section{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-align:left;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;max-width:var(--rail);margin:auto;padding:0 var(--gutter);container-type:inline-size}
@@ -109,3 +108,13 @@ nav :is(a,select,button),#go,#launch,#float,.actions a,#systemTheme{min-height:4
 .anchor{box-sizing:content-box;border-bottom:1px solid var(--line)}
 .intro{padding:10px 0 4px}
 #more{margin:12px 0}
+@container(max-width:800px){
+ .crumbs .up,.crumbs .sep{display:none}
+ .crumbs a:first-child{font-size:12px}
+}
+@container(max-width:360px){
+ .langtools{gap:3px}
+ #toggle{font-size:0;gap:0;min-width:44px;justify-content:center}
+ #toggle svg{display:block;width:18px;height:18px}
+ .crumbs a:first-child{font-size:11px;word-break:normal}
+}
