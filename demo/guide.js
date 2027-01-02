@@ -1292,8 +1292,8 @@
  dialog.querySelector('button').onclick = () => dialog.close()
  dialog.onclick = e => { if (e.target === dialog && e.clientX >= dialog.getBoundingClientRect().right) dialog.close() }
  dialog.addEventListener('keydown',e=>e.stopPropagation())
- addEventListener('pageshow', () => {
-   if (dialog.open) dialog.close()
+ addEventListener('pageshow', event => {
+   if (event.persisted && dialog.open) dialog.close()
  })
  if (operations) slot.before(host)
  else {
